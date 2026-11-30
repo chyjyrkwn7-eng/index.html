@@ -44618,3 +44618,10 @@ moving properly". And: "I don't want you to push any of this till the end".
     box: ~52 layers, was ~94. The extra placements of the sky at 0.7s, 1.8s and 3.2s run on the first Home of a launch only.
 21. **Profile's rank ladder as pictures.** Every rank but yours is its still (LADDER_STILLS, made in quietIdle after the first visit):
     the ladder was 769 elements of Profile's 1,560, now 48.
+22. **The chat sheet.** Madison: "The chat when sliding it down to go away is laggy. When I click the chat button and it comes uo, it's
+    too fast, could be a smidge slower so it's a little bit cooler". (a) A swipe's close (closeChatDock: body.chatdock-open off -
+    the whole page restyled - and the dock's sync) ran two frames into the 180-300ms slide; it now runs once the sheet is down (its
+    sound still goes with the finger: chatDockQuietClose). check-b327z10 B, measured from release: the live build jumps 655 -> 861px
+    in one sample; now 684, 731, 778, 822, 892 ... (b) The slide's curve is cubic-bezier(.3,.4,.45,1) (was .3,.6,.4,1: half the way
+    in a quarter of the time), 50% at a quarter - B passes (the live build fails it at 71%; z10's H7 / H9 fail on both builds).
+    (c) Opening: .44s on cubic-bezier(.16,1,.3,1) on a phone (was .26s), .36s for the tablet popover; the flat fill holds 480ms.

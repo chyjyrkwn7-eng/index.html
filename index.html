@@ -8317,6 +8317,9 @@
       transform:translateY(102%); touch-action:pan-y;
     }
     .chatdock.is-open .chatdock-panel{ transform:translateY(0); }
+    /* (384.156) UP A SMIDGE SLOWER. Madison: "When I click the chat button and it comes up, it's too fast, could be a smidge slower so it's
+       a little bit cooler." .44s (was .26) on a curve that comes up quickly and settles softly into place; the slide down is unchanged */
+    .chatdock.is-open .chatdock-panel:not(.is-dragging){ transition:transform .44s cubic-bezier(.16,1,.3,1), opacity .3s ease; }
     .chatdock-panel.is-dragging{ transition:none; }
     /* A MOVING PANEL DOES NOT RE-BLUR THE SCREEN BEHIND IT. A 22px
        backdrop blur is resampled on every frame the panel moves, and on
@@ -8406,6 +8409,7 @@
     }
     .chatdock.is-open .chatdock-panel{
       transform:translateY(0) scale(1); opacity:1; pointer-events:auto;
+      transition:transform .36s cubic-bezier(.16,1,.3,1), opacity .26s ease;   /* (384.156) a smidge slower, as the phone's */
     }
     /* the popover runs from its own top down to the keyboard (build 314) */
     .chatdock-panel.is-kb{
@@ -120298,15 +120302,22 @@ function startChatDock(){
          class moves nothing. Closed at once (the sound, the state); the
          flat fill stays on until the slide ends. */
       const ms = Math.round(Math.max(180, Math.min(300, (ph - dragDy) / Math.max(1.6, dragVel || 0))));
-      panel.style.transition = "transform " + ms + "ms cubic-bezier(.3,.6,.4,1)";
+      /* (384.156) a curve that carries on at the finger's pace rather than leaping in its first frames (.3,.6 was half the way in a
+         quarter of the time; with the close no longer in the way that read as a jump, check-b327z10 B) */
+      panel.style.transition = "transform " + ms + "ms cubic-bezier(.3,.4,.45,1)";
       panel.style.transform = "translate3d(0,102%,0)";
       /* build 380: the close's own work (state, sound, the dock's classes) two frames later, so the slide's first frames are its own - run
          in the same task it held the transition's start back, and the sheet's first visible frame was already half way down; a frame
          later, its restyle of the whole page (body.chatdock-open) still took the slide's second frame */
+      /* (384.156) AND NOW ONLY ONCE IT HAS LANDED. Madison: "The chat when sliding it down to go away is laggy." Two frames in was
+         still mid-slide: the close restyles the whole page (body.chatdock-open off - the tab bar back, the page's touch-action) and
+         syncs the dock, a long frame in the middle of a 180-300ms slide on a phone. The sound goes with the finger; the rest waits
+         for the sheet to be down (where the closed class rests it already, so taking the open class off moves nothing). */
       const seq = chatDockOpenSeq;
-      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if(chatDockOpen && seq === chatDockOpenSeq) closeChatDock(); }, 0)));
+      try{ playSound("ui.sheet.close"); }catch(e){}
       clearTimeout(endDrag._t);
       endDrag._t = setTimeout(() => {
+        if(chatDockOpen && seq === chatDockOpenSeq){ chatDockQuietClose = true; try{ closeChatDock(); }finally{ chatDockQuietClose = false; } }
         panel.classList.remove("is-settling");
         /* reopened mid-slide: let the class bring it back up */
         if(!chatDockOpen) panel.style.transition = "none";
@@ -120513,7 +120524,7 @@ function openChatDock(){
   if(panel && !chatDock.classList.contains("is-open")){
     panel.classList.add("is-settling");
     clearTimeout(openChatDock._t);
-    openChatDock._t = setTimeout(() => { if(!panel.classList.contains("is-dragging")) panel.classList.remove("is-settling"); }, 300);
+    openChatDock._t = setTimeout(() => { if(!panel.classList.contains("is-dragging")) panel.classList.remove("is-settling"); }, 480);
   }
   chatDock.classList.add("is-open");
   document.body.classList.add("chatdock-open");
@@ -120535,9 +120546,10 @@ function markOpenChatSeen(){
   }
   syncChatDockDot();
 }
+var chatDockQuietClose = false;   /* (384.156) a swipe's close: its sound has gone with the finger */
 function closeChatDock(){
   if(!chatDock) return;
-  if(chatDockOpen) playSound("ui.sheet.close");
+  if(chatDockOpen && !chatDockQuietClose) playSound("ui.sheet.close");
   chatDockOpen = false;
   try{ if(chatDockKbSync) chatDockKbSync(); }catch(e){}
   closeLeaveChatConfirm();
