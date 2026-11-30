@@ -44556,8 +44556,9 @@ And for the night ones: "Look at the other thing I sent, figure it out".
 12. **Fire Code's new rungs are not trucks.** Madison, on the first pictures: "Fire code banners (the new ones) we don't use fire
     trucks at our office, too many of the new ones focal point are fire trucks? Don't do that". Four of the five were built round
     an engine (Five Alarm, Night Watch, Night Run, Shift Change). Redrawn round what the office does, none repeating an older
-    banner: FIRE MARSHAL (correct25000) the agency's gold star badge in its ring under a spotlight, a laurel either side; EGRESS
-    (late10) a dark corridor after hours, the EXIT sign lit over the stair door, the emergency light's beams; HIGH-RISE (late25) a
+    banner: FIRE MARSHAL (correct25000) the agency's gold star badge in its ring under a spotlight, a laurel either side; SMOKE ALARM
+    (late10) a bedroom late at night looking up, the alarm on the ceiling with its green light on watch, the moon in the window, the
+    clock at 11:30 (a first try, Egress - a corridor with an EXIT sign - was too like Clean Sweep and was dropped); HIGH-RISE (late25) a
     tower at midnight and, in front, the building's FDC - the brass siamese with its capped inlets under a red FDC plate and a wall
     light; MORNING ROUNDS (daily30) a downtown street at sunrise and the hydrant on the corner. Lookout (retake250) stays. Rule
     for Fire Code art from here: no fire engine as the subject of a banner.
