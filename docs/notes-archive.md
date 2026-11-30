@@ -44586,8 +44586,9 @@ transition or something there but it's not perfect, it's kinda off sometimes and
 are lag free. I've noticed when coming back to home, these festive things and some of the other stuff on hold lags before it starts
 moving properly". And: "I don't want you to push any of this till the end".
 
-15. **A found badge lights its slot** (both cases: the Badges screen's .bcs and Profile's .nova-case). The bloom behind the badge is
-    its enamel colour at 62% / 34% / 12% (was 26% / 10%), 30% past the slot, mix-blend screen, breathing (opacity .72-1, scale
+15. **A found badge lights its slot** (both cases: the Badges screen's .bcs and Profile's .nova-case). The bloom BEHIND the badge
+    (the slot isolated, the light at z-index -1 - over it, the screen blend washed the badge pale) is its enamel colour at 100% / 62% /
+    24% (was 26% / 10%), 38% past the slot, mix-blend screen, breathing (opacity .72-1, scale
     .94-1.06) on each slot's own beat; a pool of the same light on the case floor at its foot; a brighter rim (1.2px at 85%, 7px at
     55%; still a CSS drop-shadow on a still svg). And caseShimmer: while the case is open and idle, one found badge at a time catches
     the lid's light band (buildBadgeGlint / playBadgeGlint), a different one every 2.6-4.4s - not under a badge in hand, a hidden

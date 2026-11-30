@@ -33929,18 +33929,21 @@
        the rim      a tight bright edge on the badge, then a wider soft one (a CSS drop-shadow on a still svg: rasterised once).
      Reduce motion: the same light, still. A lifted badge's slot goes dark, as before. The Badges screen's case is .bcs (the
      Profile's small one .nova-case): both. */
+  /* BEHIND the badge, never over it: the slot is its own stacking context (isolation) and the light is under the drawing (z-index -1)
+     - over it, a screen-blended light washed the badge pale */
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art{ isolation:isolate; }
   :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art::after{
-    inset:-30%; opacity:1;
+    inset:-38%; opacity:1; z-index:-1;
     background:radial-gradient(closest-side at 50% 50%,
-      color-mix(in srgb, var(--badge-glow, #C6D1DD) 62%, transparent) 0%,
-      color-mix(in srgb, var(--badge-glow, #C6D1DD) 34%, transparent) 30%,
-      color-mix(in srgb, var(--badge-glow, #C6D1DD) 12%, transparent) 62%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 100%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 62%, transparent) 26%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 24%, transparent) 58%,
       transparent 100%);
     mix-blend-mode:screen;
   }
   :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned::before{
-    content:""; position:absolute; left:8%; right:8%; bottom:2%; height:22%; z-index:0; pointer-events:none; border-radius:50%;
-    background:radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--badge-glow, #C6D1DD) 55%, transparent) 0%,
+    content:""; position:absolute; left:4%; right:4%; bottom:0; height:24%; z-index:0; pointer-events:none; border-radius:50%;
+    background:radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--badge-glow, #C6D1DD) 70%, transparent) 0%,
       color-mix(in srgb, var(--badge-glow, #C6D1DD) 18%, transparent) 55%, transparent 100%);
     mix-blend-mode:screen;
   }
