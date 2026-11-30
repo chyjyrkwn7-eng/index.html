@@ -44547,3 +44547,9 @@ And for the night ones: "Look at the other thing I sent, figure it out".
    build fails the same way). fillModeGroup's row was innerWidth - 48 wide, centred, whatever the insets. It now keeps
    max(24, inset + 8) each side (the inset read once per fit from a hidden probe padded with env(safe-area-inset-*)), so the
    row lines up with the stage. A laptop or a landscape iPad (no side inset) is unchanged.
+10. **The class pick on an iPad mini held sideways** (the home-button model, 1024 x 768): the three cards' row was 56rem wide
+    inside a panel drawn at 1.15 (the sign-up steps on a laptop, min-width 64rem and min-height 45rem), 1030px of a 1024px
+    screen (sweep-layout; the live build too). Its width is min(56rem, (100vw - 48px) / 1.15) and its margins follow it. The
+    cards are where they were (the row was wider than them); a laptop is unchanged.
+11. **Full device check** (sweep-layout, every device, both orientations, installed / browser / bars over) on this build: all
+    pass after 9 and 10, which were the only failures, both already live.

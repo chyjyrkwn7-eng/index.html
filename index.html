@@ -18604,8 +18604,10 @@
      sign-up step has them), so the text runs in wider lines and nothing scrolls. */
   @media (min-width:64rem){
     html[data-layout] body #stage > .classselect-panel{ overflow:visible; }
-    html[data-layout] body #stage > .classselect-panel > .class-cards.classselect-cards{ width:56rem; max-width:none; flex:none; align-self:center;
-      margin-left:calc((100% - 56rem) / 2); margin-right:calc((100% - 56rem) / 2); }
+    /* (384.156) never wider than the screen: an iPad mini held sideways is exactly 64rem at a larger text size, where 56rem was
+       1030px of a 1024px screen (sweep-layout; the live build too). The panel is drawn at 1.15 there (the sign-up steps on a laptop), so the screen is divided by it */
+    html[data-layout] body #stage > .classselect-panel > .class-cards.classselect-cards{ width:min(56rem, (100vw - 48px) / 1.15); max-width:none; flex:none; align-self:center;
+      margin-left:calc((100% - min(56rem, (100vw - 48px) / 1.15)) / 2); margin-right:calc((100% - min(56rem, (100vw - 48px) / 1.15)) / 2); }
   }
   @media (min-width:40rem){
     .modecards{ flex-direction:row; }
