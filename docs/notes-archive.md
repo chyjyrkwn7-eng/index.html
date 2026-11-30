@@ -44625,3 +44625,23 @@ moving properly". And: "I don't want you to push any of this till the end".
     in one sample; now 684, 731, 778, 822, 892 ... (b) The slide's curve is cubic-bezier(.3,.4,.45,1) (was .3,.6,.4,1: half the way
     in a quarter of the time), 50% at a quarter - B passes (the live build fails it at 71%; z10's H7 / H9 fail on both builds).
     (c) Opening: .44s on cubic-bezier(.16,1,.3,1) on a phone (was .26s), .36s for the tablet popover; the flat fill holds 480ms.
+
+### Nov 30: the two duplicates were back; folded again, deleted, and a second device now follows a merge (384.156)
+Madison: "Dessmarie and dess Marie are the same person. Fix that. Nap and Napoleon are the same person. Fix that." / "Push to live once everything is done".
+- WHY THEY CAME BACK (both were folded Nov 4-5 and deleted Nov 8, notes kept): dessmarie's note was marked `done` by her first device on
+  Nov 9; `checkAccountMove` skipped a done note, so a SECOND device still on the old code stayed there, re-created the account (created
+  Nov 10 20:40) and played 10 minutes more on it (to Nov 16), with a rankings row. Napoleon's old account was re-created Nov 23 21:51 by one
+  push of the Nov 6 store (create = update time, no `done` on the note): a device that pushed without following - most likely its note
+  read failed at launch (offline), and `accountMoveChecked` meant it was never read again that launch.
+- DATA (Madison's go, above): `merge-now name:dessmarie --yes --no-hold` (merge-hold-probe: nothing newly unlocked; +10 study minutes, +0
+  XP; the note's base raised; second dry run "nothing to add"). Napoleon dry run: nothing to add. Then (scratchpad dupfix.py, no codes
+  printed): dessmarie's note `done` cleared, both old accounts and their `__floor` deleted, dessmarie's rankings row deleted (Napoleon had
+  none). Read back: account/floor 404, notes 200 with `base` and no `done`, targets 200, one row each for Dess Mariee and Nap.
+- APP (384.156): `checkAccountMove` follows a DONE merge note when it carries a `base` (only a base-less one still stops: it would add the
+  whole store twice); `followAccountMove` marks it done WITH `base` = `mergeNoteBase(this device's whole store, the note's base)` - the
+  higher of the two, field by field, the fields progressSinceBase reads (the shape firestore-admin's base_of writes, plus vrHosted) - so
+  a third device on the same old code adds only what it played beyond both. A note read that failed is tried once more 5s later.
+- GATE: tools/check-b384-mergefollow.py (in-memory Firestore): (1) a done note with a base is followed, (2) only the difference is added,
+  (3) the note's base is raised to what the device brought, (4) a third device with the same store adds nothing, (5) a done note without a
+  base still stops, (6) a failed read is retried and followed, (7) no errors. FAILS (1)-(4), (6) on 384.155. check-sync, check-merge-now
+  run after.

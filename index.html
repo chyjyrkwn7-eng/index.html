@@ -76210,17 +76210,31 @@ function checkAccountMove(code){
       if(!snap || !snap.exists || code !== syncCode) return false;
       const note = snap.data() || {};
       const to = String(note.to || "").trim().toUpperCase();
-      if(!SYNC_CODE_RE.test(to) || to === code || note.done) return false;
+      if(!SYNC_CODE_RE.test(to) || to === code) return false;
+      /* A NOTE ANOTHER DEVICE ALREADY FOLLOWED (384.156). `done` stopped
+         every later device too, so a second phone still on the old code
+         stayed there and wrote the duplicate back (dessmarie, Nov 10-16).
+         A merge note with a `base` adds only what is beyond it, and the
+         device that follows raises the base to what it brought, so a later
+         device follows it safely. A merge note WITHOUT a base would add
+         this device's whole store a second time: that one still stops. */
+      if(note.done && merge && !(note.base && typeof note.base === "object")) return false;
       followAccountMove(code, to, snap.ref, Object.assign({}, note, { merge: merge }));
       return true;
     };
-    /* the merge note first; a plain move only when there is none */
+    /* the merge note first; a plain move only when there is none. A read
+       that failed (offline at launch) is tried again once, a little later:
+       otherwise this launch would carry on, on the old code. */
+    let failed = false;
     acctDb().collection("progress").doc(code + ACCOUNT_MERGE_SUFFIX).get()
       .then(snap => follow(snap, true))
-      .catch(() => false)
+      .catch(() => { failed = true; return false; })
       .then(done => { if(done) return;
         return acctDb().collection("progress").doc(code + ACCOUNT_MOVE_SUFFIX).get().then(snap => { follow(snap, false); }); })
-      .catch(() => {});
+      .catch(() => { failed = true; })
+      .then(() => { if(failed && !checkAccountMove.retried && code === syncCode){
+        checkAccountMove.retried = true; accountMoveChecked = "";
+        setTimeout(() => { if(code === syncCode) checkAccountMove(code); }, 5000); } });
   }catch(e){}
 }
 function checkAccountCredit(code){
@@ -76302,6 +76316,43 @@ function progressSinceBase(src, base){
   if(base.weekKey && base.weekKey === out.weekKey) out.weekPoints = less(out.weekPoints, base.weekPoints);
   return out;
 }
+/* THE BASE A MERGE NOTE CARRIES ONCE THIS DEVICE HAS FOLLOWED IT (384.156):
+   the fields progressSinceBase reads, each the higher of the note's base and
+   what this device brought (tools/firestore-admin.py base_of writes the same
+   shape). Raising, never lowering, so another device on the same old code
+   adds only what it played beyond both - never this device's share again. */
+function mergeNoteBase(src, prev){
+  const num = v => Number(v) || 0, P = (prev && typeof prev === "object") ? prev : {};
+  const out = { lifetime: {}, stats: {}, testStats: {}, testHistory: [] };
+  const L = src.lifetime || {}, PL = P.lifetime || {};
+  ["answered", "correct", "drillPlays", "examPlays", "gamePlays", "perfectTests", "points", "fullTests"]
+    .forEach(k => { out.lifetime[k] = Math.max(num(L[k]), num(PL[k])); });
+  const ps = P.stats || {}, ss = src.stats || {};
+  new Set(Object.keys(ss).concat(Object.keys(ps))).forEach(k => {
+    const a = ss[k] || {}, b = ps[k] || {};
+    const r = [...new Set((a.r || []).concat(b.r || []).filter(x => typeof x === "number"))];
+    out.stats[k] = { n: Math.max(num(a.n), num(b.n)), m: Math.max(num(a.m), num(b.m)), r };
+  });
+  const pt = P.testStats || {}, st = src.testStats || {};
+  new Set(Object.keys(st).concat(Object.keys(pt))).forEach(k => {
+    const a = st[k] || {}, b = pt[k] || {};
+    out.testStats[k] = { plays: Math.max(num(a.plays), num(b.plays)), totalMs: Math.max(num(a.totalMs), num(b.totalMs)) };
+  });
+  const seen = new Set();
+  (src.testHistory || []).concat(P.testHistory || []).forEach(t => { if(t && t.playedAt && !seen.has(t.playedAt)){ seen.add(t.playedAt); out.testHistory.push({ playedAt: t.playedAt }); } });
+  ["studyLog", "unitPerfects", "unitRuns"].forEach(k => {
+    const a = src[k] || {}, b = P[k] || {};
+    if(!src[k] && !P[k]) return;
+    out[k] = {};
+    new Set(Object.keys(a).concat(Object.keys(b))).forEach(u => { out[k][u] = Math.max(num(a[u]), num(b[u])); });
+  });
+  ["vrMatches", "vrWins", "vrHosted", "vrTop3", "weeklyWins", "weeklyTop3", "retakenQuestions", "lateHundos"]
+    .forEach(k => { out[k] = Math.max(num(src[k]), num(P[k])); });
+  if(src.weekKey && src.weekKey === P.weekKey){ out.weekKey = src.weekKey; out.weekPoints = Math.max(num(src.weekPoints), num(P.weekPoints)); }
+  else if(src.weekKey){ out.weekKey = src.weekKey; out.weekPoints = num(src.weekPoints); }
+  else if(P.weekKey){ out.weekKey = P.weekKey; out.weekPoints = num(P.weekPoints); }
+  return out;
+}
 function followAccountMove(from, to, noteRef, note){
   acctDb().collection("progress").doc(to).get().then(target => {
     if(!target.exists || from !== syncCode) return;
@@ -76310,6 +76361,9 @@ function followAccountMove(from, to, noteRef, note){
        as a plain copy BEFORE anything is switched, because setSyncCode
        and applyLoadedData below replace `store` field by field. */
     let leaving = (note && note.merge === true) ? JSON.parse(JSON.stringify(store)) : null;
+    /* what this device brings, whole: the note's base is raised to it below */
+    let broughtBase = null;
+    if(leaving){ try{ broughtBase = mergeNoteBase(leaving, note.base); }catch(e){ broughtBase = null; } }
     if(leaving && note.base && typeof note.base === "object"){ try{ leaving = progressSinceBase(leaving, note.base); }catch(e){} }
     detachLiveListener();
     setSyncCode(to);
@@ -76325,7 +76379,7 @@ function followAccountMove(from, to, noteRef, note){
        should now be reading, and until it is in the cloud only this one
        has it. */
     if(leaving){ try{ saveStore(); }catch(e){} }
-    try{ noteRef.set({ done: Date.now() }, { merge: true }).catch(() => {}); }catch(e){}
+    try{ noteRef.set(broughtBase ? { done: Date.now(), base: broughtBase } : { done: Date.now() }, { merge: true }).catch(() => {}); }catch(e){}
     try{ showWelcomeBackBanner("Signed in to your account" + (store.firstName ? ", " + store.firstName : "")); }catch(e){}
     try{ updateHeaderTitle(); }catch(e){}
     if(store.onboardingComplete && !testInProgress){ try{ showHome(); }catch(e){} }
