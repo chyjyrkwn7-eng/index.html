@@ -13,7 +13,9 @@ Installed iPhone 17 Pro Max (440x956), real touches (CDP), the academy's board (
  (5) COMMIT: a long drag selects the next board, the second list is off the page, the first names are (3)'s;
  (6) NO STALL: no task of 50ms or more while the finger is down (the next board is drawn ahead, in the quiet);
  (7) no page errors;
- (8) the page is as wide as the screen while the next board is out (a wider page is what an iPhone zooms out to fit).
+ (8) the page is as wide as the screen while the next board is out (a wider page is what an iPhone zooms out to fit);
+ (9) the switcher's thumb moves with the finger, by the same share of the way to the next segment (+-6px) - Madison: "the leaderboard
+     moves, make that better"; (10) let go short, it is back on its segment; (11) committed, it is on the new one, nothing left on it.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-lbpeek.py [--against OLD/index.html]      Must FAIL (2) on 384.155.
 """
 import importlib.util, os, re, sys
@@ -37,7 +39,10 @@ R = """()=>{ const lists = [...document.querySelectorAll('#stage .rank-rows')];
   const pic = l => { const a = l && l.querySelector(':scope > .rank-row .rank-avatar'); if(!a) return false;
     const s = [...a.querySelectorAll('svg, canvas')].filter(x => getComputedStyle(x).visibility !== 'hidden' && x.getBoundingClientRect().width > 4); return s.length > 0; };
   const rowsIn = l => l ? [...l.querySelectorAll(':scope > .rank-row')].filter(r => { const q = r.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight; }).length : 0;
-  return { n: lists.length, nVis: vis.length, main: box(main), peek: box(peek), peekShown: !!(peek && !peek.hidden && peek.getBoundingClientRect().width > 0),
+  const sl = document.querySelector('#stage .screen-rankings .navsegment > .seg-slider'), act = document.querySelector('#stage .screen-rankings .navsegment > .iconbtn.active');
+  const btns = [...document.querySelectorAll('#stage .screen-rankings .navsegment > .iconbtn')].map(b => { const q = b.getBoundingClientRect(); return (q.left + q.right) / 2; });
+  const cx = e => { if(!e) return null; const q = e.getBoundingClientRect(); return (q.left + q.right) / 2; };
+  return { thumb: cx(sl), active: cx(act), btns, tr: sl ? sl.style.translate : null, n: lists.length, nVis: vis.length, main: box(main), peek: box(peek), peekShown: !!(peek && !peek.hidden && peek.getBoundingClientRect().width > 0),
     mainNames: names(main), peekNames: names(peek), peekPic: pic(peek), peekRows: rowsIn(peek), key: rankingsBoardKey }; }"""
 
 def touch(cdp, kind, x, y):
@@ -83,12 +88,17 @@ with sync_playwright() as pw:
     beside = g1["peekShown"] and g1["main"] and g1["peek"] and abs((g1["peek"][0] - g1["main"][0]) - vw) <= 4 and abs(g1["main"][0] - g0["main"][0] + 150) <= 8
     chk("(2) PEEK: 150px left, the board at %s, the next board shown %s at %s (one screen along: %d), %d rows, a character in its first row %s" %
         (g1["main"], g1["peekShown"], g1["peek"], vw, g1["peekRows"], g1["peekPic"]), beside and g1["peekRows"] >= 4 and g1["peekPic"], g1)
+    seg_share = (g1["btns"][1] - g1["btns"][0]) * 150 / vw if g1.get("btns") and len(g1["btns"]) > 1 else 0
+    chk("(9) THE SWITCHER'S THUMB GOES WITH THE FINGER: 150px of %d along, it moved %.1f toward the next segment (%.1f wanted)" % (vw, (g1["thumb"] or 0) - (g0["thumb"] or 0), seg_share),
+        g0["thumb"] is not None and g1["thumb"] is not None and abs(((g1["thumb"] - g0["thumb"]) - seg_share)) <= 6 and seg_share > 10, [g0["thumb"], g1["thumb"], g1["btns"]])
     chk("(8) THE PAGE STAYS THE SCREEN'S WIDTH while the next board is out (%d, was %d; wider is what an iPhone zooms out to)" % (vw, vw0), vw == vw0)
     peek_names = g1["peekNames"]
     for i in range(1, 9): touch(cdp, "touchMove", 180 + 150 * i / 8, y); pg.wait_for_timeout(16)
     for _ in range(8): touch(cdp, "touchMove", 330, y); pg.wait_for_timeout(16)
     touch(cdp, "touchEnd", 330, y); pg.wait_for_timeout(800); g2 = pg.evaluate(R)
     t_up = pg.evaluate("()=>performance.now()")
+    chk("(10) BACK: the thumb is back on its segment (%.1f, the segment's middle %.1f), nothing left on it (%r)" % (g2["thumb"] or 0, g2["active"] or 0, g2["tr"]),
+        g2["thumb"] is not None and abs(g2["thumb"] - g2["active"]) <= 2 and not g2["tr"], g2)
     chk("(4) BACK: let go where it started, still board %r, %d list(s) on the page" % (g2["key"], g2["n"]), g2["key"] == g0["key"] and g2["n"] == 1, g2)
     lt = [d for d in pg.evaluate("()=>window.__ltk") if t_down <= d[0] <= t_up and d[1] >= 50]
     chk("(6) NO STALL: tasks >= 50ms while the finger was down %s" % [round(d[1]) for d in lt], not lt, lt)
@@ -96,6 +106,8 @@ with sync_playwright() as pw:
     for i in range(1, 15): touch(cdp, "touchMove", 380 - 300 * i / 14, y); pg.wait_for_timeout(16)
     touch(cdp, "touchEnd", 80, y); pg.wait_for_timeout(1000); g3 = pg.evaluate(R)
     chk("(5) COMMIT: a long drag selected %r (was %r), %d list(s) on the page" % (g3["key"], g0["key"], g3["n"]), g3["key"] != g0["key"] and g3["n"] == 1, g3)
+    chk("(11) COMMIT: the thumb is on the new board's segment (%.1f, its middle %.1f), nothing left on it (%r)" % (g3["thumb"] or 0, g3["active"] or 0, g3["tr"]),
+        g3["thumb"] is not None and abs(g3["thumb"] - g3["active"]) <= 2 and not g3["tr"], g3)
     chk("(3) THE RIGHT BOARD: the peek showed %s, the board selected shows %s" % (peek_names, g3["mainNames"]), bool(peek_names) and peek_names == g3["mainNames"], [peek_names, g3["mainNames"]])
     chk("(7) no page errors", not pg.errs, pg.errs[:2])
     pg.ctx.close(); br.close()

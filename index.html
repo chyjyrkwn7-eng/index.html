@@ -42726,6 +42726,8 @@ html.is-browser{ --fade-paper: transparent; }
   .fest-snow .fest-pi{ border-radius:50%;
     background:radial-gradient(circle, rgba(255,255,255,.98) 0 30%, rgba(236,245,255,.55) 52%, rgba(236,245,255,0) 72%); }
   .fest-snow.is-crystal .fest-pi{ background:none; border-radius:0; }
+  .fest-snow.is-dot{ border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.98) 0 30%, rgba(236,245,255,.55) 52%, rgba(236,245,255,0) 72%); }
   .fest-leaf .fest-pi{ --fx0:52deg; --fx1:-58deg; }
   /* fireworks: a rocket's trail up to the spot, a flash, the burst (sparks and glitter) that opens and drops; still, a burst rests open */
   .fest-fw{ position:absolute; left:var(--x); top:var(--y); width:0; height:0; }
@@ -42768,6 +42770,7 @@ html.is-browser{ --fade-paper: transparent; }
   .fest-year text{ font-size:76px; letter-spacing:2px; stroke-width:6px; }
   @media (prefers-reduced-motion:no-preference){
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-p{ animation:fest-fall var(--d) linear var(--dl) infinite; }
+    html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-p.is-dot{ animation-name:fest-fall-dot; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-pi{ animation:fest-sway var(--sw) ease-in-out var(--swdl) infinite alternate; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-fw-trail{ animation:fest-fw-trail var(--d) linear var(--dl) infinite; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-fw-flash{ animation:fest-fw-flash var(--d) ease-out var(--dl) infinite; }
@@ -42778,6 +42781,16 @@ html.is-browser{ --fade-paper: transparent; }
   @keyframes fest-fall{
     0%{ transform:translate3d(0, -8vh, 0); opacity:0; }
     7%{ opacity:var(--o); }
+    90%{ opacity:var(--o); }
+    100%{ transform:translate3d(var(--drift), calc(var(--fall-to, 106vh) - var(--s)), 0); opacity:0; }
+  }
+  /* (384.156) a round flake's fall with its sway in it: the drift, a wobble of --a either side on the way down */
+  @keyframes fest-fall-dot{
+    0%{ transform:translate3d(0, -8vh, 0); opacity:0; }
+    7%{ opacity:var(--o); }
+    25%{ transform:translate3d(calc(var(--drift) * .25 + var(--a, 10px)), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .25), 0); }
+    50%{ transform:translate3d(calc(var(--drift) * .5 - var(--a, 10px)), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .5), 0); }
+    75%{ transform:translate3d(calc(var(--drift) * .75 + var(--a, 10px) * .8), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .75), 0); }
     90%{ opacity:var(--o); }
     100%{ transform:translate3d(var(--drift), calc(var(--fall-to, 106vh) - var(--s)), 0); opacity:0; }
   }
@@ -123193,10 +123206,14 @@ function festSkyBuild(s, calm){
     for(let i = 0; i < n; i++){
       const crystal = i % 9 === 4, depth = rnd();
       const size = crystal ? 13 + rnd() * 7 : 3 + depth * 6.5, dur = crystal ? 14 + rnd() * 6 : 19 - depth * 9 + rnd() * 3;
-      html += '<i class="fest-p fest-snow' + (crystal ? ' is-crystal' : '') + '" style="--x:' + pc((i + rnd()) / n) + ';--f:' + (.06 + rnd() * .88).toFixed(3) + ';--s:' + size.toFixed(1) + 'px;--o:' + (crystal ? .85 : .5 + depth * .45).toFixed(2) +
-        ';--d:' + dur.toFixed(2) + 's;--dl:' + (-rnd() * dur).toFixed(2) + 's;--drift:' + (-14 + rnd() * 40).toFixed(0) + 'px">' +
-        '<i class="fest-pi" style="--a:' + (6 + rnd() * 16).toFixed(0) + 'px;--r0:' + (crystal ? (-rnd() * 60).toFixed(0) : 0) + 'deg;--r1:' + (crystal ? (90 + rnd() * 90).toFixed(0) : 0) + 'deg;--sw:' + (3 + rnd() * 3).toFixed(2) + 's;--swdl:' + (-rnd() * 5).toFixed(2) + 's">' +
-        (crystal ? festFlakeSvg() : '') + '</i></i>';
+      /* (384.156) A ROUND FLAKE IS ONE BOX. Madison: "when coming back to home, these festive things ... lags before it starts moving
+         properly". Each flake was two animated boxes - the fall, and inside it a sway - so ~47 flakes were ~94 layers made and drawn
+         every time Home went in. A round flake (no turn to see) is now one box whose fall carries its sway (fest-fall-dot: the same
+         drift with a wobble either side, --a); a crystal keeps its inner box, its turn is seen. */
+      const sway = (6 + rnd() * 16).toFixed(0), r0 = crystal ? (-rnd() * 60).toFixed(0) : 0, r1 = crystal ? (90 + rnd() * 90).toFixed(0) : 0, sw = (3 + rnd() * 3).toFixed(2), swdl = (-rnd() * 5).toFixed(2);
+      html += '<i class="fest-p fest-snow' + (crystal ? ' is-crystal' : ' is-dot') + '" style="--x:' + pc((i + rnd()) / n) + ';--f:' + (.06 + rnd() * .88).toFixed(3) + ';--s:' + size.toFixed(1) + 'px;--o:' + (crystal ? .85 : .5 + depth * .45).toFixed(2) +
+        ';--d:' + dur.toFixed(2) + 's;--dl:' + (-rnd() * dur).toFixed(2) + 's;--drift:' + (-14 + rnd() * 40).toFixed(0) + 'px' + (crystal ? '' : ';--a:' + sway + 'px') + '">' +
+        (crystal ? '<i class="fest-pi" style="--a:' + sway + 'px;--r0:' + r0 + 'deg;--r1:' + r1 + 'deg;--sw:' + sw + 's;--swdl:' + swdl + 's">' + festFlakeSvg() + '</i>' : '') + '</i>';
     }
   } else {
     /* fireworks: six stations, each on its own cycle; WHERE they go is festPlace's (open sky only, from the live rects) */
@@ -123398,6 +123415,7 @@ function festRingBuild(s, R, id){
   return box;
 }
 /* everything the season puts on Home, onto this Home's panel; anything already there is taken off first */
+var festPlacedOnce = false;
 function festMount(panel){
   festClear();
   if(!panel || !panel.isConnected) return;
@@ -123416,7 +123434,10 @@ function festMount(panel){
   /* after the frame that lays Home out (the class button and the docks are mounted after this), once; again on a resize */
   try{ requestAnimationFrame(() => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(); }, 0)); }catch(e){ setTimeout(festPlace, 30); }
   /* the first Home of a launch: the tab bar and the docks arrive (and settle) after it - placed again once they have */
-  [700, 1800, 3200].forEach((ms, i) => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(i === 2 && !festLive.placed); }, ms));
+  /* (384.156) only the first Home of a launch: a return has the bar and the docks where they rest, and three more readings of the page
+     in its first seconds were part of the lag going back to Home ("lags before it starts moving properly") */
+  if(!festPlacedOnce) [700, 1800, 3200].forEach((ms, i) => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(i === 2 && !festLive.placed); }, ms));
+  festPlacedOnce = true;
   /* and every few seconds while Home is up: a control that arrived late or moved (a tab bar still sliding in, the chat button settling)
      is read again; nothing is written unless what the sky avoids has changed */
   festLive.watch = setInterval(() => { if(!festLive || festLive.sky !== sky || !sky.isConnected){ clearInterval(festLive && festLive.watch); return; } if(!document.hidden) festPlace(false, true); }, 3000);
@@ -125062,6 +125083,9 @@ function warmCardBadges(pass){
       const name = names[i++];
       try{
         const earned = unitDrillStarEarned(name), k = name + "|" + String(earned);
+        /* (384.156) and the card's glow colour: a pin's is read off its drawing (chapterObjLight, cached once made) - the units'
+           first build made all 58 of Fire Code's in the tap (~180ms of a 234ms build at 4x CPU, check-b384-units) */
+        try{ badgeThemeFor(name); }catch(e){}
         if(!cardBadgeWarmReady(name, earned)){ later = true; continue; }
         const old = cardBadgeWarm.get(k);
         const el = cardBadgeSVG(name, earned);
@@ -168646,7 +168670,12 @@ function pfrLadderTrack(st){
     cell.dataset.rank = key;
     const nd = pfrEl("span", "pfr-ld-node");
     const em = pfrEl("span", "pfr-ld-emb");
-    try{ em.appendChild(fitRankEmblem(buildRankEmblemSVG(key), key)); }catch(e){}
+    /* (384.156) every rank but yours as its still picture once one is made (ladderStillWarm): the seven drawn emblems were ~760 of the
+       1,560 elements on Profile's first tab - most of them scrolled out of sight - laid out and painted on every visit ("the bottom tab
+       is laggy"). Yours stays the drawing (its glint and pulse sit on it). */
+    const lst = i !== ci ? LADDER_STILLS.get(key) : null;
+    if(lst){ try{ em.appendChild(stillSVG(lst, "rk-still")); }catch(e){} }
+    else { try{ em.appendChild(fitRankEmblem(buildRankEmblemSVG(key), key)); }catch(e){} }
     nd.appendChild(em);
     if(i === ci){
       nd.appendChild(pfrEl("i", "pfr-ld-pulse"));
@@ -168656,7 +168685,23 @@ function pfrLadderTrack(st){
     if(i === ci) cell.appendChild(pfrEl("span", "pfr-ld-name", RANK_DISPLAY_NAME[key]));
     track.appendChild(cell);
   });
+  try{ ladderStillWarm(order); }catch(e){}
   return track;
+}
+/* (384.156) the ladder's emblems as still pictures: each fitted drawing serialised once, in the quiet after Profile is up (stillOf: one
+   image inside an svg of the drawing's own class and viewBox, so the ladder's CSS sizes it as it sized the drawing) */
+var LADDER_STILLS = new Map(), ladderStillBusy = false;
+function ladderStillWarm(order){
+  if(ladderStillBusy || typeof quietIdle !== "function") return;
+  const todo = (order || []).filter(k => !LADDER_STILLS.has(k));
+  if(!todo.length) return;
+  ladderStillBusy = true;
+  const step = () => {
+    const k = todo.shift();
+    if(k){ try{ LADDER_STILLS.set(k, stillOf(fitRankEmblem(buildRankEmblemSVG(k), k))); }catch(e){} }
+    if(todo.length) quietIdle(step, 2000); else ladderStillBusy = false;
+  };
+  quietIdle(step, 2000);
 }
 /* a narrow box: the track scrolls, centred on your rank */
 function pfrCentreLadder(sc){
@@ -169075,7 +169120,7 @@ function showProfile(defaultTab, opts){
      Profile tab. */
   /* Settings' volume slider is dragged sideways; a drag on it is the
      slider's, never a tab change. */
-  if(profileTabOrder.length > 1) attachTabSwipe(panel, profileTabOrder, () => profileTabKey, selectProfileTab, { skip: ".sliderwrap, input[type=range]",
+  if(profileTabOrder.length > 1) attachTabSwipe(panel, profileTabOrder, () => profileTabKey, selectProfileTab, { skip: ".sliderwrap, input[type=range]", seg: profileTabSeg,
     content: () => { const d = profileTabDefs.find(t => t.key === profileTabKey); return d ? [d.node] : []; },
     /* (384.154) the tab being swiped to, shown beside this one as the finger moves (Settings is built the first time it is needed:
        shown for that moment so what it measures has a box, then hidden again - the swipe shows it itself) */
@@ -170354,7 +170399,8 @@ function attachSegSlider(seg, activeSel){
     x = nx; w = nw; h = nh; y = ny;
     /* the box is sized once to its segment, here; everything after is its transform */
     sl.style.top = ny + "px"; sl.style.height = nh + "px"; sl.style.width = nw + "px";
-    const moving = animate && changed && !first;
+    const moving = animate && changed && !first && !sl._landed;
+    sl._landed = false;   /* (384.156) a swipe that carried the thumb there already: it lands, it does not travel again */
     if(th) th.to(nx, ny, nw, nh, moving);
     else { sl.style.transform = "translateX(" + nx + "px)"; }
     sl.classList.add("ready");
@@ -170655,6 +170701,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     const st = stepsOf(drag.i), dx = drag.dx;
     const x = (dx < 0 ? st.next : st.prev) ? dx : dx * 0.3;
     drag.x = x;
+    segPlace(drag, x);
     /* transform alone while the finger is down: an opacity under 1 makes the whole (long) list a surface of its own that is blended
        again every frame, which a machine without a GPU does not do in 16ms */
     const tf = "translate3d(" + x.toFixed(1) + "px,0,0)";
@@ -170736,6 +170783,34 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       clipBoxes.forEach(p => p.classList.remove("tab-slide-clip")); clipBoxes.clear();
     }, 120);
   };
+  /* (384.156) THE SWITCHER'S THUMB GOES WITH THE FINGER. Madison: "When swiping the page on the leaderboard to go through each tab, the
+     leaderboard moves, make that better" - the board moved and the switcher above it sat still until the finger let go, then jumped.
+     opts.seg (the switcher): the distance to each neighbouring segment is read ONCE as the drag starts, then its thumb is moved by the
+     same share of it as the content has moved of the screen (the `translate` property, beside the transform the thumb is placed by -
+     nothing read while the finger moves). Let go: it finishes with the content (back, or on to the next segment), and the next
+     segment's thumb lands there without travelling again (seg-slider._landed). */
+  const segOf = () => { const sg = opts.seg && (typeof opts.seg === "function" ? opts.seg() : opts.seg); const sl = sg && sg.querySelector(":scope > .seg-slider"); return sl ? { sg, sl } : null; };
+  const segMeasure = (i) => {
+    const so = segOf(); if(!so) return null;
+    const btns = [...so.sg.children].filter(c => c !== so.sl && !c.hidden);
+    const cur = btns[i], r0 = cur && cur.getBoundingClientRect(); if(!r0) return null;
+    const at = j => { const b = btns[j]; if(!b) return 0; const r = b.getBoundingClientRect(); return r.left - r0.left; };
+    return { sl: so.sl, prev: at(i - 1), next: at(i + 1) };
+  };
+  const segPlace = (d, x) => {
+    if(!d.seg) return;
+    const f = Math.max(-1, Math.min(1, -x / d.W));   /* + toward the next segment */
+    const off = f >= 0 ? f * d.seg.next : -f * d.seg.prev;
+    d.seg.sl.style.translate = off.toFixed(1) + "px 0";
+  };
+  const segFinish = (d, toDir, ms) => {
+    if(!d || !d.seg) return;
+    const sl = d.seg.sl, from = sl.style.translate || "0px 0";
+    const to = toDir > 0 ? d.seg.next : toDir < 0 ? d.seg.prev : 0;
+    try{ const a = sl.animate([{ translate: from }, { translate: to + "px 0" }], { duration: ms, easing: EASE, fill: "forwards" });
+      a.finished.then(() => { if(toDir){ sl._landed = true; } sl.style.translate = ""; try{ a.cancel(); }catch(e){} }).catch(() => {}); }
+    catch(e){ sl.style.translate = ""; }
+  };
   const beginDrag = () => {
     if(!opts.content || reduced()) return;
     const els = (opts.content() || []).filter(Boolean);
@@ -170743,6 +170818,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     if(!els.length || i === -1) return;
     clipOn(els);
     drag = { els, i, dx: 0, x: 0, raf: 0, W: Math.max(240, window.innerWidth) };
+    try{ drag.seg = segMeasure(i); }catch(e){ drag.seg = null; }
     els.forEach(el => { el.style.transition = "none"; el.style.willChange = "transform"; el.setAttribute("data-tabdrag", "1"); });
   };
   const onMove = (e) => {
@@ -170796,6 +170872,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     const cur = { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)", opacity: d.els[0].style.opacity || "1" };
     if(!commit){
       /* back where it was, eased from where it is (and the tab it was showing back off its side) */
+      segFinish(d, 0, 260);
       if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, 260);
       settle(d.els, cur, { transform: "translate3d(0,0,0)", opacity: "1" }, 260, () => { if(drag === d) clearDrag(); });
       return;
@@ -170806,6 +170883,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       busy = true;
       const rest = Math.max(0, d.peek.span - Math.abs(d.x));
       const ms = Math.max(150, Math.min(280, speed > 0 ? Math.round(1.8 * rest / speed) : 280));
+      segFinish(d, dir, ms);
       peekAnimate(d.peek, d.x + dir * d.peek.span, 0, ms);
       settle(d.els, cur, { transform: "translate3d(" + (-dir * d.peek.span) + "px,0,0)", opacity: "1" }, ms, () => {
         clearDrag();
@@ -170815,6 +170893,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       return;
     }
     busy = true;
+    segFinish(d, dir, 200);
     const enter = (hold) => {
       const els = (opts.content() || []).filter(Boolean);
       if(!els.length){ busy = false; return; }
@@ -170865,6 +170944,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
   const onCancel = () => {
     startX = null; startY = null; locked = false; axis = null;
     const d = drag; if(!d) return;
+    segFinish(d, 0, 260);
     if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, 260);
     settle(d.els, { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)", opacity: d.els[0].style.opacity || "1" }, { transform: "translate3d(0,0,0)", opacity: "1" }, 260, () => { if(drag === d) clearDrag(); });
   };
@@ -171423,7 +171503,7 @@ function showRankings(defaultBoard){
   /* The same contained tab swipe the old Rewards tab had, now shared -
      see attachTabSwipe. */
   if(boards.length > 1) attachTabSwipe(panel, boards.map(b => b.key), () => rankingsBoardKey, selectBoard, { content: () => [rows], ghost: () => rows,
-    peek: peekFor, peekDone: peekGone });
+    peek: peekFor, peekDone: peekGone, seg });
 
   /* Detach the snapshot when this screen goes, not just when Rankings is
      opened again. Without this, walking Rankings -> Home -> Rankings
@@ -178914,6 +178994,7 @@ function tabPerfText(){
          at that size. */
       if(typeof slideBubbleToActiveTab === "function") slideBubbleToActiveTab(!hadStart);
       if(!hadStart && bar._lensRelayout) bar._lensRelayout();
+      if(!hadStart) tbMorph(bar, true);
       /* Each split pill gets its own real refraction map now too, per
          explicit request \u2014 not just the plain blur both already had.
          requestAnimationFrame first so this measures the pills at
@@ -178942,7 +179023,23 @@ function tabPerfText(){
          longer exists at that size. */
       if(hadStart && typeof slideBubbleToActiveTab === "function") slideBubbleToActiveTab(true);
       if(hadStart && bar._lensRelayout) bar._lensRelayout();
+      if(hadStart) tbMorph(bar, false);
     }
+  }
+  /* (384.156) THE BAR CHANGES SHAPE, IT DOES NOT SNAP. Madison: "When clicking a mode and then going into the unit selection screen,
+     there's a transition or something there but it's not perfect, it's kinda off sometimes". Recorded at 4x CPU: the units fade up
+     from the dim, but the tab bar went from its four labelled tabs to the compact row and the Start pill in one frame. Now the row
+     eases in from a touch smaller and fainter and the Start pill slides in beside it (on the way back the full row eases in alone) -
+     the `scale` and `translate` properties, so nothing the bar is placed by is touched; opacity and transform only, on the
+     compositor; none with Reduce motion. */
+  function tbMorph(barEl, toStart){
+    try{
+      if(typeof ringMotionOff === "function" && ringMotionOff()) return;
+      const nav = barEl.querySelector(".bottomtabs-navrow"), ex = barEl.querySelector(".bottomtabs-extrarow");
+      const ease = "cubic-bezier(.2,.8,.3,1)";
+      if(nav) nav.animate([{ opacity: .4, scale: toStart ? "1.04" : ".96" }, { opacity: 1, scale: "1" }], { duration: 220, easing: ease });
+      if(toStart && ex && !ex.hidden) ex.animate([{ opacity: 0, translate: "-22px 0", scale: ".86" }, { opacity: 1, translate: "0 0", scale: "1" }], { duration: 260, delay: 30, easing: ease, fill: "backwards" });
+    }catch(e){}
   }
   new MutationObserver(syncStartAction).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "disabled"] });
   try{ if(wideHomeMq) wideHomeMq.addEventListener("change", () => syncStartAction()); }catch(e){}

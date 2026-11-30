@@ -44575,3 +44575,45 @@ And for the night ones: "Look at the other thing I sent, figure it out".
     (position:relative where static) for the drag and put back after. A static parent left the absolute peek's containing block
     outside .wrap's overflow clip, so the page grew by the peek's width while it was out - check-b384-tabswipezoom T2 (Profile ->
     Stats) failed on the live build since 384.154 (336-539px wider): what an iPhone zooms out to fit. All pass now.
+
+### 384.156, continued (Madison's next list, before it ships)
+
+Madison, with a screenshot of the Badges case: "The glow is kinda weak ... Make the glow so much better. When spinning a badge, you
+can see through its layers while looking at the edges.. needs to be fixed. When pulling up the badge there is still a lag/delay for
+when the badge finally gets there and the glow pops up. It's just not smooth. When swiping the page on the leaderboard to go through
+each tab, the leaderboard moves, make that better. When clicking a mode and then going into the unit selection screen, there's a
+transition or something there but it's not perfect, it's kinda off sometimes and sometimes it lags. Ensure the top and bottom tabs
+are lag free. I've noticed when coming back to home, these festive things and some of the other stuff on hold lags before it starts
+moving properly". And: "I don't want you to push any of this till the end".
+
+15. **A found badge lights its slot** (both cases: the Badges screen's .bcs and Profile's .nova-case). The bloom behind the badge is
+    its enamel colour at 62% / 34% / 12% (was 26% / 10%), 30% past the slot, mix-blend screen, breathing (opacity .72-1, scale
+    .94-1.06) on each slot's own beat; a pool of the same light on the case floor at its foot; a brighter rim (1.2px at 85%, 7px at
+    55%; still a CSS drop-shadow on a still svg). And caseShimmer: while the case is open and idle, one found badge at a time catches
+    the lid's light band (buildBadgeGlint / playBadgeGlint), a different one every 2.6-4.4s - not under a badge in hand, a hidden
+    tab or Reduce motion; it stops when the case leaves the page.
+16. **A badge's side is solid edge on.** (a) Every pin's side slice was its face's whole colour map, so edge on the slices showed
+    the face's inside squeezed into the side (the star's blue ring through its gold edge). badgeEdgeColourHref now keeps a 2px band
+    along the outline and carries, for each row run of the silhouette (rasterised from the outline path, not the colour map grown
+    past it), the outline's own colour to the middle: the first pixel from 2px in that is not dark (past a part's dark stroke). (b)
+    24 slices, was 16 (five decoded images either way). (c) The front and back drawings fade out over the last ~5 degrees to edge on
+    (|cos| .035-.12): at a graze they were streaks over the side. (d) The edge-on strip comes in from |cos| < .2 (was .26 -> .1).
+    check-b384-sides now measures the 6px band that shows (against the outline's colour) and adds (4): edge on, the inside carries
+    its row's outline hue, 90% within 25 degrees - the live build fails (4) on 32 Fire Code pins and 12 academy ones.
+17. **The badge arrives without a stall.** Profiled at 4x: the 24 slices and the edge-on strip were built at the landing, an
+    80-210ms task in the lift's last frames. They are now decoded first (img.decode(), off the main thread) and go in together in
+    one frame, 120ms after the lift (a press still builds them at once); the case's warm-up also makes the edge-on strip. The lift is
+    720ms (was 900, its last fifth a crawl) and the glow grows with it (scale .5 -> 1, opacity 0 -> its level) instead of waiting
+    out the first 40%. check-b384-b154 (D) passes.
+18. **The switcher's thumb goes with the finger** (attachTabSwipe opts.seg; the Leaderboard and Profile): the distance to each
+    neighbouring segment is read once as the drag starts; the thumb is moved by the same share (the `translate` property, beside
+    its transform); let go, it finishes with the content and lands without travelling again (seg-slider._landed).
+    check-b384-lbpeek (9)-(11).
+19. **Mode to units.** The units' first build drew every pin's glow colour (chapterObjLight, ~180ms of a 234ms build at 4x): the
+    idle warm-up (warmCardBadges) now asks for it. The tab bar's change of shape (four labelled tabs to the compact row and Start)
+    eases (tbMorph: the row from a touch larger and fainter, the Start pill sliding in; `scale` / `translate` / opacity) instead of
+    snapping. Recorded at 4x: tap to units ~370ms (was ~600).
+20. **Home on return.** A round snowflake is one animated box (fest-fall-dot carries its sway), a crystal keeps its turning inner
+    box: ~52 layers, was ~94. The extra placements of the sky at 0.7s, 1.8s and 3.2s run on the first Home of a launch only.
+21. **Profile's rank ladder as pictures.** Every rank but yours is its still (LADDER_STILLS, made in quietIdle after the first visit):
+    the ladder was 769 elements of Profile's 1,560, now 48.
