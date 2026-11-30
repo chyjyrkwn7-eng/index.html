@@ -44485,3 +44485,11 @@ Madison: "No, we dont want the bar at all? Push this live and then start working
 6. **Gate tools/check-b384-b154.py.** (A) first frame, (B) no colour probe with a passing class added before each tab,
    (C) the peek: one screen width along, back, and commit, (D) no draw >= 30ms in the lift and no idle job while open,
    (E) errors. ALL PASS here; fails (A) (B) (C) (D) on 384.153.
+
+## 384.155 - Christmas from the day after Thanksgiving (shipped at once)
+
+Madison (Nov 29): "Go ahead and put the Christmas theme live by the way don't wait for it." festSeasonAt: in November, from the
+day after Thanksgiving it is Christmas (was Dec 1); Thanksgiving keeps its three days before and the day itself. One source for
+Home's sky, the hat, the greeting and the test cameos. check-b384-festive (1) and (8) now follow it: Thanksgiving Day 23:59:57
+-> Christmas at midnight. Its (3) failure (a banner in the fixture over the chat button) is the pre-existing one. Shipped alone,
+ahead of the rest of that message's list.

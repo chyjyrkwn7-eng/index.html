@@ -122304,6 +122304,9 @@ function festSeasonAt(d){
   const y = d.getFullYear(), m = d.getMonth(), n = d.getDate();
   if(m === 10){
     const tg = festThanksgivingDay(y);
+    /* (384.155) CHRISTMAS FROM THE DAY AFTER THANKSGIVING. Madison (Nov 29): "Go ahead and put the Christmas theme live by the way don't
+       wait for it." Thanksgiving's three days before it and the day itself; from the next day on it is Christmas (it was Dec 1) */
+    if(n > tg) return { id: "christmas", day: "", year: y };
     if(n >= tg - 3) return { id: "thanksgiving", day: n === tg ? "thanksgiving-day" : "", year: y };
     return null;
   }
@@ -132793,7 +132796,7 @@ function showToast(msg, tone){
    NOT compared against anything in this file, only against what each
    device has already acknowledged, so bumping it alone is correct, and is
    what re-prompts a whole class after an icon or name change. */
-const APP_BUILD = "2026-11-26-384.154";
+const APP_BUILD = "2026-11-30-384.155";
 /* (384.148) the first launch of a new build on this device is narrated as an update, however the new page arrived (see
    window.__splashAsUpdate). class26e.lastbuild is device-level (SHARED, kept through a sign-out). A device that has never recorded
    one but already holds an account was running a build from before this mark existed, so it is told too; a device with nothing
