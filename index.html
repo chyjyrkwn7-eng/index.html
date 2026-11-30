@@ -33919,6 +33919,46 @@
     filter:drop-shadow(0 0 1.5px color-mix(in srgb, var(--badge-glow, #fff) 45%, transparent))
            drop-shadow(0 0 6px color-mix(in srgb, var(--badge-glow, #fff) 20%, transparent)); }
   .nova-case.ncase .ncase-cell.is-earned .badge-tile-art::after{ opacity:.55; }
+  /* ---- (384.156) A FOUND BADGE LIGHTS ITS SLOT ----
+     Madison, on the case: "The glow is kinda weak. Feels like the glow needs to be better ... Make the glow so much better." Build
+     319 kept the light low so a badge would sit IN its slot, not float off it; the light now does both: it is in the recess, not round
+     the badge. Three parts, all in the badge's own enamel colour (--badge-glow):
+       the bloom    behind the badge, bright at the centre and wide, breathing slowly (opacity and scale on the compositor; each
+                    slot on its own beat, so the case shimmers rather than pulses as one);
+       the pool     the light it throws on the case's floor under it - a flat ellipse at its foot;
+       the rim      a tight bright edge on the badge, then a wider soft one (a CSS drop-shadow on a still svg: rasterised once).
+     Reduce motion: the same light, still. A lifted badge's slot goes dark, as before. The Badges screen's case is .bcs (the
+     Profile's small one .nova-case): both. */
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art::after{
+    inset:-30%; opacity:1;
+    background:radial-gradient(closest-side at 50% 50%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 62%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 34%, transparent) 30%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 12%, transparent) 62%,
+      transparent 100%);
+    mix-blend-mode:screen;
+  }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned::before{
+    content:""; position:absolute; left:8%; right:8%; bottom:2%; height:22%; z-index:0; pointer-events:none; border-radius:50%;
+    background:radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--badge-glow, #C6D1DD) 55%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 18%, transparent) 55%, transparent 100%);
+    mix-blend-mode:screen;
+  }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned svg{
+    filter:drop-shadow(0 0 1.2px color-mix(in srgb, var(--badge-glow, #fff) 85%, transparent))
+           drop-shadow(0 0 7px color-mix(in srgb, var(--badge-glow, #fff) 55%, transparent)); }
+  @media (prefers-reduced-motion:no-preference){
+    html:not([data-reduce-motion="true"]) .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art::after,
+    html:not([data-reduce-motion="true"]) .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned::before{
+      animation:ncase-glow 4.6s ease-in-out infinite alternate; will-change:transform, opacity; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+1) .badge-tile-art::after,
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+1)::before{ animation-delay:-1.5s; animation-duration:5.2s; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+2) .badge-tile-art::after,
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+2)::before{ animation-delay:-3.1s; animation-duration:4.1s; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(4n) .badge-tile-art::after{ animation-delay:-2.4s; }
+  }
+  @keyframes ncase-glow{ from{ opacity:.72; transform:scale(.94); } to{ opacity:1; transform:scale(1.06); } }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-lifted::before, :is(.nova-case.ncase, .bcs) .ncase-cell.is-lifted .badge-tile-art::after{ opacity:0; animation:none; }
   /* (build 382) the case's dirt stages (build 320) went: one look */
   /* A TAP LANDS ON THE SLOT IT IS OVER (build 320, b320g). A seated badge's
      seat shade is a 260-unit rect under a mask (build 319), and a masked
@@ -141188,6 +141228,51 @@ function badgeEdgeColourHref(unitName, shape, vb){
          beside the face it read as a second, ghostly object. Now each part's side is its own colour LIT by the side's own light
          (shade to sheen), opaque, and the rounding across the thickness is laid over it (badgeEdgeURL). */
       const L = badgeEdgeLightValues(shape, R), im = cx.getImageData(0, 0, R, R), px = im.data;
+      /* (384.156) THE SIDE IS THE COLOUR OF THE OUTLINE IT RUNS ALONG. Madison: "When spinning a badge, you can see through its layers
+         while looking at the edges". Every slice was the whole face's colour map, so seen edge on the slices showed the face's inside
+         squeezed into the side - the star's blue ring across a gold edge. A real side is what lies along the outline: each run of a
+         row (outline to outline) now takes, on its left half, the colour just inside its left end, and on its right half the colour
+         just inside its right end - the outline's colour carried straight back, as an extruded side is. Face on the slices sit behind
+         the face; turned, only that band along the outline ever shows. */
+      try{
+        const src = new Uint8ClampedArray(px);
+        /* the runs are the badge's own silhouette (its outline path, as the edge-on strip reads it), not the colour map grown past it */
+        const G = BADGE_GEOM, mc = document.createElement("canvas"); mc.width = mc.height = R;
+        const mxc = mc.getContext("2d", { willReadFrequently: true }), f = R / vb[2], c0 = shape.c;
+        mxc.setTransform(f, 0, 0, f, -vb[0] * f, -vb[1] * f); mxc.translate(c0[0], c0[1]); mxc.scale(G.scale, G.scale); mxc.translate(-c0[0], -c0[1]);
+        mxc.fillStyle = "#000"; mxc.fill(new Path2D(shape.d));
+        const cov = mxc.getImageData(0, 0, R, R).data;
+        const D = 2;   /* the outline's own edge keeps its colours; a slice shows ~1-2px of itself per step when turned */
+        for(let y = 0; y < R; y++){
+          let x = 0;
+          while(x < R){
+            while(x < R && cov[(y * R + x) * 4 + 3] <= 110) x++;
+            if(x >= R) break;
+            const a = x;
+            while(x < R && cov[(y * R + x) * 4 + 3] > 110) x++;
+            const b = x - 1, mid = (a + b) / 2;
+            if(b - a <= 2 * D) continue;
+            /* the colour carried in: the most coloured, not dark pixel of the band's inner half (a part's dark outline stroke never
+               becomes the side) */
+            /* the outline's own colour: the first pixel from 2px in that is not dark - past a part's dark outline stroke (2-3px at this
+               size), never further than 8px; the nearest pixel if they are all dark */
+            const pick = (from, dir) => {
+              const first = (y * R + from + dir * Math.min(2, Math.floor((b - a) / 2))) * 4;
+              for(let t = 2; t <= 8 && t < (b - a) / 2; t++){
+                const j = (y * R + from + dir * t) * 4; if(!src[j + 3]) continue;
+                if(Math.max(src[j], src[j + 1], src[j + 2]) >= 60) return j;
+              }
+              return first;
+            };
+            const ja = pick(a, 1), jb = pick(b, -1);
+            for(let xx = a + D + 1; xx < b - D; xx++){
+              const j = (y * R + xx) * 4, fj = xx < mid ? ja : jb;
+              if(!src[j + 3]) continue;
+              px[j] = src[fj]; px[j + 1] = src[fj + 1]; px[j + 2] = src[fj + 2];
+            }
+          }
+        }
+      }catch(e){}
       for(let i = 0, n = R * R; i < n; i++){
         const j = i * 4; if(!px[j + 3]) continue;
         const v = L[i], k = .42 + .58 * Math.min(1, v / 190), hi = Math.max(0, v - 190) * .3;
@@ -171704,6 +171789,7 @@ function buildBadgesTab(opts){
       const wait = (typeof settleUntil === "number") ? settleUntil - Date.now() : 0;
       openBadgeCaseLid(kase, Math.max(0, Math.min(600, wait)));
     }
+    try{ caseShimmer(kase); }catch(e){}
   };
   /* build 380: the found badges' big faces, made in the quiet once the tab is up (binspectWarmSoon) */
   try{ binspectWarmSoon(); }catch(e){}
@@ -171771,6 +171857,36 @@ function bezierCurve(x1, y1, x2, y2){
   const B = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
   const solve = (a, b, v) => { let lo = 0, hi = 1; for(let i = 0; i < 40; i++){ const m = (lo + hi) / 2; if(B(a, b, m) < v) lo = m; else hi = m; } return (lo + hi) / 2; };
   return { at: x => B(y1, y2, solve(x1, x2, x)), timeOf: y => B(x1, x2, solve(y1, y2, y)) };
+}
+/* (384.156) THE CASE CATCHES THE LIGHT. Madison: "The glow is kinda weak ... Make the glow so much better." Besides each slot's own light
+   (the CSS bloom, pool and rim), while the case is open and nothing else is going on, one found badge at a time catches a sweep of light -
+   the same band, cut to the badge's own silhouette, that crosses them as the lid opens (buildBadgeGlint / playBadgeGlint: one layer,
+   transform and opacity) - a different one every 2.6-4.4s. Not under a badge in your hand, not in a hidden tab, not with Reduce motion,
+   and it stops by itself once the case has left the page. */
+function caseShimmer(kase){
+  if(!kase || kase.__shimmer) return;
+  kase.__shimmer = true;
+  let last = null;
+  const tick = () => {
+    if(!kase.isConnected){ kase.__shimmer = false; return; }
+    let reduced = false;
+    try{ reduced = !!(theme.reduceMotion || document.documentElement.dataset.reduceMotion === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+    const busy = document.hidden || document.body.classList.contains("binspect-open") || kase.__opening && typeof kase.__finishOpen === "function";
+    if(!reduced && !busy){
+      const lit = [...kase.querySelectorAll(".ncase-cell.is-earned:not(.is-lifted)")].filter(c => c !== last);
+      const c = lit.length ? lit[Math.floor(Math.random() * lit.length)] : null;
+      const art = c && (c.querySelector(".badge-tile-art") || c);
+      if(art && !art.querySelector(".badge-glint")){
+        last = c;
+        const g = buildBadgeGlint(c.dataset.unit || "", "ncase-glint");
+        art.appendChild(g);
+        const a = playBadgeGlint(g, {});
+        if(a.length) a[0].finished.then(() => g.remove()).catch(() => g.remove()); else g.remove();
+      }
+    }
+    setTimeout(tick, 2600 + Math.random() * 1800);
+  };
+  setTimeout(tick, 3400);
 }
 function openBadgeCaseLid(kase, wait){
   const lid = kase.querySelector(".ncase-lid"), face = kase.querySelector(".ncase-lid-out");
@@ -171915,10 +172031,14 @@ function finishBadgeCaseOpen(kase){
    its back, whichever is nearer where it would have stopped. A press
    while it turns stops it dead. */
 const BINSPECT = {
-  open: 900, close: 640, fade: 200,
+  /* (384.156) 720ms, was 900: "there is still a lag/delay for when the badge finally gets there" - its last fifth was a crawl */
+  open: 720, close: 640, fade: 200,
   tilt: 58, drop: .93, persp: 900, sink: .9,
   degPerW: 200, slack: .15, maxSpin: 2400, tau: .85, settleAt: 70, springK: 60, springC: 12.4,
-  edges: 16
+  /* (384.156) 24 slices, was 16: Madison, "When spinning a badge, you can see through its layers while looking at the edges". At 16 they
+     stood ~1.4px apart, so near edge on a thin part (a chain, a spoke) showed the dark between them. The slices share five decoded images
+     (badgeEdgeURL's five tones), so the cost is layers, not decodes. */
+  edges: 24
 };
 __bm("L124635");
 const BADGE_BACK_CACHE = {};
@@ -172652,7 +172772,8 @@ function binspectWarmSoon(){
     units.forEach(u => binspectWarmJobs.push(() => badgeBackEntry(u, wOf(u), badgeDirtStage(u), true, true)));
     units.forEach(u => {
       binspectWarmJobs.push(() => { const d = badgeDirtStage(u); badgeStrikeEntry(u, false, wOf(u), false, d, true); });   /* (384.150) bare: the face the lift reads */
-      binspectWarmJobs.push(() => { const d = badgeDirtStage(u); for(let i = 0; i < BINSPECT.edges; i++) badgeEdgeURL(u, Math.sin(Math.PI * i / (BINSPECT.edges - 1)), d); });
+      binspectWarmJobs.push(() => { const d = badgeDirtStage(u); for(let i = 0; i < BINSPECT.edges; i++) badgeEdgeURL(u, Math.sin(Math.PI * i / (BINSPECT.edges - 1)), d);
+        try{ const r = badgeEdgeOnURL(u); if(r) bcPredecode(r); }catch(e){} });   /* (384.156) and the edge-on strip, ~15-30ms at 4x, made at the landing */
       binspectWarmJobs.push(() => badgeBackEntry(u, wOf(u), badgeDirtStage(u), false, true));
     });
     const step = () => {
@@ -172707,7 +172828,7 @@ function openBadgeInspect(unit, tile, opts){
   const ready = {}, isFinal = {};
   const dpr = badgeDpr();
   let spin = null, frontA = null, frontB = null, frontSpec = null, backSpec = null, hit = null;
-  let backImg = null, backAt = -1, backFinal = false, addEdges = () => {};
+  let backImg = null, backAt = -1, backFinal = false, addEdges = () => {}, edgesPut = null;
   /* sized by CSS (--bi); measured once it is in the document */
   document.body.appendChild(ov);
   ov.append(dim, stageEl);
@@ -172747,19 +172868,32 @@ function openBadgeInspect(unit, tile, opts){
        the lift only shows the front face. They are in before the first
        turn (a press on the badge builds them at once). */
     let edgesDone = false;
-    addEdges = () => {
+    /* (384.156) THE SIDE IS DECODED BEFORE IT GOES IN. Madison: "When pulling up the badge there is still a lag/delay for when the badge
+       finally gets there". Profiled at 4x CPU: the slices went in just after the landing, decoded on the main thread as they were laid
+       out - an 80-210ms task in the last frames of the lift, the badge stalling as it arrived. Now (quiet=true, the timer after the
+       lift) their images are decoded first (img.decode(), off the main thread) and all of them go in together in one frame once they
+       are; a press on the badge still puts them in at once. */
+    addEdges = (quiet) => {
       if(edgesDone) return; edgesDone = true;
+      const imgs = [];
       for(let i = 0; i < B.edges; i++){
         const kk = i / (B.edges - 1);
         let edgeSrc = null; try{ edgeSrc = badgeEdgeURL(unit, Math.sin(Math.PI * kk), dirt); }catch(e){}
         if(!edgeSrc) break;
-        const e = mk("binspect-edge", "img"); e.alt = ""; e.draggable = false; e.src = edgeSrc;
+        const e = mk("binspect-edge", "img"); e.alt = ""; e.draggable = false; e.decoding = "async"; e.src = edgeSrc;
         e.style.setProperty("--k", kk.toFixed(3));
-        spin.appendChild(e);
+        imgs.push(e);
       }
       /* (384.136 art6) edge on, the slices are planes seen side on - stripes with gaps between them. One solid strip across the
          thickness, at the turn's axis, the colour of the outline's outermost edge row by row, fills it */
-      try{ const rs = badgeEdgeOnURL(unit); if(rs){ const r = mk("binspect-rim", "img"); r.alt = ""; r.draggable = false; r.src = rs; spin.appendChild(r); } }catch(e){}
+      try{ const rs = badgeEdgeOnURL(unit); if(rs){ const r = mk("binspect-rim", "img"); r.alt = ""; r.draggable = false; r.decoding = "async"; r.src = rs; imgs.push(r); } }catch(e){}
+      const put = () => { if(closed || !spin) return; const f = document.createDocumentFragment(); imgs.forEach(im => f.appendChild(im)); spin.appendChild(f); try{ apply(); }catch(e){} };
+      if(!quiet){ put(); return; }
+      let done = false;
+      const once = () => { if(done) return; done = true; requestAnimationFrame(put); };
+      edgesPut = once;
+      Promise.all(imgs.map(im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))).then(once);
+      setTimeout(once, 1500);
     };
     const front = mk("binspect-face is-front");
     frontA = mk("binspect-art is-current", "img"); frontA.alt = ""; frontA.draggable = false; frontA.decoding = "sync";
@@ -172849,12 +172983,18 @@ function openBadgeInspect(unit, tile, opts){
   let th = 0, om = 0, mode = "idle", target = 0, raf = 0, lastT = 0;
   const wrap = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
   const shineK = () => BADGE_DIRT.shine[dirt] != null ? BADGE_DIRT.shine[dirt] : 1;
+  let faceEls = [];
   const apply = () => {
     if(!spin) return;
+    if(!faceEls.length || !faceEls[0].isConnected) faceEls = [...spin.querySelectorAll(":scope > .binspect-face")];
     spin.style.transform = "rotateY(" + th.toFixed(2) + "deg)";
     const c = Math.cos(th * Math.PI / 180);
     /* (art6) the edge-on strip only as the badge comes edge on: at a slant the rows it fills reach past the face's own outline */
-    { const rm = spin.querySelector(".binspect-rim"); if(rm) rm.style.opacity = Math.max(0, Math.min(1, (.26 - Math.abs(c)) / .16)).toFixed(3); }
+    { const rm = spin.querySelector(".binspect-rim"); if(rm) rm.style.opacity = Math.max(0, Math.min(1, (.2 - Math.abs(c)) / .1)).toFixed(3); }
+    /* (384.156) EDGE ON, THE SIDE - NOT THE PICTURES SEEN SIDEWAYS. Within ~7 degrees of edge on the front and back drawings are planes
+       seen at a graze: squeezed to a few px, their colours read as streaks through the side ("you can see through its layers"). They
+       fade out over the last few degrees and the solid side (the slices and the edge-on strip) is what shows; back in by 83 degrees. */
+    { const fa = Math.max(0, Math.min(1, (Math.abs(c) - .035) / .085)).toFixed(3); if(faceEls[0] && faceEls[0].style.opacity !== fa) faceEls.forEach(f => { f.style.opacity = fa; }); }
     shadow.style.transform = "scaleX(" + (.22 + .78 * Math.abs(c)).toFixed(3) + ")";
     const lightOf = r => { const x = r * Math.PI / 180; return { o: Math.pow(Math.max(0, Math.cos(x)), 10), x: Math.sin(x) * 190 }; };
     const fr = lightOf(wrap(th + 14)), bk = lightOf(wrap(th + 14 - 180)), k = shineK();
@@ -172947,10 +173087,10 @@ function openBadgeInspect(unit, tile, opts){
   if(hit){
     /* the side's slices: a beat after the lift, or at once on a press */
     /* (384.154) after the lift has landed, never during it (a draw on the main thread mid-lift was the stutter) */
-    const edgeTimer = setTimeout(() => { if(!closed) addEdges(); }, still ? 0 : BINSPECT.open + 160);
+    const edgeTimer = setTimeout(() => { if(!closed) addEdges(!still); }, still ? 0 : BINSPECT.open + 120);
     hit.addEventListener("pointerdown", e => {
       if(closed || closing || gest || (e.button && e.button !== 0)) return;
-      clearTimeout(edgeTimer); addEdges(); if(backAt < 0) ensureBack(true);
+      clearTimeout(edgeTimer); addEdges(); if(edgesPut){ const f = edgesPut; edgesPut = null; f(); } if(backAt < 0) ensureBack(true);
       e.preventDefault();
       try{ hit.setPointerCapture(e.pointerId); }catch(err){}
       const r = float.getBoundingClientRect(), now = performance.now(), p = pt(e);
@@ -173164,8 +173304,12 @@ function openBadgeInspect(unit, tile, opts){
           { transform: "translate(" + s.x.toFixed(1) + "px," + (s.y - 10).toFixed(1) + "px) scale(" + (s.k * 1.14).toFixed(3) + ") rotateX(-22deg)", offset: .16 },
           { transform: "translate(" + (s.x * .4).toFixed(1) + "px," + (s.y * .38).toFixed(1) + "px) scale(" + (1 + (s.k - 1) * .35).toFixed(3) + ") rotateX(-14deg)", offset: .55 },
           { transform: "none" }
-        ], { duration: O, easing: "cubic-bezier(.3,.7,.2,1)", fill: "backwards" });
-        glow.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: BADGE_DIRT.glow[dirt] }], { duration: O, fill: "backwards" });
+        ], { duration: O, easing: "cubic-bezier(.26,.75,.24,1)", fill: "backwards" });
+        /* (384.156) the glow comes up WITH the badge, from small and faint to full as it arrives - it waited out the first 40% and then
+           came on at the landing ("the glow pops up") */
+        const gk = BADGE_DIRT.glow[dirt];
+        glow.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: gk * .7, transform: "scale(.86)", offset: .45 }, { opacity: gk, transform: "none" }],
+          { duration: O, easing: "cubic-bezier(.26,.75,.24,1)", fill: "backwards" });
       } else {
         a = float.animate([{ opacity: 0, transform: "scale(.72) translateY(24px)" }, { opacity: 1, transform: "none" }],
           { duration: 520, delay: 260, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
