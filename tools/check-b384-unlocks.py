@@ -36,6 +36,12 @@ Asserted by SHAPE and by numbers read off the page (never label strings), in bot
      every rim card's sentences in four states: no empty or backwards tier range, the tiers named are the ones before the rim,
      the ones still to go are named, and a locked rim never shows a full bar or a count that reads done.
 
+ 384.156 (changed on purpose: Madison, "You shouldn't be able to have unlocked number 4 in the tier if you still need 3" /
+     "if that means we need to change what the challenges are then do that"): TEN tracks, each ONE counter with rising goals, so a
+     tier is held only with every tier before it. (A) now also asserts IN ORDER on every fixture and on 400 random accounts (each
+     lead read through its own check: never a later tier held with an earlier one not), and that each track's goals rise; the
+     code is "2-" (a pair a track, then "-" and four for the Feats); (B) the ultimate grows by exactly the five new banners.
+
   python3 tools/check-b384-unlocks.py [--against OLD/index.html] [--baseline OLD/index.html] [--only A,B] [--real DUMP.json]
 --against must FAIL (none of this exists there). --real points at a local, uncommitted read of the live accounts (never in the
 repo) to run (B) on every real account as well; without it (B) runs on the real-shaped fixtures here."""
@@ -133,16 +139,16 @@ def until(pg, js, arg=None, tries=40, step=300):
 
 # made-up classmates on the board: name, character, level, badges, ut (which tiers), rim, banner, days since they were last active
 MATES = [
-    ("Alexis", "grizzly", 52, 9, "1-1f3f3f3f3f03", "mastery", "exam100", 0),
-    ("Kimber", "alien", 47, 8, "1-0f0f1f0f0300", "acc", "hundos100", 1),
-    ("Leeland", "ghost", 41, 6, "1-070f0f030100", "ans", "study50", 2),
-    ("Rosa", "grizzly", 38, 5, "1-030707030100", "", "vrtop10", 3),   # (follow-up) the Virtual Room's top banner, on a row
-    ("Dmitri", "alien", 35, 4, "1-01030f010100", "ans", "", 1),
-    ("Priya", "ghost", 30, 3, "1-0103030101", "", "", 4),          # a malformed code: counted as not publishing
-    ("Tomas", "grizzly", 27, 2, "1-000101010000", "acc", "", 6),   # a rim the code does not hold: not drawn
-    ("Wren", "alien", 24, 2, "1-000103000000", "", "correct5000", 9),
-    ("Yusuf", "ghost", 22, 1, "1-000001000000", "", "", 12),
-    ("Zara", "grizzly", 21, 1, "1-1f3f3f3f3f03", "mastery", "", 45), # inactive for 45 days: not counted
+    ("Alexis", "grizzly", 52, 9, "2-073f070707030303" + "0f7f-1fff", "mastery", "exam100", 0),
+    ("Kimber", "alien", 47, 8, "2-030f030303010101" + "0f1f-0003", "acc", "hundos100", 1),
+    ("Leeland", "ghost", 41, 6, "2-030f010301010100" + "0707-0001", "ans", "study50", 2),
+    ("Rosa", "grizzly", 38, 5, "2-0107010101000003" + "0103-0000", "", "vrtop10", 3),   # (follow-up) the Virtual Room's top banner, on a row
+    ("Dmitri", "alien", 35, 4, "2-0103000100010001" + "0001-0000", "ans", "", 1),
+    ("Priya", "ghost", 30, 3, "2-01030301", "", "", 4),            # a malformed code: counted as not publishing
+    ("Tomas", "grizzly", 27, 2, "1-000101010000", "acc", "", 6),   # an older build's code (five tracks): counted as not publishing
+    ("Wren", "alien", 24, 2, "2-0101000000000000" + "0000-0000", "", "correct5000", 9),
+    ("Yusuf", "ghost", 22, 1, "2-0000000000000000" + "0000-0000", "", "", 12),
+    ("Zara", "grizzly", 21, 1, "2-073f070707030303" + "0f7f-1fff", "mastery", "", 45), # inactive for 45 days: not counted
     ("Omar", "alien", 33, 4, None, "", "tests100", 2),               # a row from before this build: no `ut`
 ]
 
@@ -354,7 +360,7 @@ HELD = """(fixtures)=>{ const out = [];
       out.push({ chars: u.chars.slice().sort(), banners: u.banners.slice().sort(), themes: u.themes.slice().sort(), fx: (u.fx || []).slice().sort(),
                  aNeed: up.need, aHave: up.have, ut: typeof unlockTrackCode === 'function' ? unlockTrackCode() : null,
                  vrWins: Number(store.vrWins) || 0, ult: typeof ULTIMATE_TOP === 'string' ? !isLockedCharacter(ULTIMATE_TOP) : null,
-                 nBanners: BANNERS.filter(b => b.id !== (typeof ULTIMATE_TOP === 'string' ? ULTIMATE_TOP : '') && !b.completionist && !b.prestige).length /* (384.126) the banners the ultimate counts: not Completionist, not the prestige banners */ }); }
+                 allB: BANNERS.map(b => b.id), nBanners: BANNERS.filter(b => b.id !== (typeof ULTIMATE_TOP === 'string' ? ULTIMATE_TOP : '') && !b.completionist && !b.prestige).length /* (384.126) the banners the ultimate counts: not Completionist, not the prestige banners */ }); }
     catch(e){ out.push({ err: String(e) }); }
   }
   return out; }"""
@@ -362,7 +368,7 @@ HELD = """(fixtures)=>{ const out = [];
 MODEL = """()=>{ try{
   const v = unlockTrackView();
   const u = unlockedIdsNow();
-  const held = { char: new Set(u.chars), banner: new Set(u.banners), fx: new Set(u.fx || []) };
+  const held = { char: new Set(u.chars), banner: new Set(u.banners), fx: new Set(u.fx || []), theme: new Set(u.themes || []) };
   let agree = 0, disagree = [];
   v.tracks.forEach(t => t.tiers.forEach(x => x.rewards.forEach(r => {
     if(held[r.k]){ if(held[r.k].has(r.id) === !!r.held) agree++; else disagree.push(r.k + ':' + r.id); }
@@ -374,7 +380,11 @@ MODEL = """()=>{ try{
   return { tiers: v.tracks.map(t => t.tiers.length), keys: v.tracks.map(t => t.key), agree, disagree, bitsOk, ids, stored: before !== after,
            next: v.tracks.map(t => t.next ? t.next.n : 0), firstUnheld: v.tracks.map(t => { const x = t.tiers.find(y => !y.held); return x ? x.n : 0; }),
            exists: v.tracks.every(t => t.tiers.every(x => x.rewards.every(r => r.k === 'rim' || r.k === 'goal' ? true :
-              r.k === 'char' ? AVATAR_CHARACTERS.some(c => c.id === r.id) : r.k === 'banner' ? !!bannerDef(r.id) : !!hundoFxDef(r.id)))) };
+              r.k === 'char' ? AVATAR_CHARACTERS.some(c => c.id === r.id) : r.k === 'banner' ? !!bannerDef(r.id) : r.k === 'theme' ? ACCENTS.indexOf(r.id) >= 0 : !!hundoFxDef(r.id)))),
+           /* (384.156) IN ORDER, read through each lead's OWN check (unlockItemState, not the view's guard): held tiers are a prefix */
+           ordered: unlockTrackSpec().map(t => t.tiers.map(l => unlockItemState(l[0]).held ? 1 : 0).join('')),
+           /* each track's goals rise: a counted lead's need is above the one before it (a flare / a rank is 1 / its rank's own) */
+           needs: unlockTrackSpec().map(t => t.tiers.map(l => { const it = unlockItemState(l[0]); return it.countText ? -1 : it.need; })) };
   }catch(e){ return { err: String(e) }; } }"""
 
 def main():
@@ -400,8 +410,39 @@ def main():
             # ---- (A) the model
             if wanted("A"):
                 m = pg.evaluate(MODEL)
-                want_tiers = [4, 6, 6, 5, 6] if cls == "academy" else [4, 5, 6, 5, 6]   # (384.136, changed on purpose: Madison, "Remove the rims") the rim tiers are gone
-                chk("[%s] (A) five tracks, tier counts %s" % (cls, m.get("tiers")), m.get("tiers") == want_tiers and len(set(m.get("keys") or [])) == 5, m)
+                # (384.156, changed on purpose: Madison, tiers in order) ten tracks, each one counter: Right Answers, Hundos, After Dark,
+                # Study Time, Full Tests, Retakes, Daily Questions, Virtual Room, Secret Flares, Ranks
+                want_tiers = [3, 6, 3, 3, 2, 2, 2, 2, 4, 7] if cls == "academy" else [3, 5, 3, 3, 2, 2, 2, 2, 4, 7]
+                chk("[%s] (A) ten tracks, tier counts %s" % (cls, m.get("tiers")), m.get("tiers") == want_tiers and len(set(m.get("keys") or [])) == 10, m)
+                chk("[%s] (A) IN ORDER: each track's held tiers (own checks) are a prefix %s" % (cls, m.get("ordered")),
+                    bool(m.get("ordered")) and all(re.fullmatch(r"1*0*", o) for o in m["ordered"]), m.get("ordered"))
+                rising = [n for n in (m.get("needs") or []) if all(x > 1 for x in n)]
+                chk("[%s] (A) a counted track's goals rise tier by tier (%d tracks)" % (cls, len(rising)),
+                    len(rising) >= 7 and all(all(b > a for a, b in zip(n, n[1:])) for n in rising), m.get("needs"))
+                # 400 random accounts (every counter a track reads, independent and anywhere from none to well past the top goal): the
+                # leads' own checks never hold a later tier without an earlier one
+                rnd = pg.evaluate("""()=>{ const keep = JSON.stringify(store); const bad = []; let n = 0, seen = 0; let seed = 7;
+                  const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+                  const KEYS_ = (typeof KEYS !== 'undefined' ? KEYS : []).slice(0, 400);
+                  const ORDER = ['red', 'orange', 'yellow', 'violet', 'white', 'core'];
+                  for(let i = 0; i < 400; i++){
+                    const d = JSON.parse(keep);
+                    d.lifetime = Object.assign({}, d.lifetime || {}, { correct: Math.floor(Math.pow(R(), 2) * 40000) });
+                    d.lateHundos = Math.floor(R() * 40); d.lateHundosSeed312 = true;
+                    d.vrWins = Math.floor(R() * 14); d.dailyCorrectTotal = Math.floor(R() * 40);
+                    const nk = Math.floor(R() * 300); d.retakenKeys = KEYS_.slice(0, nk);
+                    d.stats = Object.assign({}, d.stats || {}); KEYS_.slice(0, nk).forEach(k => { d.stats[k] = Object.assign({ n: 2, c: 1 }, d.stats[k] || {}, { m: 1 }); });
+                    const nf = Math.floor(R() * 7); d.mysteryColorsFound = {}; ORDER.slice(0, nf).forEach(c => { d.mysteryColorsFound[c] = true; });
+                    d.rankFloor = Math.floor(R() * 8);
+                    try{ applyLoadedData(d); }catch(e){ bad.push('load ' + e); continue; }
+                    n++;
+                    unlockTrackSpec().forEach(t => { const o = t.tiers.map(l => unlockItemState(l[0]).held ? 1 : 0).join('');
+                      if(/01/.test(o)) bad.push(t.key + ' ' + o); if(/1/.test(o)) seen++; });
+                  }
+                  applyLoadedData(JSON.parse(keep));
+                  return { n, bad: bad.slice(0, 6), nbad: bad.length, seen }; }""")
+                chk("[%s] (A) IN ORDER on %s random accounts: no later tier held without an earlier one (%s held tracks seen)" % (cls, rnd.get("n"), rnd.get("seen")),
+                    rnd.get("n") == 400 and rnd.get("nbad") == 0 and (rnd.get("seen") or 0) > 400, rnd)
                 chk("[%s] (A) every existing tier is an item that exists" % cls, m.get("exists") is True, m)
                 chk("[%s] (A) each item held exactly when the app's own check holds it (%s agree)" % (cls, m.get("agree")),
                     (m.get("agree") or 0) >= 20 and not m.get("disagree"), m.get("disagree"))
@@ -441,22 +482,22 @@ def main():
                     bool(s.get("fills")) and all(abs(a - b) < .03 for a, b in zip(s.get("fills"), s.get("want"))), s)
                 chk("[%s] (C) the way into Tracks is a 44px target (%.1f)" % (cls, s.get("allH") or 0), (s.get("allH") or 0) >= 44, s)
                 pc, md = s.get("perCard") or [], s.get("model") or []
-                chk("[%s] (C) five track cards" % cls, s.get("cards") == 5 and len(pc) == 5, s)
+                chk("[%s] (C) a card per track (%s)" % (cls, s.get("cards")), s.get("cards") == len(md) == 10 and len(pc) == 10, s)
                 chk("[%s] (C) each card's tiers in order, held count and next step as the model says" % cls,
-                    len(pc) == 5 and all(c["n"] == list(range(1, m_["n"] + 1)) and c["held"] == m_["held"] and c["next"] == m_["next"] for c, m_ in zip(pc, md)), [pc, md])
+                    len(pc) == 10 and all(c["n"] == list(range(1, m_["n"] + 1)) and c["held"] == m_["held"] and c["next"] == m_["next"] for c, m_ in zip(pc, md)), [pc, md])
                 chk("[%s] (C) every tier row >= 44px (%s)" % (cls, [round(c["minH"]) for c in pc]), pc and all(c["minH"] >= 44 for c in pc), pc)
                 chk("[%s] (C) no Rims card on the Tracks screen (%s)" % (cls, s.get("rimN")), s.get("rimN") == 0, s)   # (384.136, changed on purpose: Madison, "Remove the rims") 
             # ---- (D) rarity
             if wanted("D"):
                 load_board(pg)
-                spec = pg.evaluate("()=>{ try{ return unlockTrackSpec().map(t => t.tiers.length); }catch(e){ return null; } }") or [99, 99, 99, 99, 99]
+                spec = pg.evaluate("()=>{ try{ return unlockTrackSpec().map(t => t.tiers.length); }catch(e){ return null; } }") or [99] * 10
                 mine = pg.evaluate("()=>{ try{ return unlockTrackCode(); }catch(e){ return null; } }")
                 rows = list(mate_rows("unifcm").values())[:8] if cls == "ifc" else list(mate_rows().values())
                 def count(track, tier):
                     n = k = 0
                     for r in rows + [{"ut": mine, "seenAt": now_ms}]:
                         ut = r.get("ut")
-                        if not isinstance(ut, str) or not re.fullmatch(r"1-[0-9a-f]{12}", ut): continue
+                        if not isinstance(ut, str) or not re.fullmatch(r"2-[0-9a-f]{20}-[0-9a-f]{4}", ut): continue
                         if now_ms - r.get("seenAt", 0) > 30 * DAY: continue
                         n += 1
                         if int(ut[2 + track * 2: 4 + track * 2], 16) & (1 << tier): k += 1
@@ -464,20 +505,20 @@ def main():
                 k, n = count(0, 2)
                 card = pg.evaluate("""async ()=>{ const W = ms => new Promise(r => setTimeout(r, ms)); try{
                     document.querySelectorAll('.invite-overlay').forEach(o => o.remove());
-                    showUnlockDetail(characterDetail('marksman')); await W(500);   /* (384.136) Accuracy's third tier is Marksman now */
+                    showUnlockDetail(bannerDetail('correct25000')); await W(500);   /* (384.156) Right Answers' third tier is Galaxy */
                     const el = document.querySelector('.unlock-card .unlock-card-rarity'); return el ? el.textContent : ''; }catch(e){ return 'ERR ' + e; } }""")
                 nums = [int(x) for x in re.findall(r"\d+", card or "")]
                 if cls == "ifc":
-                    chk("[%s] (D) Accuracy tier 3's rarity: %s of %s, counts only under 20 on the board (%r)" % (cls, k, n, card), nums == [k, n], nums)
+                    chk("[%s] (D) Right Answers tier 3's rarity: %s of %s, counts only under 20 on the board (%r)" % (cls, k, n, card), nums == [k, n], nums)
                 else:
-                    chk("[%s] (D) Accuracy tier 3's rarity: %s of %s (%s%%) counted here; the card %r" % (cls, k, n, round(k / n * 100) if n else 0, card),
-                        nums == [k, n, round(k / n * 100)], nums)
+                    chk("[%s] (D) Right Answers tier 3's rarity: %s of %s (%s%%) counted here; the card %r" % (cls, k, n, int(k / n * 100 + .5) if n else 0, card),
+                        nums == [k, n, int(k / n * 100 + .5)], nums)   # half up, as the app's Math.round (Python's round is half to even)
                     share = k / n if n else 0
                     band = pg.evaluate("()=>{ try{ return unlockRarity({ track: 0, tier: 2 }); }catch(e){ return null; } }") or {}
                     want_band = "Legendary" if share < .05 else "Rare" if share < .2 else "Uncommon" if share < .5 else "Common"
-                    chk("[%s] (D) its band is the share's (%s)" % (cls, band.get("label")), band.get("label") == want_band and band.get("pct") == round(share * 100), band)
-                    km, nm = sum(1 for r in rows + [{"ut": mine, "seenAt": now_ms}] if isinstance(r.get("ut"), str) and re.fullmatch(r"1-[0-9a-f]{12}", r["ut"])
-                                 and now_ms - r.get("seenAt", 0) <= 30 * DAY and all(int(r["ut"][2 + i * 2:4 + i * 2], 16) == (1 << spec[i]) - 1 for i in range(5))), n
+                    chk("[%s] (D) its band is the share's (%s)" % (cls, band.get("label")), band.get("label") == want_band and band.get("pct") == int(share * 100 + .5), band)
+                    km, nm = sum(1 for r in rows + [{"ut": mine, "seenAt": now_ms}] if isinstance(r.get("ut"), str) and re.fullmatch(r"2-[0-9a-f]{20}-[0-9a-f]{4}", r["ut"])
+                                 and now_ms - r.get("seenAt", 0) <= 30 * DAY and all(int(r["ut"][2 + i * 2:4 + i * 2], 16) == (1 << spec[i]) - 1 for i in range(10))), n
             # ---- (E) the row and the Leaderboard
             if wanted("E"):
                 row = pg.evaluate("""()=>{ try{ const r = window.NOVA_CLASS === 'ifc' ? buildClassBoardRow() : buildLeaderboardRow();
@@ -524,6 +565,8 @@ def main():
                     const fxAt = where('fx', 'ufo'), chAt = where('char', 'marksman');
                     const rowText = at => { const r = at && document.querySelector('.trk-card[data-track="' + at[0] + '"] .trk-tier[data-tier="' + at[1] + '"]'); return r ? r.textContent : null; };
                     out.fxRow = rowText(fxAt); out.chRow = rowText(chAt);
+                    /* (384.156) the Marksman / Hazmat is a Feat now (a run is a one-off rule): its row is the one named for it */
+                    if(!chAt){ const r = rows.find(r => { const n = r.querySelector('.trk-name'); return n && n.textContent === AVATAR_DISPLAY_NAME.marksman; }); out.chRow = r ? r.textContent : null; }
                     out.tracksText = document.querySelector('#stage') ? document.querySelector('#stage').textContent : '';
                     showCustomize('fx'); await W(900);
                     const tiles = [...document.querySelectorAll('.hfx-opt')];
@@ -699,7 +742,7 @@ def main():
                     if t2.get("ult"): ult_here += 1
                     if b_.get("ult") and not t2.get("ult"): lost.append((i, "ULTIMATE", "held on the baseline, not here"))
                     added = t2.get("nBanners", 0) - b_.get("nBanners", 0)
-                    newb = [x for x in t2["banners"] if x in ("vrtop10", "fullcase")]   # (384.136) the academy's Full Case banner joins Pennants
+                    newb = [x for x in t2["banners"] if x not in b_.get("allB", [])]   # held banners the baseline does not have
                     if t2["aNeed"] - b_["aNeed"] > added or (t2["aNeed"] - t2["aHave"]) - (b_["aNeed"] - b_["aHave"]) > added - len(newb):
                         worse.append((i, b_["aHave"], b_["aNeed"], t2["aHave"], t2["aNeed"], "wins %s" % t2.get("vrWins")))
                 held_any = sum(len(x.get("chars", [])) + len(x.get("banners", [])) for x in res["this"] if "err" not in x)
@@ -713,13 +756,15 @@ def main():
                 # (384.136, changed on purpose: Madison asked for the academy's "Full Case" banner) the academy adds two banners on this
                 # baseline (Pennants and Full Case), Fire Code one (its Full Case banner was already there); the ultimate's "every
                 # banner" asks for exactly those, the same for every account
-                want = 2 if cls == "academy" else 1
+                # (384.156, changed on purpose) on a 384.155 baseline: the five new rungs (Galaxy / Five Alarm, Night Owl / Night Watch,
+                # Midnight Express / Night Run, Lighthouse / Lookout, Daybreak / Shift Change), in both classes
+                want = 5
                 chk("[%s] (B) the ultimate's count changes the same for every account, by the new banners at most (%s; %s banner(s) added, %d expected)" % (cls, grew, added, want),
                     len(grew) == 1 and added == want and grew == [want], grew)
                 chk("[%s] (B) nobody who holds the ultimate on the baseline loses it (%d hold it there, %d here)" % (cls, ult_base, ult_here),
                     ult_here >= ult_base and not any(x[1] == "ULTIMATE" for x in lost), [x for x in lost if x[1] == "ULTIMATE"])
                 codes = [x.get("ut") for x in res["this"]]
-                chk("[%s] (B) every account publishes a well-formed code" % cls, all(isinstance(c, str) and re.fullmatch(r"1-[0-9a-f]{12}", c) for c in codes), codes[:4])
+                chk("[%s] (B) every account publishes a well-formed code" % cls, all(isinstance(c, str) and re.fullmatch(r"2-[0-9a-f]{20}-[0-9a-f]{4}", c) for c in codes), codes[:4])
         br.close()
     print("ALL PASS" if ok else "FAILED", flush=True)
     return 0 if ok else 1

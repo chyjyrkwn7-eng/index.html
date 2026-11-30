@@ -8317,6 +8317,9 @@
       transform:translateY(102%); touch-action:pan-y;
     }
     .chatdock.is-open .chatdock-panel{ transform:translateY(0); }
+    /* (384.156) UP A SMIDGE SLOWER. Madison: "When I click the chat button and it comes up, it's too fast, could be a smidge slower so it's
+       a little bit cooler." .44s (was .26) on a curve that comes up quickly and settles softly into place; the slide down is unchanged */
+    .chatdock.is-open .chatdock-panel:not(.is-dragging){ transition:transform .44s cubic-bezier(.16,1,.3,1), opacity .3s ease; }
     .chatdock-panel.is-dragging{ transition:none; }
     /* A MOVING PANEL DOES NOT RE-BLUR THE SCREEN BEHIND IT. A 22px
        backdrop blur is resampled on every frame the panel moves, and on
@@ -8406,6 +8409,7 @@
     }
     .chatdock.is-open .chatdock-panel{
       transform:translateY(0) scale(1); opacity:1; pointer-events:auto;
+      transition:transform .36s cubic-bezier(.16,1,.3,1), opacity .26s ease;   /* (384.156) a smidge slower, as the phone's */
     }
     /* the popover runs from its own top down to the keyboard (build 314) */
     .chatdock-panel.is-kb{
@@ -18604,8 +18608,10 @@
      sign-up step has them), so the text runs in wider lines and nothing scrolls. */
   @media (min-width:64rem){
     html[data-layout] body #stage > .classselect-panel{ overflow:visible; }
-    html[data-layout] body #stage > .classselect-panel > .class-cards.classselect-cards{ width:56rem; max-width:none; flex:none; align-self:center;
-      margin-left:calc((100% - 56rem) / 2); margin-right:calc((100% - 56rem) / 2); }
+    /* (384.156) never wider than the screen: an iPad mini held sideways is exactly 64rem at a larger text size, where 56rem was
+       1030px of a 1024px screen (sweep-layout; the live build too). The panel is drawn at 1.15 there (the sign-up steps on a laptop), so the screen is divided by it */
+    html[data-layout] body #stage > .classselect-panel > .class-cards.classselect-cards{ width:min(56rem, (100vw - 48px) / 1.15); max-width:none; flex:none; align-self:center;
+      margin-left:calc((100% - min(56rem, (100vw - 48px) / 1.15)) / 2); margin-right:calc((100% - min(56rem, (100vw - 48px) / 1.15)) / 2); }
   }
   @media (min-width:40rem){
     .modecards{ flex-direction:row; }
@@ -24529,6 +24535,11 @@
     .bn-stage .bl-fwk{ animation:bl-fwk 6s ease-out infinite; opacity:0; }
     .bn-stage .bl-rise{ animation:bl-rise 7s linear infinite; }
     .bn-stage .bl-sweep{ animation:bl-sweep 9s ease-in-out infinite alternate; }
+    /* (384.156) the owl's eyelids (Night Owl): shut a moment, twice, then open for the rest of the cycle; the lighthouse's beam
+       turning (Lighthouse): out to the right, round at you, out to the left, away behind - and the flash as it faces you */
+    .bn-stage .bl-wink{ animation:bl-wink 6.5s linear infinite; }
+    .bn-stage .bl-beacon{ animation:bl-beacon 8s linear infinite; }
+    .bn-stage .bl-beaconflash{ animation:bl-beaconflash 8s linear infinite; }
     .bn-stage .bl-blink{ animation:bl-blink 2.4s steps(1) infinite; }
     .bn-stage .bl-lightsout{ animation:bl-lightsout 12s linear infinite; }
     .bn-stage .bl-cross{ animation:bl-cross 24s linear infinite; }
@@ -24601,6 +24612,11 @@
   @keyframes bl-out{ 0%{ transform:scale(.18); opacity:0; } 7%{ opacity:1; } 70%{ opacity:.7; } 100%{ transform:scale(1); opacity:0; } }
   @keyframes bl-rise{ from{ transform:translateY(0); } to{ transform:translateY(-50%); } }
   @keyframes bl-sweep{ from{ transform:rotate(-14deg); } to{ transform:rotate(14deg); } }
+  @keyframes bl-wink{ 0%,86%,89.5%,92%,95%,100%{ opacity:0; } 87%,88.5%,93%,94%{ opacity:1; } }
+  @keyframes bl-beacon{ 0%{ transform:scaleX(1); opacity:1; animation-timing-function:ease-in; } 25%{ transform:scaleX(0); opacity:.4; animation-timing-function:ease-out; }
+                        50%{ transform:scaleX(-1); opacity:.85; animation-timing-function:ease-in; } 75%{ transform:scaleX(0); opacity:.2; animation-timing-function:ease-out; }
+                        100%{ transform:scaleX(1); opacity:1; } }
+  @keyframes bl-beaconflash{ 0%,17%,33%,100%{ transform:scale(.6); opacity:.35; } 25%{ transform:scale(1.5); opacity:1; } 70%,80%{ transform:scale(.5); opacity:.2; } }
   @keyframes bl-blink{ 0%{ opacity:1; } 12%{ opacity:.12; } 100%{ opacity:.12; } }
   /* Lights Out's windows: on, out for a while, back on - the same at
      both ends, so the loop has no seam */
@@ -33907,6 +33923,49 @@
     filter:drop-shadow(0 0 1.5px color-mix(in srgb, var(--badge-glow, #fff) 45%, transparent))
            drop-shadow(0 0 6px color-mix(in srgb, var(--badge-glow, #fff) 20%, transparent)); }
   .nova-case.ncase .ncase-cell.is-earned .badge-tile-art::after{ opacity:.55; }
+  /* ---- (384.156) A FOUND BADGE LIGHTS ITS SLOT ----
+     Madison, on the case: "The glow is kinda weak. Feels like the glow needs to be better ... Make the glow so much better." Build
+     319 kept the light low so a badge would sit IN its slot, not float off it; the light now does both: it is in the recess, not round
+     the badge. Three parts, all in the badge's own enamel colour (--badge-glow):
+       the bloom    behind the badge, bright at the centre and wide, breathing slowly (opacity and scale on the compositor; each
+                    slot on its own beat, so the case shimmers rather than pulses as one);
+       the pool     the light it throws on the case's floor under it - a flat ellipse at its foot;
+       the rim      a tight bright edge on the badge, then a wider soft one (a CSS drop-shadow on a still svg: rasterised once).
+     Reduce motion: the same light, still. A lifted badge's slot goes dark, as before. The Badges screen's case is .bcs (the
+     Profile's small one .nova-case): both. */
+  /* BEHIND the badge, never over it: the slot is its own stacking context (isolation) and the light is under the drawing (z-index -1)
+     - over it, a screen-blended light washed the badge pale */
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art{ isolation:isolate; }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art::after{
+    inset:-38%; opacity:1; z-index:-1;
+    background:radial-gradient(closest-side at 50% 50%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 100%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 62%, transparent) 26%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 24%, transparent) 58%,
+      transparent 100%);
+    mix-blend-mode:screen;
+  }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned::before{
+    content:""; position:absolute; left:4%; right:4%; bottom:0; height:24%; z-index:0; pointer-events:none; border-radius:50%;
+    background:radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--badge-glow, #C6D1DD) 70%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, #C6D1DD) 18%, transparent) 55%, transparent 100%);
+    mix-blend-mode:screen;
+  }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned svg{
+    filter:drop-shadow(0 0 1.2px color-mix(in srgb, var(--badge-glow, #fff) 85%, transparent))
+           drop-shadow(0 0 7px color-mix(in srgb, var(--badge-glow, #fff) 55%, transparent)); }
+  @media (prefers-reduced-motion:no-preference){
+    html:not([data-reduce-motion="true"]) .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned .badge-tile-art::after,
+    html:not([data-reduce-motion="true"]) .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned::before{
+      animation:ncase-glow 4.6s ease-in-out infinite alternate; will-change:transform, opacity; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+1) .badge-tile-art::after,
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+1)::before{ animation-delay:-1.5s; animation-duration:5.2s; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+2) .badge-tile-art::after,
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(3n+2)::before{ animation-delay:-3.1s; animation-duration:4.1s; }
+    .badges-tab :is(.nova-case.ncase, .bcs) .ncase-cell.is-earned:nth-child(4n) .badge-tile-art::after{ animation-delay:-2.4s; }
+  }
+  @keyframes ncase-glow{ from{ opacity:.72; transform:scale(.94); } to{ opacity:1; transform:scale(1.06); } }
+  :is(.nova-case.ncase, .bcs) .ncase-cell.is-lifted::before, :is(.nova-case.ncase, .bcs) .ncase-cell.is-lifted .badge-tile-art::after{ opacity:0; animation:none; }
   /* (build 382) the case's dirt stages (build 320) went: one look */
   /* A TAP LANDS ON THE SLOT IT IS OVER (build 320, b320g). A seated badge's
      seat shade is a 260-unit rect under a mask (build 319), and a masked
@@ -41221,6 +41280,12 @@ html.is-browser{ --fade-paper: transparent; }
     zoom:var(--zc, 1);
   }
 
+  /* (384.156) AND THE TEST'S OPTIONS SHEET. Madison: "In the test options, should the little toggle switches there be normal sized? I
+     feel like it'd look better no?" Every switch in the app is iOS 26's 64x28, but the start sheet was never given this treatment, so on
+     his phone (85% page zoom) its switches - and its rows, sliders and words - drew 15% short (~54x24pt): smaller than Settings' and
+     than iOS's own. Its sections are zoomed by --zc like Settings' cards (the switches and sliders work under it there already). */
+  html.page-zoomed[data-layout] body .unitoptions-modal-sheet .optionsmodal-body > .sect{ zoom:var(--zc, 1); }
+
   /* ---- AN UNLIT SECRET FLARE IS A PEARL (build 384.20; was an unkindled ember in 384.19) ----
      Madison, shown three looks (ember, socket, pearl): "For the secret flares, I like the pearl look." A pearl is frosted pale glass
      over a dark core, a bright thin rim, a small glint high on the left and a veiled light that drifts slowly about inside it
@@ -42668,6 +42733,8 @@ html.is-browser{ --fade-paper: transparent; }
   .fest-snow .fest-pi{ border-radius:50%;
     background:radial-gradient(circle, rgba(255,255,255,.98) 0 30%, rgba(236,245,255,.55) 52%, rgba(236,245,255,0) 72%); }
   .fest-snow.is-crystal .fest-pi{ background:none; border-radius:0; }
+  .fest-snow.is-dot{ border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.98) 0 30%, rgba(236,245,255,.55) 52%, rgba(236,245,255,0) 72%); }
   .fest-leaf .fest-pi{ --fx0:52deg; --fx1:-58deg; }
   /* fireworks: a rocket's trail up to the spot, a flash, the burst (sparks and glitter) that opens and drops; still, a burst rests open */
   .fest-fw{ position:absolute; left:var(--x); top:var(--y); width:0; height:0; }
@@ -42710,6 +42777,7 @@ html.is-browser{ --fade-paper: transparent; }
   .fest-year text{ font-size:76px; letter-spacing:2px; stroke-width:6px; }
   @media (prefers-reduced-motion:no-preference){
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-p{ animation:fest-fall var(--d) linear var(--dl) infinite; }
+    html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-p.is-dot{ animation-name:fest-fall-dot; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-pi{ animation:fest-sway var(--sw) ease-in-out var(--swdl) infinite alternate; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-fw-trail{ animation:fest-fw-trail var(--d) linear var(--dl) infinite; }
     html:not([data-reduce-motion="true"]) .fest-sky:not(.is-calm) .fest-fw-flash{ animation:fest-fw-flash var(--d) ease-out var(--dl) infinite; }
@@ -42720,6 +42788,16 @@ html.is-browser{ --fade-paper: transparent; }
   @keyframes fest-fall{
     0%{ transform:translate3d(0, -8vh, 0); opacity:0; }
     7%{ opacity:var(--o); }
+    90%{ opacity:var(--o); }
+    100%{ transform:translate3d(var(--drift), calc(var(--fall-to, 106vh) - var(--s)), 0); opacity:0; }
+  }
+  /* (384.156) a round flake's fall with its sway in it: the drift, a wobble of --a either side on the way down */
+  @keyframes fest-fall-dot{
+    0%{ transform:translate3d(0, -8vh, 0); opacity:0; }
+    7%{ opacity:var(--o); }
+    25%{ transform:translate3d(calc(var(--drift) * .25 + var(--a, 10px)), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .25), 0); }
+    50%{ transform:translate3d(calc(var(--drift) * .5 - var(--a, 10px)), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .5), 0); }
+    75%{ transform:translate3d(calc(var(--drift) * .75 + var(--a, 10px) * .8), calc(-8vh + (var(--fall-to, 106vh) - var(--s) + 8vh) * .75), 0); }
     90%{ opacity:var(--o); }
     100%{ transform:translate3d(var(--drift), calc(var(--fall-to, 106vh) - var(--s)), 0); opacity:0; }
   }
@@ -76132,17 +76210,31 @@ function checkAccountMove(code){
       if(!snap || !snap.exists || code !== syncCode) return false;
       const note = snap.data() || {};
       const to = String(note.to || "").trim().toUpperCase();
-      if(!SYNC_CODE_RE.test(to) || to === code || note.done) return false;
+      if(!SYNC_CODE_RE.test(to) || to === code) return false;
+      /* A NOTE ANOTHER DEVICE ALREADY FOLLOWED (384.156). `done` stopped
+         every later device too, so a second phone still on the old code
+         stayed there and wrote the duplicate back (dessmarie, Nov 10-16).
+         A merge note with a `base` adds only what is beyond it, and the
+         device that follows raises the base to what it brought, so a later
+         device follows it safely. A merge note WITHOUT a base would add
+         this device's whole store a second time: that one still stops. */
+      if(note.done && merge && !(note.base && typeof note.base === "object")) return false;
       followAccountMove(code, to, snap.ref, Object.assign({}, note, { merge: merge }));
       return true;
     };
-    /* the merge note first; a plain move only when there is none */
+    /* the merge note first; a plain move only when there is none. A read
+       that failed (offline at launch) is tried again once, a little later:
+       otherwise this launch would carry on, on the old code. */
+    let failed = false;
     acctDb().collection("progress").doc(code + ACCOUNT_MERGE_SUFFIX).get()
       .then(snap => follow(snap, true))
-      .catch(() => false)
+      .catch(() => { failed = true; return false; })
       .then(done => { if(done) return;
         return acctDb().collection("progress").doc(code + ACCOUNT_MOVE_SUFFIX).get().then(snap => { follow(snap, false); }); })
-      .catch(() => {});
+      .catch(() => { failed = true; })
+      .then(() => { if(failed && !checkAccountMove.retried && code === syncCode){
+        checkAccountMove.retried = true; accountMoveChecked = "";
+        setTimeout(() => { if(code === syncCode) checkAccountMove(code); }, 5000); } });
   }catch(e){}
 }
 function checkAccountCredit(code){
@@ -76224,6 +76316,43 @@ function progressSinceBase(src, base){
   if(base.weekKey && base.weekKey === out.weekKey) out.weekPoints = less(out.weekPoints, base.weekPoints);
   return out;
 }
+/* THE BASE A MERGE NOTE CARRIES ONCE THIS DEVICE HAS FOLLOWED IT (384.156):
+   the fields progressSinceBase reads, each the higher of the note's base and
+   what this device brought (tools/firestore-admin.py base_of writes the same
+   shape). Raising, never lowering, so another device on the same old code
+   adds only what it played beyond both - never this device's share again. */
+function mergeNoteBase(src, prev){
+  const num = v => Number(v) || 0, P = (prev && typeof prev === "object") ? prev : {};
+  const out = { lifetime: {}, stats: {}, testStats: {}, testHistory: [] };
+  const L = src.lifetime || {}, PL = P.lifetime || {};
+  ["answered", "correct", "drillPlays", "examPlays", "gamePlays", "perfectTests", "points", "fullTests"]
+    .forEach(k => { out.lifetime[k] = Math.max(num(L[k]), num(PL[k])); });
+  const ps = P.stats || {}, ss = src.stats || {};
+  new Set(Object.keys(ss).concat(Object.keys(ps))).forEach(k => {
+    const a = ss[k] || {}, b = ps[k] || {};
+    const r = [...new Set((a.r || []).concat(b.r || []).filter(x => typeof x === "number"))];
+    out.stats[k] = { n: Math.max(num(a.n), num(b.n)), m: Math.max(num(a.m), num(b.m)), r };
+  });
+  const pt = P.testStats || {}, st = src.testStats || {};
+  new Set(Object.keys(st).concat(Object.keys(pt))).forEach(k => {
+    const a = st[k] || {}, b = pt[k] || {};
+    out.testStats[k] = { plays: Math.max(num(a.plays), num(b.plays)), totalMs: Math.max(num(a.totalMs), num(b.totalMs)) };
+  });
+  const seen = new Set();
+  (src.testHistory || []).concat(P.testHistory || []).forEach(t => { if(t && t.playedAt && !seen.has(t.playedAt)){ seen.add(t.playedAt); out.testHistory.push({ playedAt: t.playedAt }); } });
+  ["studyLog", "unitPerfects", "unitRuns"].forEach(k => {
+    const a = src[k] || {}, b = P[k] || {};
+    if(!src[k] && !P[k]) return;
+    out[k] = {};
+    new Set(Object.keys(a).concat(Object.keys(b))).forEach(u => { out[k][u] = Math.max(num(a[u]), num(b[u])); });
+  });
+  ["vrMatches", "vrWins", "vrHosted", "vrTop3", "weeklyWins", "weeklyTop3", "retakenQuestions", "lateHundos"]
+    .forEach(k => { out[k] = Math.max(num(src[k]), num(P[k])); });
+  if(src.weekKey && src.weekKey === P.weekKey){ out.weekKey = src.weekKey; out.weekPoints = Math.max(num(src.weekPoints), num(P.weekPoints)); }
+  else if(src.weekKey){ out.weekKey = src.weekKey; out.weekPoints = num(src.weekPoints); }
+  else if(P.weekKey){ out.weekKey = P.weekKey; out.weekPoints = num(P.weekPoints); }
+  return out;
+}
 function followAccountMove(from, to, noteRef, note){
   acctDb().collection("progress").doc(to).get().then(target => {
     if(!target.exists || from !== syncCode) return;
@@ -76232,6 +76361,9 @@ function followAccountMove(from, to, noteRef, note){
        as a plain copy BEFORE anything is switched, because setSyncCode
        and applyLoadedData below replace `store` field by field. */
     let leaving = (note && note.merge === true) ? JSON.parse(JSON.stringify(store)) : null;
+    /* what this device brings, whole: the note's base is raised to it below */
+    let broughtBase = null;
+    if(leaving){ try{ broughtBase = mergeNoteBase(leaving, note.base); }catch(e){ broughtBase = null; } }
     if(leaving && note.base && typeof note.base === "object"){ try{ leaving = progressSinceBase(leaving, note.base); }catch(e){} }
     detachLiveListener();
     setSyncCode(to);
@@ -76247,7 +76379,7 @@ function followAccountMove(from, to, noteRef, note){
        should now be reading, and until it is in the cloud only this one
        has it. */
     if(leaving){ try{ saveStore(); }catch(e){} }
-    try{ noteRef.set({ done: Date.now() }, { merge: true }).catch(() => {}); }catch(e){}
+    try{ noteRef.set(broughtBase ? { done: Date.now(), base: broughtBase } : { done: Date.now() }, { merge: true }).catch(() => {}); }catch(e){}
     try{ showWelcomeBackBanner("Signed in to your account" + (store.firstName ? ", " + store.firstName : "")); }catch(e){}
     try{ updateHeaderTitle(); }catch(e){}
     if(store.onboardingComplete && !testInProgress){ try{ showHome(); }catch(e){} }
@@ -84531,7 +84663,9 @@ const BANNER_EPIC = ["tests500", "hundos250", "study50", "correct5000", "level80
                      /* build 313: the secret flare characters' banners */
                      "flare_void", "flare_umbra", "flare_horizon", "flare_genesis",
                      /* (384.135) every badge in the academy */
-                     "fullcase"];
+                     "fullcase",
+                     /* (384.156) */
+                     "correct25000", "retake250", "daily30", "late10", "late25"];
 /* ONLY THE TOP OF EACH LADDER MOVES (build 241): "ensure the animation is
    only for the coolest ones and the hardest ones in its kind". Thunderhead
    (the Game ladder), Koi Pond (tests), Sky Temple (hundos), Supernova (the
@@ -84566,7 +84700,9 @@ const BANNER_ANIMATED = ["tests250", "tests500", "hundos250", "adept_rank", "eli
                          /* (384.114) Fire Code's Completionist */
                          "completionist",
                          /* (384.135) the academy's Full Case: every badge */
-                         "fullcase"];
+                         "fullcase",
+                         /* (384.156) the new rungs: each the middle or the top of its track */
+                         "correct25000", "retake250", "daily30", "late10", "late25"];
 /* BUILD 384 r24: "why barely any of them animate?" Fire Code's three first rungs (Certified, Squared Away, Mutual Aid) were held
    still by the academy's rule above and nothing else was wrong with them, so in Fire Code every banner moves. The academy keeps
    its still first rungs: this list is read only when the page is Fire Code (IFC_ART_ON). */
@@ -84656,6 +84792,19 @@ const BANNERS = [
      store.lifetime.correct, which every mode adds to. */
   { id: "correct10000", name: "Myriad",
     label: "Answer 10,000 questions correctly", have: () => ((store.lifetime && store.lifetime.correct) || 0), need: 10000 },
+  /* (384.156) THE NEW RUNGS OF THE TRACKS. Madison: "if you need to add characters or banners do that too" / the late-night one "is
+     easy. Maybe you can add a couple challenges for that?" Each reads the counter its track does, so it is the next step up the
+     same count (unlockTrackSpec). Galaxy is Right Answers' third: the same store.lifetime.correct Star Trails and Myriad read. */
+  { id: "correct25000", name: "Galaxy",
+    label: "Answer 25,000 questions correctly", have: () => ((store.lifetime && store.lifetime.correct) || 0), need: 25000 },
+  /* Lighthouse, Retakes' second: the count the Masked One / Smoke Diver reads (retakeDistinctCount - different questions, each
+     once). 250, under the 300 keys an account keeps, so a count once reached stays reached. */
+  { id: "retake250", name: "Lighthouse",
+    label: "Retake 250 missed questions", have: () => retakeDistinctCount(), need: 250,
+    note: "Answer a question you missed in an earlier Drill or test again, in a Drill or through Retake missed questions. Each question counts once." },
+  /* Daybreak, Daily Questions' second: the count the Detective / Inspector reads (dailyCorrectCount) */
+  { id: "daily30", name: "Daybreak",
+    label: "Answer 30 daily questions correctly", have: () => dailyCorrectCount(), need: 30 },
   /* Hall of Fame (every badge) was here until build 284: "Remove the
      hall of fame banner as well". store.starfallKept, which it read,
      stays defaulted and unread. */
@@ -84676,6 +84825,13 @@ const BANNERS = [
     label: "Earn " + LATE_HUNDOS + " hundos between 8 PM and midnight", have: () => Math.min(lateHundosOf(), LATE_HUNDOS), need: LATE_HUNDOS,
     /* not one night (build 324): the count adds up and never resets - said,
        because "between 8 PM and midnight" reads like a single evening */
+    note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
+  /* (384.156) After Dark's second and third rungs: the same lateHundos count Lights Out reads */
+  { id: "late10", name: "Night Owl",
+    label: "Earn 10 hundos between 8 PM and midnight", have: () => lateHundosOf(), need: 10,
+    note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
+  { id: "late25", name: "Midnight Express",
+    label: "Earn 25 hundos between 8 PM and midnight", have: () => lateHundosOf(), need: 25,
     note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
   { id: "exam100", name: "Phoenix",
     label: "Ace " + PHOENIX_UNIT_RUN + " different units in a row",
@@ -84816,8 +84972,9 @@ function earnedBannerSet(){ return new Set(BANNERS.filter(b => bannerEarned(b.id
    Everything is worked out when it is read (unlockTrackView), so there is nothing to default, migrate or merge except the rim
    you WEAR (store.rim, a pick like store.banner: applyLoadedData defaults it and wornRim() checks it is held). */
 var UNLOCK_RIM_COLOR = { acc: "#FF6B5E", ans: "#4FB8FF", hun: "#3DDC97", gold: "#F5C84A" };
-var UNLOCK_TRACK_TITLE = { acc: "Accuracy", hun: "Hundos", study: "Study Time", ans: "Answers", vr: "Virtual Room" };
-var UNLOCK_TRACK_ORDER = ["acc", "hun", "study", "ans", "vr"];
+var UNLOCK_TRACK_TITLE = { ans: "Right Answers", hun: "Hundos", night: "After Dark", study: "Study Time", tests: "Full Tests", retake: "Retakes",
+                          daily: "Daily Questions", vr: "Virtual Room", flare: "Secret Flares", rank: "Ranks" };
+var UNLOCK_TRACK_ORDER = ["ans", "hun", "night", "study", "tests", "retake", "daily", "vr", "flare", "rank"];
 var VR_WINS_TOP = VR_WINS_TOP_N;
 /* The rims. `goal` is a new tier's own count; a gold rim's is "every tier of its track" and Mastery's "every gold rim". */
 function unlockRimDefs(){
@@ -84847,32 +85004,87 @@ function unlockRimDefs(){
    tables when read: AVATAR_DISPLAY_NAME, bannerDef().name, hundoFxDef().name). */
 function unlockTrackSpec(){
   const ifc = window.NOVA_CLASS === "ifc";
-  const c = id => ({ k: "char", id }), b = id => ({ k: "banner", id }), f = id => ({ k: "fx", id }), r = id => ({ k: "rim", id });
-  /* (384.136) NO RIMS. Madison: "Remove the rims". The tiers that were a rim (Accuracy's run, Answers' 1,000, Fire Code's 150
-     hundos) are gone, the last tier of each track is its banner alone (no gold rim), and there is no Mastery capstone. The tracks
-     never went live, so no saved progress or published tier code is affected. */
-  void r;
+  const c = id => ({ k: "char", id }), b = id => ({ k: "banner", id }), f = id => ({ k: "fx", id }), th = id => ({ k: "theme", id });
+  /* (384.156) EVERY TRACK COUNTS ONE THING, AND ITS GOALS ONLY GO UP. Madison: "You shouldn't be able to have unlocked number 4 in
+     the tier if you still need 3 though?" / "you shouldn't be able to unlock tier 4 till you have tiers 1-3 ... if that means we
+     need to change what the challenges are then do that" / "a set of the tiers is right answers, answered questions, retake
+     questions, daily questions maybe? ... a tier category for the secret flares". The five tracks of 384.120 put unrelated rules
+     side by side (Accuracy was a retake count, a hundo day, a run and a unit streak), so tier 4 could be held before tier 3. Now
+     a track is ONE counter and each tier asks for more of it than the one before, so holding a tier means holding every tier
+     before it - by the numbers, with nothing locked and nothing stored. Every item keeps its own rule word for word (nobody loses
+     anything they hold); an item whose rule is a one-off of its own is a Feat. The counters:
+       Right Answers    store.lifetime.correct        Star Trails 5,000, Myriad 10,000, Galaxy 25,000 (new)
+       Hundos           hundosOf()                    the effects and Summit / Sky Temple, already in order
+       After Dark       lateHundosOf()                Lights Out 3, Night Owl 10 and Midnight Express 25 (both new)
+       Study Time       studyHoursTotal()             Hacker 25 h, Midnight Oil 35 h, Midnight Skyline 60 h
+       Full Tests       fullTestsOf()                 Northern Lights 100, Sakura 250
+       Retakes          retakeDistinctCount()         the Masked One 100, Lighthouse 250 (new)
+       Daily Questions  dailyCorrectCount()           the Detective 10, Daybreak 30 (new)
+       Virtual Room     store.vrWins                  the Clown 3, Pennants 10
+       Secret Flares    the flares found, in order    Void 3, Umbra 4, Horizon 5, Genesis 6 (the hunt only ever looks for the first
+                                                      colour still missing), each with its banner
+       Ranks            the rank ladder               each rank's character and theme, and the top three's banners
+     A tier's own extra rewards (a theme, a flare's banner) are held under the same rule as its lead. Fire Code has the same
+     tracks with its own items, names and numbers. */
   const hun = ifc
     ? [[f("fireworks")], [f("underwater")], [f("bubbles")], [f("ufo"), b("hundos100")], [b("hundos250")]]
     : [[f("fireworks")], [f("underwater")], [b("hundos100")], [f("bubbles")], [f("ufo")], [b("hundos250")]];
-  const study = ifc
-    ? [[c("valkyrie")], [c("detective")], [c("timekeeper")], [c("hacker")], [b("study50")], [b("study60")]]
-    : [[c("valkyrie")], [c("detective")], [c("hacker")], [c("timekeeper")], [b("study50")], [b("study60")]];
-  return [
-    { key: "acc", tiers: [[c("masked")], [c("astronaut")], [c("marksman")], [b("exam100")]] },
+  const ranks = TIER_ORDER_FULL.map(t => {
+    const ch = AVATAR_CHARACTERS.find(x => x.unlock === t && !x.retired && !x.legacy);
+    const list = [];
+    if(ch) list.push(c(ch.id));
+    if(TIER_UNLOCKS[t] && ACCENTS.indexOf(t) >= 0) list.push(th(t));
+    const bn = BANNERS.find(x => x.rank === t);
+    if(bn) list.push(b(bn.id));
+    return list;
+  }).filter(l => l.length);
+  const flares = [["voidwalker", "flare_void"], ["umbra", "flare_umbra"], ["singularity", "flare_horizon"], ["genesis", "flare_genesis"]]
+    .filter(x => AVATAR_CHARACTERS.some(d => d.id === x[0] && !d.retired)).map(x => bannerDef(x[1]) ? [c(x[0]), b(x[1])] : [c(x[0])]);
+  const out = [
+    { key: "ans", tiers: [[b("correct5000")], [b("correct10000")], [b("correct25000")]] },
     { key: "hun", tiers: hun },
-    { key: "study", tiers: study },
-    { key: "ans", tiers: [[b("correct5000")], [b("tests100")], [c("ronin")], [b("correct10000")], [b("tests250")]] },
-    { key: "vr", tiers: [[b("tests500")], [c("hive")], [c("poseidon")], [c("clown")], [b("vr50")], [b("vrtop10")]] }
+    { key: "night", tiers: [[b("early10")], [b("late10")], [b("late25")]] },
+    { key: "study", tiers: [[c("hacker")], [b("study50")], [b("study60")]] },
+    { key: "tests", tiers: [[b("tests100")], [b("tests250")]] },
+    { key: "retake", tiers: [[c("masked")], [b("retake250")]] },
+    { key: "daily", tiers: [[c("detective")], [b("daily30")]] },
+    { key: "vr", tiers: [[c("clown")], [b("vrtop10")]] },
+    { key: "flare", tiers: flares },
+    { key: "rank", tiers: ranks }
   ];
+  /* a tier whose lead this class does not have is left out, never shown as a hole */
+  const has = it => it.k === "banner" ? !!bannerDef(it.id) : it.k === "char" ? AVATAR_CHARACTERS.some(d => d.id === it.id && !d.retired)
+    : it.k === "fx" ? !!hundoFxDef(it.id) : it.k === "theme" ? ACCENTS.indexOf(it.id) >= 0 : true;
+  return out.map(t => ({ key: t.key, tiers: t.tiers.map(l => l.filter(has)).filter(l => l.length) })).filter(t => t.tiers.length);
 }
-/* One-offs kept as they are, with their rarity shown (Zeus is the academy's only; Fire Code has no weekly board). */
+/* THE FEATS (384.156): every reward whose rule is a one-off of its own - a run, a day, a streak, a match, a friend count - so it
+   sits on no ladder. Each keeps its rule word for word. Zeus and Full Case are the academy's only. */
 function unlockFeatSpec(){
   const out = [];
-  if(AVATAR_CHARACTERS.some(c => c.id === "zeus" && !c.retired)) out.push({ k: "char", id: "zeus" });
-  if(bannerDef("early10")) out.push({ k: "banner", id: "early10" });
-  if(bannerDef(FULLCASE_ID)) out.push({ k: "banner", id: FULLCASE_ID });   /* (384.135) the academy's Full Case */
+  const ch = id => { if(AVATAR_CHARACTERS.some(c => c.id === id && !c.retired)) out.push({ k: "char", id }); };
+  const bn = id => { if(bannerDef(id)) out.push({ k: "banner", id }); };
+  ch("zeus");
+  ch("valkyrie"); ch("timekeeper");
+  ch("marksman"); ch("astronaut"); bn("exam100"); ch("ronin");
+  ch("poseidon"); ch("hive"); bn("vr50"); bn("tests500");
+  bn("level80");
+  if(typeof FULLCASE_ID !== "undefined") bn(FULLCASE_ID);   /* (384.135) the academy's Full Case */
   return out;
+}
+/* (384.156) a rank's goal on its tier: "Reach Silver rank", and how far along - level and badges, the two numbers the rank asks
+   for, the bar the lesser of the two shares (the Ranks tab's own rule, TIER_UNLOCKS) */
+function rankGoalOf(tier, o){
+  const rule = TIER_UNLOCKS[tier];
+  if(!rule) return o;
+  o.label = "Reach " + (RANK_DISPLAY_NAME[tier] || tier) + " rank";
+  if(o.held){ o.need = 1; o.have = 1; return o; }
+  let now = { level: 0, badges: 0 };
+  try{ now = tierProgressNow(); }catch(e){}
+  const lv = Math.min(1, (Number(now.level) || 0) / Math.max(1, rule.level || 1)), bd = Math.min(1, (Number(now.badges) || 0) / Math.max(1, rule.badges || 1));
+  o.need = 100; o.have = Math.floor(Math.min(lv, bd) * 100);
+  o.countText = "Level " + Math.min(Number(now.level) || 0, rule.level) + " / " + rule.level + " · " +
+    Math.min(Number(now.badges) || 0, rule.badges) + " / " + rule.badges + (rule.badges === 1 ? " badge" : " badges");
+  return o;
 }
 /* One reward, read through its own check. { k, id, name, label, have, need, held, kind } - `have` clamped to `need`. */
 function unlockItemState(it, rims){
@@ -84884,6 +85096,12 @@ function unlockItemState(it, rims){
       o.name = AVATAR_DISPLAY_NAME[it.id] || it.id;
       o.held = !!def && !isLockedCharacter(it.id);
       if(feat){ o.label = feat.label; o.need = Number(feat.need) || 1; o.have = Math.min(Number(feat.have()) || 0, o.need); }
+      else if(def && def.unlock) rankGoalOf(def.unlock, o);
+    } else if(it.k === "theme"){
+      /* (384.156) a rank's theme, on the Ranks track: held when the rank is (isLockedAccent, the check Customize uses) */
+      o.name = (ACCENT_DISPLAY_NAME[it.id] || it.id) + " theme";
+      o.held = !isLockedAccent(it.id);
+      rankGoalOf(it.id, o);
     } else if(it.k === "banner"){
       const d = bannerDef(it.id);
       if(d){ o.name = d.name; o.label = d.label; o.need = Number(d.need) || 1; o.have = Math.min(Number(d.have()) || 0, o.need); }
@@ -84913,7 +85131,8 @@ function unlockTrackView(){
       const rewards = list.map(it => unlockItemState(it, rims));
       const lead = rewards[0];
       if(lead.k === "rim") lead.held = !!lead.goalMet && allBefore;
-      const held = !!lead.held;
+      /* (384.156) in order: a tier reads held only with every tier before it (by the numbers it always is; this is the guard) */
+      const held = !!lead.held && allBefore;
       tiers.push({ n: j + 1, goldTier: j === t.tiers.length - 1, rewards, lead, held });
       allBefore = allBefore && held;
     });
@@ -84951,8 +85170,9 @@ function wornRim(view){
    not held in each track goes before later ones of the same track at the same share. */
 function unlockNextUp(view, n){
   const v = view || unlockTrackView(), list = [];
+  /* (384.156) a track is done in order, so only its NEXT tier is up next (a later one is further along the same count) */
   v.tracks.forEach(t => t.tiers.forEach(x => {
-    if(x.held) return;
+    if(x.held || x !== t.next) return;
     const it = x.lead;
     let have = it.have, need = it.need;
     /* a rim whose own count is met waits on the tiers before it: that is what is left */
@@ -84974,17 +85194,25 @@ function unlockNextUp(view, n){
    and the gold name it supports; it is display only and never a grant - nothing anybody holds is read from a row. */
 function unlockTrackCode(view){
   const v = view || unlockTrackView();
-  const hex = n => ("0" + (n & 255).toString(16)).slice(-2);
-  let s = "1-";
-  v.tracks.forEach(t => { let m = 0; t.tiers.forEach((x, j) => { if(x.held) m |= 1 << j; }); s += hex(m); });
-  let fm = 0; v.feats.forEach((it, j) => { if(it.held) fm |= 1 << j; });
-  return s + hex(fm);
+  const hex = (n, w) => ("0000" + (n >>> 0).toString(16)).slice(-w);
+  /* (384.156) "2-": one pair a track (ten tracks), then "-" and four for the Feats (up to sixteen). A "1-" code (384.120's five
+     tracks) is from an older build and is read as no code: its tracks are not these, and its row writes a "2-" one on its next push. */
+  let s = "2-";
+  v.tracks.forEach(t => { let m = 0; t.tiers.forEach((x, j) => { if(x.held) m |= 1 << j; }); s += hex(m & 255, 2); });
+  let fm = 0; v.feats.forEach((it, j) => { if(it.held && j < 16) fm |= 1 << j; });
+  return s + "-" + hex(fm, 4);
 }
-/* a published code, read: { tracks: [mask x5], feats: mask } or null when it is not one */
+/* a published code, read: { tracks: [mask per track], feats: mask } or null when it is not one of this build's (its track count
+   must be this class's) */
 function parseUnlockTrackCode(s){
-  if(typeof s !== "string" || !/^1-[0-9a-f]{12}$/.test(s)) return null;
-  const n = i => parseInt(s.substr(2 + i * 2, 2), 16);
-  return { tracks: [n(0), n(1), n(2), n(3), n(4)], feats: n(5) };
+  if(typeof s !== "string") return null;
+  const m = /^2-((?:[0-9a-f]{2}){1,16})-([0-9a-f]{4})$/.exec(s);
+  if(!m) return null;
+  const tracks = [];
+  for(let i = 0; i < m[1].length; i += 2) tracks.push(parseInt(m[1].substr(i, 2), 16));
+  let n = -1; try{ n = unlockTrackSpec().length; }catch(e){}
+  if(n >= 0 && tracks.length !== n) return null;
+  return { tracks, feats: parseInt(m[2], 16) };
 }
 var unlockTrackMemo = null;
 /* the code and the worn rim for a row, worked out at most once a minute for the same numbers (a row is built on every push) */
@@ -85993,6 +86221,333 @@ const BANNER_ART = {
           '<g transform="translate(0 ' + (2 * HZ + 2) + ') scale(1 -1)" opacity=".2">' + near + tower + '</g>' + glints +
           '<rect x="-10" y="' + (HZ + 1) + '" width="500" height="50" fill="url(#' + u + 'wfade)"/>' },
       { svg: ripples, cls: "bl-tw", style: "animation-duration:1.8s" }
+    ];
+  },
+  /* ---- THE NEW RUNGS (384.156) ----
+     Five banners for the tracks' new tiers (see BANNERS and unlockTrackSpec), drawn the way every layered banner is: a 480 x 180
+     scene, back to front, each moving part its own box on the compositor (transform / opacity only, no svg filter), resting at the
+     picture when it is still (Reduce motion, the locked preview). The subject sits clear of the bottom middle, where a Profile's
+     character circle covers the cover. */
+  /* GALAXY - Right Answers' third rung, 25,000 right: past Star Trails and Myriad, a whole spiral galaxy, tilted, its arms of
+     stars in blue, violet and rose round a gold core, a dust lane across it, two far galaxies beside. Moving: the core breathes, the
+     arms' brightest knots and the field twinkle, a meteor now and then. */
+  correct25000(u){
+    const rnd = bnRand(25000);
+    const st = bnStarsSplit(rnd, 120, 180);
+    const CX = 268, CY = 72, TILT = .36, ROT = -14 * Math.PI / 180;
+    const P = (x, y) => { const yy = y * TILT; return [CX + x * Math.cos(ROT) - yy * Math.sin(ROT), CY + x * Math.sin(ROT) + yy * Math.cos(ROT)]; };
+    const cols = ["#FFE7B8", "#FFD0E8", "#E2B6FF", "#B9A6FF", "#9FC2FF", "#7FB2FF"];
+    let arms = "", knots = "";
+    for(let arm = 0; arm < 2; arm++){
+      for(let i = 0; i < 260; i++){
+        const t = i / 260, th = arm * Math.PI + t * 3.4 * Math.PI, r = 10 + t * 150;
+        const sp = 4 + t * 16;
+        const x = Math.cos(th) * r + (rnd() - .5) * sp, y = Math.sin(th) * r + (rnd() - .5) * sp;
+        const [px, py] = P(x, y);
+        const c = cols[Math.min(cols.length - 1, Math.floor(t * cols.length + rnd() * 1.2))];
+        const rr = .35 + rnd() * (1.1 - t * .5);
+        const dot = '<circle cx="' + bnF(px) + '" cy="' + bnF(py) + '" r="' + bnF(rr) + '" fill="' + c + '" opacity="' + bnF(.35 + rnd() * .6) + '"/>';
+        if(rnd() < .08) knots += '<circle cx="' + bnF(px) + '" cy="' + bnF(py) + '" r="' + bnF(rr + .5) + '" fill="#FFFFFF" opacity=".9"/>'; else arms += dot;
+      }
+    }
+    /* a haze of the arms: soft ellipses along them */
+    let haze = "";
+    for(let arm = 0; arm < 2; arm++) for(let i = 0; i < 18; i++){
+      const t = i / 18, th = arm * Math.PI + t * 3.4 * Math.PI, r = 14 + t * 140;
+      const [px, py] = P(Math.cos(th) * r, Math.sin(th) * r);
+      haze += '<ellipse cx="' + bnF(px) + '" cy="' + bnF(py) + '" rx="' + bnF(14 + t * 10) + '" ry="' + bnF((14 + t * 10) * TILT) + '" fill="url(#' + u + 'arm)" transform="rotate(-14 ' + bnF(px) + ' ' + bnF(py) + ')" opacity="' + bnF(.55 - t * .3) + '"/>';
+    }
+    const far = (x, y, w, a, c) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + w + '" ry="' + bnF(w * .38) + '" fill="url(#' + u + c + ')" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#02030C"], [0.5, "#0A0A26"], [1, "#170E33"]]) +
+      bnRad(u + "disk", [[0, "#FFE9C4", 0.55], [0.25, "#D9A8FF", 0.28], [0.6, "#6E7CFF", 0.12], [1, "#6E7CFF", 0]]) +
+      bnRad(u + "core", [[0, "#FFFFFF", 1], [0.18, "#FFF1D0", 0.95], [0.45, "#FFC98A", 0.45], [1, "#FF9A6A", 0]]) +
+      bnRad(u + "arm", [[0, "#C9B6FF", 0.5], [1, "#C9B6FF", 0]]) +
+      bnRad(u + "fg1", [[0, "#FFE2C0", 0.8], [1, "#9F8CFF", 0]]) +
+      bnRad(u + "fg2", [[0, "#CFE4FF", 0.7], [1, "#6E9CFF", 0]]) +
+      bnRad(u + "neb", [[0, "#5B2C8A", 0.35], [1, "#5B2C8A", 0]]) +
+      '</defs>';
+    const [dx1, dy1] = P(-60, -6), [dx2, dy2] = P(60, 6);
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' +
+          '<ellipse cx="90" cy="140" rx="140" ry="60" fill="url(#' + u + 'neb)"/><ellipse cx="420" cy="30" rx="120" ry="50" fill="url(#' + u + 'neb)"/>' + st.still +
+          far(60, 38, 16, 28, "fg1") + far(430, 140, 12, -20, "fg2") + far(452, 52, 7, 40, "fg1") },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      { svg: '<ellipse cx="' + CX + '" cy="' + CY + '" rx="190" ry="' + bnF(190 * TILT) + '" fill="url(#' + u + 'disk)" transform="rotate(-14 ' + CX + ' ' + CY + ')"/>' + haze + arms +
+          /* the dust lane across the near side of the core */
+          '<path d="M' + bnF(dx1) + ' ' + bnF(dy1 + 4) + ' Q' + CX + ' ' + bnF(CY + 9) + ' ' + bnF(dx2) + ' ' + bnF(dy2 + 1) + '" stroke="#140C24" stroke-width="2" fill="none" opacity=".32" stroke-linecap="round"/>' },
+      { svg: knots, cls: "bl-tw", style: "animation-duration:2.6s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="30" fill="url(#' + u + 'core)"/>', box: [CX - 30, CY - 30, 60, 60], o: [CX, CY], cls: "bl-breathe", style: "animation-duration:5s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="3.2" fill="#FFFFFF"/>' },
+      { svg: '<path d="M470 8 L420 40" stroke="url(#' + u + 'met)" stroke-width="1.4" stroke-linecap="round"/><defs>' + bnLin(u + "met", [[0, "#FFFFFF", 0], [1, "#FFFFFF", 0.95]], 0, 0, 1, 1) + '</defs>',
+        box: [400, 0, 80, 50], cls: "bl-meteor", style: "opacity:0;animation-duration:9s;animation-delay:-3s" }
+    ];
+  },
+  /* NIGHT OWL - After Dark's second rung, 10 hundos between 8 PM and midnight. A pine forest under a full moon, and on the bare
+     branch reaching in from the right, an owl awake with you, its eyes lit. Moving: the owl blinks now and then, fireflies drift
+     over the trees, the moon's light breathes, the stars twinkle, mist slides along the treeline. */
+  late10(u){
+    const rnd = bnRand(1010);
+    const st = bnStarsSplit(rnd, 80, 120);
+    const MX = 96, MY = 50, HZ = 140;
+    const pines = (x0, x1, base, hMin, hMax, fill) => {
+      let out = "", x = x0;
+      while(x < x1){
+        const h = hMin + rnd() * (hMax - hMin), w = h * (.42 + rnd() * .1), cx = x + w / 2;
+        let d = "";
+        /* three tiers of branches, each a triangle a little narrower and higher, and a short trunk */
+        for(let k = 0; k < 3; k++){
+          const yb = base - h * (.08 + k * .27), yt = base - h * (.5 + k * .25), ww = w * (1 - k * .24) / 2;
+          d += "M" + bnF(cx - ww) + " " + bnF(yb) + " L" + bnF(cx) + " " + bnF(Math.max(yt, base - h)) + " L" + bnF(cx + ww) + " " + bnF(yb) + " Z ";
+        }
+        d += "M" + bnF(cx - w * .05) + " " + bnF(base) + " L" + bnF(cx - w * .05) + " " + bnF(base - h * .1) + " L" + bnF(cx + w * .05) + " " + bnF(base - h * .1) + " L" + bnF(cx + w * .05) + " " + bnF(base) + " Z";
+        out += '<path d="' + d + '" fill="' + fill + '"/>';
+        x += w * (.5 + rnd() * .45);
+      }
+      return out;
+    };
+    const far = pines(-10, 490, HZ - 4, 18, 34, "url(#" + u + "far)");
+    const mid = pines(-14, 494, HZ + 8, 26, 50, "url(#" + u + "mid)");
+    const near = pines(-20, 170, 186, 70, 104, "#04060E") + pines(330, 500, 186, 60, 92, "#04060E");
+    /* the branch, from the right edge */
+    const branch = '<path d="M492 96 C450 92 420 99 392 95 C372 92 352 96 330 100 C322 101 316 99 310 101 L311 104 C330 104 352 101 372 100 C398 102 430 101 492 104 Z" fill="#06070F"/>' +
+      '<path d="M352 98 C346 88 340 84 332 80 L334 79 C343 83 349 88 355 97 Z" fill="#06070F"/>' +
+      '<path d="M430 100 C438 110 446 114 456 118 L455 120 C444 116 436 111 427 101 Z" fill="#06070F"/>' +
+      '<path d="M392 95 C392 93 393 91 395 90" stroke="#9FB4FF" stroke-width=".7" fill="none" opacity=".35"/>';
+    /* the owl, sitting on the branch at OX */
+    const OX = 392, OY = 94;
+    const owl = '<path d="M' + (OX - 15) + ' ' + OY + ' C' + (OX - 19) + ' ' + (OY - 18) + ' ' + (OX - 17) + ' ' + (OY - 34) + ' ' + (OX - 12) + ' ' + (OY - 42) +
+        ' L' + (OX - 13) + ' ' + (OY - 52) + ' L' + (OX - 6) + ' ' + (OY - 45) + ' C' + (OX - 2) + ' ' + (OY - 46) + ' ' + (OX + 2) + ' ' + (OY - 46) + ' ' + (OX + 6) + ' ' + (OY - 45) +
+        ' L' + (OX + 13) + ' ' + (OY - 52) + ' L' + (OX + 12) + ' ' + (OY - 42) + ' C' + (OX + 17) + ' ' + (OY - 34) + ' ' + (OX + 19) + ' ' + (OY - 18) + ' ' + (OX + 15) + ' ' + OY + ' Z" fill="url(#' + u + 'owl)"/>' +
+      /* the moonlit rim on its left side */
+      '<path d="M' + (OX - 15) + ' ' + (OY - 2) + ' C' + (OX - 19) + ' ' + (OY - 18) + ' ' + (OX - 17) + ' ' + (OY - 34) + ' ' + (OX - 12) + ' ' + (OY - 42) + '" stroke="#B9C8FF" stroke-width="1" fill="none" opacity=".45"/>' +
+      /* the face disc and the breast's markings */
+      '<ellipse cx="' + OX + '" cy="' + (OY - 34) + '" rx="12.5" ry="9.5" fill="#2A2438"/>' +
+      '<path d="M' + (OX - 8) + ' ' + (OY - 18) + ' q2 -2 4 0 M' + (OX - 2) + ' ' + (OY - 15) + ' q2 -2 4 0 M' + (OX + 4) + ' ' + (OY - 18) + ' q2 -2 4 0 M' + (OX - 5) + ' ' + (OY - 10) + ' q2 -2 4 0 M' + (OX + 1) + ' ' + (OY - 8) + ' q2 -2 4 0" stroke="#4A4060" stroke-width="1" fill="none"/>' +
+      '<path d="M' + (OX - 1.6) + ' ' + (OY - 31) + ' L' + OX + ' ' + (OY - 27) + ' L' + (OX + 1.6) + ' ' + (OY - 31) + ' Z" fill="#D9A45A"/>' +
+      /* feet on the branch */
+      '<path d="M' + (OX - 6) + ' ' + (OY + 1) + ' l-2 2 M' + (OX - 6) + ' ' + (OY + 1) + ' l1 2.5 M' + (OX + 6) + ' ' + (OY + 1) + ' l2 2 M' + (OX + 6) + ' ' + (OY + 1) + ' l-1 2.5" stroke="#D9A45A" stroke-width="1.2" stroke-linecap="round"/>';
+    const eye = x => '<circle cx="' + x + '" cy="' + (OY - 35) + '" r="4.6" fill="url(#' + u + 'eye)"/><circle cx="' + x + '" cy="' + (OY - 35) + '" r="2" fill="#120A04"/><circle cx="' + (x - 1.1) + '" cy="' + (OY - 36.3) + '" r=".8" fill="#FFFFFF"/>';
+    const lid = x => '<circle cx="' + x + '" cy="' + (OY - 35) + '" r="5" fill="#2A2438"/><path d="M' + (x - 4.6) + ' ' + (OY - 35) + ' Q' + x + ' ' + (OY - 33) + ' ' + (x + 4.6) + ' ' + (OY - 35) + '" stroke="#5A4E74" stroke-width=".9" fill="none"/>';
+    const flies = [];
+    for(let i = 0; i < 9; i++){
+      const x = 20 + rnd() * 440, y = 108 + rnd() * 50;
+      if(x > 170 && x < 310 && y > 116) continue;
+      flies.push({ svg: '<circle cx="' + bnF(x) + '" cy="' + bnF(y) + '" r="3.2" fill="url(#' + u + 'fly)"/><circle cx="' + bnF(x) + '" cy="' + bnF(y) + '" r=".8" fill="#F4FFB0"/>',
+        box: [x - 4, y - 4, 8, 8], cls: "bl-mote", style: "animation-duration:" + bnF(5 + rnd() * 4) + "s;animation-delay:-" + bnF(rnd() * 6) + "s" });
+    }
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03050F"], [0.5, "#0B1232"], [0.85, "#1C2456"], [1, "#2A2C62"]]) +
+      bnRad(u + "mglow", [[0, "#E6EDFF", 0.55], [0.35, "#9FB4FF", 0.18], [1, "#9FB4FF", 0]]) +
+      bnRad(u + "moon", [[0, "#FFFDF2"], [0.75, "#EDEBDA"], [1, "#CFCDBE"]], "42%", "40%", "62%") +
+      bnLin(u + "far", [[0, "#1A2250"], [1, "#141A3E"]]) +
+      bnLin(u + "mid", [[0, "#0D1230"], [1, "#090C20"]]) +
+      bnLin(u + "owl", [[0, "#3A3150"], [0.6, "#241E34"], [1, "#16121F"]]) +
+      bnRad(u + "eye", [[0, "#FFE9A0"], [0.6, "#FFC23A"], [1, "#E08A18"]]) +
+      bnRad(u + "fly", [[0, "#E8FF8A", 0.9], [1, "#E8FF8A", 0]]) +
+      bnLin(u + "mist", [[0, "#9FB4FF", 0], [0.5, "#9FB4FF", 0.14], [1, "#9FB4FF", 0]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
+      { svg: '<circle cx="' + MX + '" cy="' + MY + '" r="70" fill="url(#' + u + 'mglow)"/>', box: [MX - 70, MY - 70, 140, 140], o: [MX, MY], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + MX + '" cy="' + MY + '" r="21" fill="url(#' + u + 'moon)"/>' +
+          '<circle cx="' + (MX - 6) + '" cy="' + (MY - 4) + '" r="4" fill="#D8D5C2" opacity=".6"/><circle cx="' + (MX + 7) + '" cy="' + (MY + 5) + '" r="5.5" fill="#D8D5C2" opacity=".5"/><circle cx="' + (MX + 3) + '" cy="' + (MY - 9) + '" r="2.4" fill="#D8D5C2" opacity=".55"/>' },
+      { svg: far },
+      { svg: '<rect x="0" y="' + (HZ - 14) + '" width="960" height="16" fill="url(#' + u + 'mist)"/><rect x="480" y="' + (HZ - 14) + '" width="480" height="16" fill="url(#' + u + 'mist)"/>',
+        box: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:70s" },
+      { svg: mid },
+      ...flies,
+      { svg: near + branch + owl + eye(OX - 5.5) + eye(OX + 5.5) },
+      /* the owl's eyelids: at rest open (opacity 0), closing a moment now and then */
+      { svg: lid(OX - 5.5) + lid(OX + 5.5), box: [OX - 12, OY - 42, 24, 14], vb: [OX - 12, OY - 42, 24, 14], cls: "bl-wink", style: "opacity:0;animation-duration:6.5s" }
+    ];
+  },
+  /* MIDNIGHT EXPRESS - After Dark's third rung, 25 hundos between 8 PM and midnight. A night train crossing a stone viaduct between
+     mountains, every carriage lit, the headlight out in front, a crescent moon and the stars over it and the arches in the lake.
+     Moving: the train crosses, the signal on the viaduct blinks, the stars twinkle, the water's lights shimmer. */
+  late25(u){
+    const rnd = bnRand(2525);
+    const st = bnStarsSplit(rnd, 90, 100);
+    const DECK = 106, LAKE = 150;
+    const ridge = (y0, amp, n, fill, seed) => {
+      const r = bnRand(seed);
+      let d = "M-10 180 L-10 " + y0;
+      for(let i = 0; i <= n; i++){ const x = -10 + i * 500 / n; d += " L" + bnF(x) + " " + bnF(y0 - r() * amp); }
+      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
+    };
+    /* the viaduct: a deck, its parapet, and arches down to the lake */
+    let arches = "";
+    const AW = 40;
+    for(let x = -20; x < 500; x += AW){
+      arches += '<path d="M' + x + ' ' + (DECK + 6) + ' L' + (x + AW) + ' ' + (DECK + 6) + ' L' + (x + AW) + ' ' + (LAKE + 2) + ' L' + (x + AW - 7) + ' ' + (LAKE + 2) + ' L' + (x + AW - 7) + ' ' + (DECK + 24) +
+        ' A' + bnF(AW / 2 - 7) + ' ' + bnF(AW / 2 - 7) + ' 0 0 0 ' + (x + 7) + ' ' + (DECK + 24) + ' L' + (x + 7) + ' ' + (LAKE + 2) + ' L' + x + ' ' + (LAKE + 2) + ' Z" fill="url(#' + u + 'stone)"/>';
+    }
+    const deck = '<rect x="-10" y="' + DECK + '" width="500" height="7" fill="#2A2F4A"/><rect x="-10" y="' + (DECK - 3) + '" width="500" height="3" fill="#1C2036"/>' +
+      '<rect x="-10" y="' + DECK + '" width="500" height=".8" fill="#9FB4FF" opacity=".3"/>';
+    /* the train, drawn once at TX in a 1920-wide box that slides half its width, so one train crosses and the next is far behind */
+    const train = tx => {
+      let out = "";
+      const y = DECK - 15;
+      /* the locomotive, nose to the left */
+      out += '<path d="M' + tx + ' ' + (y + 13) + ' L' + tx + ' ' + (y + 6) + ' Q' + (tx + 2) + ' ' + y + ' ' + (tx + 14) + ' ' + y + ' L' + (tx + 44) + ' ' + y + ' L' + (tx + 44) + ' ' + (y + 13) + ' Z" fill="url(#' + u + 'loco)"/>' +
+        '<path d="M' + (tx + 4) + ' ' + (y + 5) + ' Q' + (tx + 6) + ' ' + (y + 2) + ' ' + (tx + 14) + ' ' + (y + 2) + ' L' + (tx + 18) + ' ' + (y + 2) + ' L' + (tx + 18) + ' ' + (y + 6) + ' Z" fill="#BFE3FF" opacity=".85"/>' +
+        '<rect x="' + tx + '" y="' + (y + 9) + '" width="44" height="1.4" fill="#E8402E"/>' +
+        '<circle cx="' + (tx + 1.6) + '" cy="' + (y + 10.5) + '" r="1.5" fill="#FFF6D8"/>';
+      for(let c = 0; c < 6; c++){
+        const x = tx + 47 + c * 40;
+        out += '<rect x="' + x + '" y="' + y + '" width="37" height="13" rx="1.5" fill="url(#' + u + 'car)"/>' +
+          '<rect x="' + x + '" y="' + (y + 9) + '" width="37" height="1.2" fill="#E8402E"/>';
+        for(let w = 0; w < 5; w++) out += '<rect x="' + (x + 3 + w * 6.8) + '" y="' + (y + 3) + '" width="4.6" height="4" rx=".6" fill="#FFD98A" opacity="' + bnF(.75 + rnd() * .25) + '"/>';
+      }
+      /* the headlight's beam out in front */
+      out += '<path d="M' + (tx + 1) + ' ' + (y + 10) + ' L' + (tx - 90) + ' ' + (y + 2) + ' L' + (tx - 90) + ' ' + (y + 18) + ' Z" fill="url(#' + u + 'beam)"/>';
+      return out;
+    };
+    /* the lake: the arches' shadow and the moon's column */
+    let col = "";
+    for(let y = LAKE + 4; y < 180; y += 3) col += '<rect x="' + bnF(400 - 6 - rnd() * 6) + '" y="' + y + '" width="' + bnF(8 + rnd() * 10) + '" height="1" fill="#E6EDFF" opacity="' + bnF(.2 + rnd() * .4) + '"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03040E"], [0.55, "#0E1236"], [0.85, "#2A2358"], [1, "#46306A"]]) +
+      bnRad(u + "mglow", [[0, "#E6EDFF", 0.5], [0.35, "#9FB4FF", 0.16], [1, "#9FB4FF", 0]]) +
+      bnLin(u + "stone", [[0, "#22263E"], [1, "#12152A"]]) +
+      bnLin(u + "loco", [[0, "#3B4468"], [1, "#1E2440"]]) +
+      bnLin(u + "car", [[0, "#2E3658"], [1, "#1A2038"]]) +
+      bnLin(u + "beam", [[0, "#FFF6D8", 0], [1, "#FFF6D8", 0.55]], 0, 0, 1, 0) +
+      bnLin(u + "lake", [[0, "#16183A"], [1, "#05060F"]]) +
+      bnRad(u + "sig", [[0, "#FF3B3B", 0.8], [1, "#FF3B3B", 0]]) +
+      '<mask id="' + u + 'cres"><circle cx="400" cy="34" r="12" fill="#fff"/><circle cx="406" cy="30" r="10.5" fill="#000"/></mask>' +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
+      { svg: '<circle cx="400" cy="34" r="60" fill="url(#' + u + 'mglow)"/>', box: [340, -26, 120, 120], o: [400, 34], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="400" cy="34" r="12" fill="#FFFDF2" mask="url(#' + u + 'cres)"/>' },
+      { svg: ridge(78, 34, 9, "#1A1F46", 7) + ridge(96, 24, 13, "#11153A", 8) },
+      { svg: '<rect x="-10" y="' + LAKE + '" width="500" height="30" fill="url(#' + u + 'lake)"/>' +
+          '<g transform="translate(0 ' + (2 * LAKE + 4) + ') scale(1 -1)" opacity=".28">' + arches + '</g>' },
+      { svg: col, cls: "bl-shimmer", box: [380, LAKE, 40, 30], vb: [380, LAKE, 40, 30], o: [400, LAKE + 15], style: "animation-duration:2.2s" },
+      { svg: train(150) + train(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-slide", style: "animation-duration:26s" },
+      { svg: deck + arches },
+      /* the signal on its post at the viaduct's end */
+      { svg: '<rect x="452" y="' + (DECK - 22) + '" width="1.6" height="22" fill="#1C2036"/><rect x="449" y="' + (DECK - 27) + '" width="7.6" height="7" rx="1.5" fill="#0C0E1C"/>' },
+      { svg: '<circle cx="452.8" cy="' + (DECK - 23.5) + '" r="5" fill="url(#' + u + 'sig)"/><circle cx="452.8" cy="' + (DECK - 23.5) + '" r="1.5" fill="#FF6A6A"/>', box: [446, DECK - 30, 13, 13], cls: "bl-blink", style: "animation-duration:2.6s" }
+    ];
+  },
+  /* LIGHTHOUSE - Retakes' second rung, 250 missed questions answered again: the light that brings you back. A lighthouse on its
+     rocks at nightfall, the sea calm under the first stars, a boat out on it with its own small light. Moving: the beam turns (it
+     swings out, comes round at you in a flash, and goes behind), surf breathes on the rocks, the boat comes in, the stars twinkle. */
+  retake250(u){
+    const rnd = bnRand(250250);
+    const st = bnStarsSplit(rnd, 60, 90);
+    const HZ = 118, LX = 104, LY = 36;
+    let waves = "";
+    for(let y = HZ + 3; y < 180; y += 3.4){
+      const k = (y - HZ) / 62;
+      for(let i = 0; i < 9; i++){
+        const x = rnd() * 480, w = 6 + k * 22 + rnd() * 10;
+        waves += '<rect x="' + bnF(x) + '" y="' + bnF(y) + '" width="' + bnF(w) + '" height=".9" fill="#C9D6FF" opacity="' + bnF(.08 + rnd() * .2) + '"/>';
+      }
+    }
+    let path = "";
+    for(let y = HZ + 3; y < 180; y += 3) path += '<rect x="' + bnF(LX + 20 + rnd() * 30) + '" y="' + y + '" width="' + bnF(10 + rnd() * 18) + '" height="1" fill="#FFE3A0" opacity="' + bnF(.2 + rnd() * .35) + '"/>';
+    const rocks = '<path d="M-10 180 L-10 120 C10 112 30 114 46 106 C58 100 70 104 80 98 L132 98 C146 104 160 104 172 114 C186 120 200 126 214 140 C224 152 236 166 244 180 Z" fill="#0A0C18"/>' +
+      '<path d="M46 106 C58 100 70 104 80 98 L132 98 C146 104 160 104 172 114" stroke="#7F8FC8" stroke-width=".8" fill="none" opacity=".35"/>';
+    /* the tower: white with red bands, narrowing, a gallery and the lantern room */
+    const TB = 98, TT = 46, wB = 13, wT = 8.5;
+    const xAt = (y, s) => LX + s * (wT + (wB - wT) * (y - TT) / (TB - TT));
+    let bands = "";
+    for(let k = 0; k < 3; k++){
+      const y0 = TT + 6 + k * 16, y1 = y0 + 7;
+      bands += '<path d="M' + bnF(xAt(y0, -1)) + ' ' + y0 + ' L' + bnF(xAt(y0, 1)) + ' ' + y0 + ' L' + bnF(xAt(y1, 1)) + ' ' + y1 + ' L' + bnF(xAt(y1, -1)) + ' ' + y1 + ' Z" fill="#C8323A"/>';
+    }
+    const tower = '<path d="M' + (LX - wB) + ' ' + TB + ' L' + (LX - wT) + ' ' + TT + ' L' + (LX + wT) + ' ' + TT + ' L' + (LX + wB) + ' ' + TB + ' Z" fill="url(#' + u + 'tw)"/>' + bands +
+      '<rect x="' + (LX - 11) + '" y="' + (TT - 3) + '" width="22" height="3" fill="#20243C"/>' +
+      '<rect x="' + (LX - 6.5) + '" y="' + (LY - 6) + '" width="13" height="' + (TT - 3 - LY + 6) + '" fill="#1A1E34"/>' +
+      '<rect x="' + (LX - 5) + '" y="' + (LY - 4) + '" width="10" height="' + (TT - 5 - LY + 4) + '" fill="#FFE9A8"/>' +
+      '<path d="M' + (LX - 8) + ' ' + (LY - 6) + ' L' + LX + ' ' + (LY - 13) + ' L' + (LX + 8) + ' ' + (LY - 6) + ' Z" fill="#C8323A"/>' +
+      '<rect x="' + (LX - .6) + '" y="' + (LY - 17) + '" width="1.2" height="5" fill="#20243C"/>' +
+      '<rect x="' + (LX - 3) + '" y="' + (TB - 9) + '" width="6" height="9" rx="3" fill="#20243C"/>' +
+      '<rect x="' + (LX + 3) + '" y="' + (TT + 26) + '" width="2.4" height="3.4" fill="#FFE3A0" opacity=".85"/>';
+    const BL = 300;   /* the beam's length */
+    const beam = '<path d="M' + LX + ' ' + LY + ' L' + (LX + BL) + ' ' + (LY - 22) + ' L' + (LX + BL) + ' ' + (LY + 22) + ' Z" fill="url(#' + u + 'beam)"/>';
+    const boat = '<path d="M0 6 L22 6 L18 10 L4 10 Z" fill="#0A0C18"/><rect x="9" y="0" width="1" height="6" fill="#0A0C18"/><path d="M10 0 L17 5 L10 5 Z" fill="#141830"/>' +
+      '<circle cx="3" cy="6.4" r="1.2" fill="#FFE3A0"/><circle cx="3" cy="6.4" r="3.2" fill="#FFE3A0" opacity=".25"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#050A22"], [0.45, "#152052"], [0.8, "#3A3A78"], [1, "#6A4C80"]]) +
+      bnLin(u + "sea", [[0, "#283466"], [0.4, "#141C42"], [1, "#060A1C"]]) +
+      bnLin(u + "tw", [[0, "#F2F2EA"], [1, "#B9BCC8"]], 0, 0, 1, 0) +
+      bnLin(u + "beam", [[0, "#FFE9A8", 0.7], [0.45, "#FFE3A0", 0.2], [1, "#FFE3A0", 0]], 0, 0, 1, 0) +
+      bnRad(u + "lamp", [[0, "#FFF6D8", 0.95], [0.35, "#FFE3A0", 0.5], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "foam", [[0, "#DCE6FF", 0.5], [1, "#DCE6FF", 0]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      /* a far headland on the horizon */
+      { svg: '<path d="M300 ' + HZ + ' C330 110 360 108 390 112 C420 114 450 110 490 113 L490 ' + (HZ + 1) + ' Z" fill="#1A1E44"/>' },
+      { svg: '<rect x="-10" y="' + HZ + '" width="500" height="62" fill="url(#' + u + 'sea)"/>' + waves },
+      { svg: path, box: [LX + 10, HZ, 60, 62], vb: [LX + 10, HZ, 60, 62], o: [LX + 40, HZ + 30], cls: "bl-shimmer", style: "animation-duration:2.4s" },
+      /* the boat coming in from the right, slowly */
+      { svg: boat, box: [470, HZ + 2, 24, 12], vb: [0, 0, 24, 12], cls: "bl-fly", style: "animation-duration:70s;animation-delay:-24s" },
+      /* the beam turning: scaleX 1 -> 0 -> -1 -> 0, from the lamp */
+      { svg: beam, box: [LX - BL, LY - 24, BL * 2, 48], vb: [LX - BL, LY - 24, BL * 2, 48], o: [LX, LY], cls: "bl-beacon", style: "animation-duration:8s" },
+      { svg: rocks + tower },
+      /* the flash as the light comes round at you */
+      { svg: '<circle cx="' + LX + '" cy="' + LY + '" r="26" fill="url(#' + u + 'lamp)"/>', box: [LX - 26, LY - 26, 52, 52], o: [LX, LY], cls: "bl-beaconflash", style: "opacity:.5;animation-duration:8s" },
+      { svg: '<ellipse cx="186" cy="120.5" rx="15" ry="2.4" fill="url(#' + u + 'foam)"/><ellipse cx="231" cy="156" rx="17" ry="3" fill="url(#' + u + 'foam)"/>', box: [166, 114, 86, 48], o: [208, 138], cls: "bl-breathe", style: "animation-duration:3.8s" }
+    ];
+  },
+  /* DAYBREAK - Daily Questions' second rung, 30 daily questions right: a month of mornings. Rolling hills at sunrise, the sun coming
+     up behind the far ridge, mist in the valley, a lone tree and a farmhouse on the near hill, the first birds out. Moving: the
+     sun's light breathes and its rays turn slowly, the mist drifts, the birds cross, the clouds slide. */
+  daily30(u){
+    const rnd = bnRand(3030);
+    const SX = 330, SY = 104;
+    const hill = (y0, amp, waves, phase, fill) => {
+      let d = "M-10 180 L-10 " + y0;
+      for(let x = -10; x <= 490; x += 10) d += " L" + x + " " + bnF(y0 - amp * Math.sin((x / 480) * Math.PI * waves + phase) - amp * .4 * Math.sin((x / 480) * Math.PI * waves * 2.3 + phase * 1.7));
+      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
+    };
+    let rays = "";
+    for(let i = 0; i < 14; i++){
+      const a = i * Math.PI / 7, a2 = a + .09;
+      rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
+    }
+    const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
+    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    const tree = '<path d="M84 118 L84 100" stroke="#1E2A2A" stroke-width="2.4"/><circle cx="84" cy="94" r="10" fill="#22343A"/><circle cx="77" cy="98" r="7" fill="#22343A"/><circle cx="91" cy="98" r="7.5" fill="#22343A"/>' +
+      '';
+    const house = '<path d="M408 126 L408 114 L416 107 L424 114 L424 126 Z" fill="#2A2A3E"/><path d="M406 115 L416 105.5 L426 115" stroke="#3A2A3E" stroke-width="2" fill="none"/>' +
+      '<rect x="411" y="117" width="3.2" height="3.2" fill="#FFD98A"/><rect x="418" y="117" width="3.2" height="3.2" fill="#FFD98A" opacity=".7"/>' +
+      '<rect x="420" y="106" width="2.4" height="5" fill="#2A2A3E"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
+      bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
+      bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
+      bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
+      bnLin(u + "h1", [[0, "#8A6A9E"], [1, "#6E5A8E"]]) +
+      bnLin(u + "h2", [[0, "#B46E86"], [1, "#7A4E78"]]) +
+      bnLin(u + "h3", [[0, "#3E5E5E"], [1, "#22363A"]]) +
+      bnLin(u + "h4", [[0, "#2A4040"], [1, "#152424"]]) +
+      bnLin(u + "mist", [[0, "#FFE6D6", 0], [0.5, "#FFE6D6", 0.35], [1, "#FFE6D6", 0]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
+      { svg: rays, box: [SX - 240, SY - 240, 480, 480], vb: [SX - 240, SY - 240, 480, 480], o: [SX, SY], cls: "bl-spin", style: "animation-duration:140s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
+      { svg: cloud(80, 40, 1.2) + cloud(210, 26, .8) + cloud(420, 46, 1) + cloud(560, 40, 1.2) + cloud(690, 26, .8) + cloud(900, 46, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
+      { svg: hill(110, 6, 3, .4, "url(#" + u + "h1)") },
+      { svg: hill(120, 8, 2.2, 1.6, "url(#" + u + "h2)") },
+      { svg: '<rect x="0" y="116" width="960" height="18" fill="url(#' + u + 'mist)"/>', box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:60s" },
+      { svg: hill(134, 9, 1.6, 2.6, "url(#" + u + "h3)") + tree + house },
+      { svg: hill(156, 7, 2.4, .9, "url(#" + u + "h4)") },
+      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 54, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
     ];
   },
   study60(u){
@@ -87771,7 +88326,11 @@ const BANNER_TINT = {
      it no longer has), Umbra its moon's violet, Horizon its ice blue,
      Genesis its planet's rose and gold */
   flare_void: ["#9AA6C8", "#F97316"], flare_umbra: ["#8B6CF0", "#CDBDFB"],
-  flare_horizon: ["#6FB4F2", "#CFEAFF"], flare_genesis: ["#E0507F", "#F7934F"]
+  flare_horizon: ["#6FB4F2", "#CFEAFF"], flare_genesis: ["#E0507F", "#F7934F"],
+  /* (384.156) the new rungs: the galaxy's violet and core gold, the owl's moonlit blue and eyes, the train's night and windows, the
+     lighthouse's dusk and beam, daybreak's rose and gold */
+  correct25000: ["#8E7CFF", "#FFC98A"], late10: ["#5468C8", "#FFC23A"], late25: ["#4A3E8A", "#FFD98A"],
+  retake250: ["#3A4C9A", "#FFE3A0"], daily30: ["#E5867A", "#FFD08A"]
 };
 /* ---- THE FIRE CODE CLASS'S OWN BANNERS (build 382, NOVA_CLASS "ifc") ----
    "for the fire code side, all the banners need to be updated (excluding the rank ones)". Every
@@ -89053,6 +89612,281 @@ function fcmGlint(u, key, box, col, a, dur, at, round){
     box: box, clip: "inset(0" + (round ? " round " + round + "%" : "") + ")", cls: "bl-glintx", style: fcmT(dur, at) };
 }
 const IFC_BANNER_ART = {
+  /* ---- THE NEW RUNGS IN FIRE CODE (384.156) ----
+     The same five tiers as the academy's (see BANNER_ART's Galaxy..Daybreak), drawn as fire-service scenes like every Fire Code
+     banner. Same pipeline: transform / opacity on boxes, no svg filter, resting at the picture when still. */
+  /* SMOKE ALARM - After Dark's second rung (10 hundos between 8 PM and midnight). Madison: "we don't use fire trucks at our office ... Don't
+     do that"; and not a corridor (Clean Sweep is one). A bedroom late at night, seen looking up: the smoke alarm on the ceiling, its
+     green light on watch, the moon through the window, the clock on the nightstand at 11:30 - the one thing that stays awake with you.
+     Moving: the alarm's light blinks, the moonlight breathes, the stars in the window twinkle, the clock's colon ticks. */
+  late10(u){
+    const rnd = bnRand(5210);
+    const CY0 = 58;                              /* where the ceiling meets the wall */
+    /* the window on the left wall: night city, moon */
+    const WX = 40, WY = 74, WW = 132, WH = 74;
+    let win = '<rect x="' + WX + '" y="' + WY + '" width="' + WW + '" height="' + WH + '" fill="url(#' + u + 'night)"/>';
+    let stars = "";
+    for(let i = 0; i < 22; i++) stars += '<circle cx="' + bnF(WX + 4 + rnd() * (WW - 8)) + '" cy="' + bnF(WY + 4 + rnd() * 36) + '" r="' + bnF(.4 + rnd() * .7) + '" fill="#FFFFFF" opacity="' + bnF(.4 + rnd() * .5) + '"/>';
+    const city = fbBuildings(rnd, WY + WH, "#0A0E24", "#FFD9A0", WX, WX + WW, 10, 34, .25);
+    win += '<circle cx="' + (WX + 98) + '" cy="' + (WY + 20) + '" r="9" fill="#FFFDF2"/><circle cx="' + (WX + 98) + '" cy="' + (WY + 20) + '" r="18" fill="url(#' + u + 'mg)"/>';
+    const frame = '<rect x="' + (WX - 4) + '" y="' + (WY - 4) + '" width="' + (WW + 8) + '" height="' + (WH + 8) + '" fill="none" stroke="#3A4054" stroke-width="5"/>' +
+      '<rect x="' + (WX + WW / 2 - 1.5) + '" y="' + WY + '" width="3" height="' + WH + '" fill="#3A4054"/><rect x="' + WX + '" y="' + (WY + WH / 2 - 1.5) + '" width="' + WW + '" height="3" fill="#3A4054"/>' +
+      /* curtains */
+      '<path d="M' + (WX - 16) + ' ' + (WY - 8) + ' L' + (WX + 14) + ' ' + (WY - 8) + ' Q' + (WX + 4) + ' ' + (WY + 40) + ' ' + (WX + 10) + ' ' + (WY + WH + 14) + ' L' + (WX - 16) + ' ' + (WY + WH + 14) + ' Z" fill="#2A2440"/>' +
+      '<path d="M' + (WX + WW + 16) + ' ' + (WY - 8) + ' L' + (WX + WW - 14) + ' ' + (WY - 8) + ' Q' + (WX + WW - 4) + ' ' + (WY + 40) + ' ' + (WX + WW - 10) + ' ' + (WY + WH + 14) + ' L' + (WX + WW + 16) + ' ' + (WY + WH + 14) + ' Z" fill="#2A2440"/>';
+    /* the smoke alarm on the ceiling, seen from below at a slant */
+    const AX = 300, AY = 30;
+    const alarm = '<ellipse cx="' + AX + '" cy="' + (AY + 6) + '" rx="62" ry="15" fill="#000" opacity=".25"/>' +
+      '<ellipse cx="' + AX + '" cy="' + AY + '" rx="58" ry="16" fill="url(#' + u + 'base)"/>' +
+      '<ellipse cx="' + AX + '" cy="' + (AY + 4) + '" rx="48" ry="12" fill="url(#' + u + 'cap)"/>' +
+      [-30, -20, -10, 0, 10, 20, 30].map(dx => '<rect x="' + bnF(AX + dx - 3) + '" y="' + (AY + 1) + '" width="6" height="1.6" rx=".8" fill="#9AA0AC"/>').join("") +
+      [-24, -12, 0, 12, 24].map(dx => '<rect x="' + bnF(AX + dx - 3) + '" y="' + (AY + 6) + '" width="6" height="1.6" rx=".8" fill="#9AA0AC"/>').join("") +
+      '<ellipse cx="' + AX + '" cy="' + (AY + 12) + '" rx="12" ry="3.2" fill="#D9DDE4"/>' +
+      '<rect x="' + (AX + 22) + '" y="' + (AY + 9) + '" width="10" height="3" rx="1.5" fill="#B8BEC8"/>' +
+      '<circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="1.6" fill="#2BD872"/>';   /* the light, on watch (the blink brightens it) */
+    /* the nightstand and its clock, on the right */
+    const NX = 380, NY = 128;
+    const stand = '<rect x="' + NX + '" y="' + NY + '" width="84" height="52" fill="url(#' + u + 'wood)"/><rect x="' + (NX - 3) + '" y="' + (NY - 4) + '" width="90" height="5" fill="#4A3426"/>' +
+      '<rect x="' + (NX + 6) + '" y="' + (NY + 12) + '" width="72" height="1.4" fill="#2A1A12"/><circle cx="' + (NX + 42) + '" cy="' + (NY + 26) + '" r="2" fill="#B8925A"/>' +
+      '<rect x="' + (NX + 18) + '" y="' + (NY - 26) + '" width="48" height="22" rx="4" fill="#111318"/>';
+    const clk = fbText("11", NX + 32, NY - 15, 9, "#FF5A4A", 1.6) + fbText("30", NX + 54, NY - 15, 9, "#FF5A4A", 1.6);
+    const colon = '<circle cx="' + (NX + 43) + '" cy="' + (NY - 18) + '" r=".9" fill="#FF5A4A"/><circle cx="' + (NX + 43) + '" cy="' + (NY - 12) + '" r=".9" fill="#FF5A4A"/>';
+    const defs = '<defs>' +
+      bnLin(u + "ceil", [[0, "#1A1E2C"], [1, "#262A3A"]]) +
+      bnLin(u + "wall", [[0, "#1E2236"], [1, "#12141F"]]) +
+      bnLin(u + "night", [[0, "#060A20"], [1, "#1A1E48"]]) +
+      bnRad(u + "mg", [[0, "#E6EDFF", 0.45], [1, "#E6EDFF", 0]]) +
+      bnLin(u + "base", [[0, "#F2F4F8"], [1, "#B4BAC6"]]) +
+      bnLin(u + "cap", [[0, "#FFFFFF"], [1, "#C9CED8"]]) +
+      bnLin(u + "wood", [[0, "#5A3E2C"], [1, "#2E2018"]]) +
+      bnLin(u + "beam", [[0, "#C9D6FF", 0.16], [1, "#C9D6FF", 0]]) +
+      bnRad(u + "led", [[0, "#3BFF8A", 0.95], [0.3, "#3BFF8A", 0.4], [1, "#3BFF8A", 0]]) +
+      bnLin(u + "floor", [[0, "#1A1C28"], [1, "#0C0D14"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'wall)"/>' +
+          '<path d="M0 0 L480 0 L480 ' + CY0 + ' L0 ' + CY0 + ' Z" fill="url(#' + u + 'ceil)"/><rect x="0" y="' + CY0 + '" width="480" height="3" fill="#2E3246"/>' +
+          '<rect x="0" y="160" width="480" height="20" fill="url(#' + u + 'floor)"/>' + win + city.body + city.win },
+      { svg: stars, cls: "bl-tw", style: "animation-duration:3.6s" },
+      /* the moonlight across the room, under the window's frame and curtains */
+      { svg: '<path d="M' + WX + ' ' + (WY + WH) + ' L' + (WX + WW) + ' ' + (WY + WH) + ' L' + (WX + WW + 110) + ' 180 L' + (WX + 40) + ' 180 Z" fill="url(#' + u + 'beam)"/>', box: [WX, WY + WH, WW + 110, 180 - WY - WH], o: [WX + 66, WY + WH], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: frame + stand + clk },
+      { svg: colon, box: [NX + 40, NY - 21, 6, 12], cls: "bl-blink", style: "animation-duration:2s" },
+      { svg: alarm },
+      { svg: '<circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="7" fill="url(#' + u + 'led)"/><circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="1.5" fill="#B8FFD0"/>',
+        box: [AX + 30, AY - 5, 16, 16], cls: "bl-blink", style: "animation-duration:3.2s" }
+    ];
+  },
+  /* HIGH-RISE - After Dark's third rung (25 hundos between 8 PM and midnight). A tower downtown at midnight and, on the wall in front, the
+     building's fire department connection: the brass siamese with its two capped inlets on their chains, the red FDC plate over it,
+     a wall light on it - what an inspector checks, not a truck. Moving: the tower's beacon blinks, its windows flicker, the stars
+     twinkle, the wall light breathes. */
+  late25(u){
+    const rnd = bnRand(5125);
+    const st = bnStarsSplit(rnd, 60, 70);
+    const far = fbBuildings(rnd, 150, "#141A3A", "#FFD9A0", 150, 490, 30, 70, .2);
+    /* the tower */
+    const TX = 300, TW = 70, TT = 18;
+    let tw = "", twLit = "";
+    for(let y = TT + 10; y < 148; y += 6) for(let x = TX + 5; x < TX + TW - 5; x += 7){
+      const r = rnd();
+      if(r < .22) twLit += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#FFE3A8" opacity="' + bnF(.6 + rnd() * .4) + '"/>';
+      else tw += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#2A3460" opacity=".7"/>';
+    }
+    const tower = '<path d="M' + TX + ' 152 L' + TX + ' ' + (TT + 6) + ' L' + (TX + 8) + ' ' + TT + ' L' + (TX + TW - 8) + ' ' + TT + ' L' + (TX + TW) + ' ' + (TT + 6) + ' L' + (TX + TW) + ' 152 Z" fill="url(#' + u + 'tw)"/>' +
+      '<rect x="' + (TX + TW / 2 - .7) + '" y="' + (TT - 14) + '" width="1.4" height="14" fill="#1A2040"/>' + tw;
+    /* the wall in front: brick, the FDC plate, the siamese, the wall light */
+    const WX = 150;
+    let bricks = "";
+    for(let y = 80; y < 180; y += 6) for(let x = ((y / 6) % 2 ? -8 : -2); x < WX; x += 14)
+      bricks += '<rect x="' + x + '" y="' + y + '" width="13" height="5" fill="#7A3028" opacity="' + bnF(.55 + rnd() * .35) + '"/>';
+    const FX = 78, FY = 128;
+    const cap = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="url(#' + u + 'brass)"/><circle cx="' + x + '" cy="' + y + '" r="6.2" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
+      [0, 1, 2, 3, 4, 5].map(k => { const a = k * Math.PI / 3; return '<circle cx="' + bnF(x + Math.cos(a) * 7.6) + '" cy="' + bnF(y + Math.sin(a) * 7.6) + '" r="1" fill="#6A4A10"/>'; }).join("") +
+      '<circle cx="' + (x - 2.4) + '" cy="' + (y - 2.6) + '" r="2.2" fill="#FFF1C2" opacity=".6"/>';
+    const fdc = '<rect x="' + (FX - 30) + '" y="' + (FY - 50) + '" width="60" height="20" rx="2" fill="#D7262E"/>' + fbText("FDC", FX, FY - 40, 10, "#FFFFFF", 2) +
+      '<path d="M' + (FX - 6) + ' ' + (FY + 22) + ' L' + (FX - 6) + ' ' + (FY + 6) + ' L' + (FX - 18) + ' ' + (FY - 4) + ' L' + (FX - 12) + ' ' + (FY - 12) + ' L' + FX + ' ' + (FY - 2) +
+        ' L' + (FX + 12) + ' ' + (FY - 12) + ' L' + (FX + 18) + ' ' + (FY - 4) + ' L' + (FX + 6) + ' ' + (FY + 6) + ' L' + (FX + 6) + ' ' + (FY + 22) + ' Z" fill="url(#' + u + 'brass)"/>' +
+      '<rect x="' + (FX - 10) + '" y="' + (FY + 18) + '" width="20" height="6" fill="#8A6A2A"/>' +
+      cap(FX - 17, FY - 10) + cap(FX + 17, FY - 10) +
+      '<path d="M' + (FX - 17) + ' ' + (FY - 1) + ' q-2 10 4 14 M' + (FX + 17) + ' ' + (FY - 1) + ' q2 10 -4 14" stroke="#B8A070" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>';
+    const lamp = '<rect x="' + (FX - 6) + '" y="' + (FY - 76) + '" width="12" height="7" rx="1.5" fill="#20242C"/><rect x="' + (FX - 4.5) + '" y="' + (FY - 70) + '" width="9" height="2.4" fill="#FFE3A0"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03040E"], [0.6, "#101438"], [1, "#2A2050"]]) +
+      bnLin(u + "tw", [[0, "#1C2450"], [1, "#0E1230"]], 0, 0, 1, 0) +
+      bnLin(u + "brick", [[0, "#3A1612"], [1, "#24100C"]]) +
+      bnLin(u + "brass", [[0, "#FFE08A"], [0.5, "#D9A43A"], [1, "#8A6420"]], 0, 0, 1, 1) +
+      bnRad(u + "pool", [[0, "#FFE3A0", 0.55], [0.5, "#FFE3A0", 0.18], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "red", [[0, "#FF3B3B", 0.8], [1, "#FF3B3B", 0]]) +
+      bnLin(u + "walk", [[0, "#2A2A34"], [1, "#0E0E14"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still + '<circle cx="430" cy="34" r="11" fill="#FFFDF2"/><circle cx="435" cy="31" r="10" fill="#101438"/>' },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
+      { svg: far.body + far.win },
+      { svg: tower },
+      { svg: twLit, cls: "bl-tw", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="6" fill="url(#' + u + 'red)"/><circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="1.6" fill="#FF6A6A"/>',
+        box: [TX + TW / 2 - 7, TT - 21, 14, 14], cls: "bl-blink", style: "animation-duration:2.2s" },
+      { svg: '<rect x="-10" y="152" width="500" height="28" fill="url(#' + u + 'walk)"/>' +
+          '<path d="M-10 72 L' + WX + ' 72 L' + WX + ' 180 L-10 180 Z" fill="url(#' + u + 'brick)"/>' + bricks +
+          '<rect x="' + WX + '" y="72" width="3" height="108" fill="#14080A"/>' + fdc + lamp },
+      { svg: '<ellipse cx="' + FX + '" cy="' + (FY - 30) + '" rx="62" ry="60" fill="url(#' + u + 'pool)"/>', box: [FX - 62, FY - 90, 124, 120], o: [FX, FY - 68], cls: "bl-breathe", style: "animation-duration:5s" }
+    ];
+  },
+  /* FIRE MARSHAL - Right Answers' third rung (25,000 right): the top of the count, the office's own badge. The agency's gold star in its
+     ring on navy velvet, under one spotlight, a laurel either side. Moving: a glint crosses the badge, the spotlight breathes, gold
+     dust rises through it, sparkles catch on the star's points. */
+  correct25000(u){
+    const rnd = bnRand(25125);
+    const CX = 240, CY = 66, R = 46;
+    let folds = "";
+    for(let x = 0; x < 480; x += 24) folds += '<rect x="' + x + '" y="0" width="12" height="180" fill="#000" opacity=".12"/>';
+    const leaf = (x, y, a, s) => '<ellipse cx="' + bnF(x) + '" cy="' + bnF(y) + '" rx="' + bnF(6 * s) + '" ry="' + bnF(2.4 * s) + '" fill="url(#' + u + 'gold)" transform="rotate(' + bnF(a) + ' ' + bnF(x) + ' ' + bnF(y) + ')"/>';
+    /* a laurel branch either side: from the bottom of the badge up round its side, leaves in pairs along it, pointing up it */
+    let laurel = "";
+    const RR = R + 12, D2R = Math.PI / 180;
+    [-1, 1].forEach(f => {
+      /* the left branch runs from 100deg (just left of the bottom) round to 215deg; the right is its mirror */
+      const at = th => { const t = f < 0 ? th : 180 - th; return [CX + RR * Math.cos(t * D2R), CY + RR * Math.sin(t * D2R), f < 0 ? th + 90 : 90 - th]; };
+      let d = "";
+      for(let th = 100; th <= 215; th += 5){ const [x, y] = at(th); d += (d ? " L" : "M") + bnF(x) + " " + bnF(y); }
+      laurel += '<path d="' + d + '" stroke="#B8862A" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      for(let i = 0; i < 9; i++){
+        const th = 104 + i * 13, [x, y, dir] = at(th), sc = 1.1 - i * .05;
+        const out = (f < 0 ? th : 180 - th) * D2R;                 /* the outward normal */
+        const ox = Math.cos(out) * 4, oy = Math.sin(out) * 4;
+        laurel += leaf(x + ox, y + oy, dir - f * -28, sc) + leaf(x - ox, y - oy, dir + f * -28, sc * .9);
+      }
+    });
+    const badge = '<circle cx="' + CX + '" cy="' + (CY + 3) + '" r="' + (R + 2) + '" fill="#000" opacity=".35"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + u + 'gold)"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 4) + '" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 9) + '" fill="url(#' + u + 'enamel)"/>' +
+      '<path d="' + fbStarPath(CX, CY, R - 12, .42) + '" fill="url(#' + u + 'gold)" stroke="#7A5A1A" stroke-width=".8"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="9" fill="#D7262E" stroke="#7A5A1A" stroke-width=".8"/>' +
+      '<path d="' + fcFlamePath(CX, CY + 5, 4.2, 10, 0) + '" fill="#FFD36A"/>' +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const a = k * Math.PI / 6; return '<circle cx="' + bnF(CX + Math.cos(a) * (R - 6.5)) + '" cy="' + bnF(CY + Math.sin(a) * (R - 6.5)) + '" r="1.1" fill="#FFF1C2"/>'; }).join("");
+    const sparks = [];
+    for(let k = 0; k < 5; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / 5; sparks.push(fcmSpark(bnF(CX + Math.cos(a) * (R - 12)) * 1, bnF(CY + Math.sin(a) * (R - 12)) * 1, 5, "#FFFFFF", 3.2, k * .6)); }
+    const defs = '<defs>' +
+      bnLin(u + "vel", [[0, "#0E1A3A"], [0.6, "#0A1228"], [1, "#050A18"]]) +
+      bnLin(u + "gold", [[0, "#FFF0B0"], [0.35, "#F2C94C"], [0.7, "#C8902A"], [1, "#8A5E14"]], 0, 0, 1, 1) +
+      bnRad(u + "enamel", [[0, "#2A4AA8"], [1, "#122A6A"]]) +
+      bnLin(u + "spot", [[0, "#FFF6D8", 0.4], [1, "#FFF6D8", 0]]) +
+      bnRad(u + "halo", [[0, "#FFE9A8", 0.45], [1, "#FFE9A8", 0]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'vel)"/>' + folds },
+      { svg: '<path d="M210 -10 L270 -10 L360 180 L120 180 Z" fill="url(#' + u + 'spot)"/>', box: [120, -10, 240, 190], o: [240, 0], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="84" fill="url(#' + u + 'halo)"/>', box: [CX - 84, CY - 84, 168, 168], o: [CX, CY], cls: "bl-breathe", style: "animation-duration:4.4s" },
+      { svg: fbEmberSheet(rnd, 200, 90, 16, ["#FFE08A", "#FFF6D8"]), box: [140, 0, 200, 180], vb: [0, 0, 200, 180], cls: "bl-rise", style: "animation-duration:14s;opacity:.7" },
+      { svg: laurel + badge },
+      fcmGlint(u, "gl", [CX - R, CY - R, R * 2, R * 2], "#FFFFFF", .55, 4.5, 0, 50),
+      ...sparks
+    ];
+  },
+  /* LOOKOUT - Retakes' second rung (250 missed questions answered again): the watch that keeps coming back round. A fire lookout on
+     its tower above the pines at nightfall, the cab lit, its searchlight turning over the forest, a far ridge and the first stars.
+     Moving: the beam turns (out, round at you in a flash, away), the cab's light breathes, the stars twinkle. */
+  retake250(u){
+    const rnd = bnRand(44250);
+    const st = bnStarsSplit(rnd, 60, 80);
+    const LX = 118, LY = 40;
+    const pines = (x0, x1, base, hMin, hMax, fill) => {
+      let out = "", x = x0;
+      while(x < x1){
+        const h = hMin + rnd() * (hMax - hMin), w = h * (.42 + rnd() * .1), cx = x + w / 2;
+        let d = "";
+        for(let k = 0; k < 3; k++){
+          const yb = base - h * (.08 + k * .27), yt = base - h * (.5 + k * .25), ww = w * (1 - k * .24) / 2;
+          d += "M" + bnF(cx - ww) + " " + bnF(yb) + " L" + bnF(cx) + " " + bnF(Math.max(yt, base - h)) + " L" + bnF(cx + ww) + " " + bnF(yb) + " Z ";
+        }
+        out += '<path d="' + d + '" fill="' + fill + '"/>';
+        x += w * (.5 + rnd() * .45);
+      }
+      return out;
+    };
+    /* the tower: four legs, cross-braced, a stair, the cab with its windows and roof */
+    const legs = '<path d="M' + (LX - 22) + ' 150 L' + (LX - 11) + ' 56 M' + (LX + 22) + ' 150 L' + (LX + 11) + ' 56" stroke="#1A1C28" stroke-width="2.4"/>' +
+      [0, 1, 2, 3].map(k => { const y0 = 150 - k * 23, y1 = y0 - 23, w0 = 22 - k * 2.75, w1 = w0 - 2.75;
+        return '<path d="M' + bnF(LX - w0) + ' ' + y0 + ' L' + bnF(LX + w1) + ' ' + y1 + ' M' + bnF(LX + w0) + ' ' + y0 + ' L' + bnF(LX - w1) + ' ' + y1 + ' M' + bnF(LX - w1) + ' ' + y1 + ' L' + bnF(LX + w1) + ' ' + y1 + '" stroke="#1A1C28" stroke-width="1.1"/>'; }).join("");
+    const cab = '<rect x="' + (LX - 15) + '" y="44" width="30" height="14" fill="#2A2420"/><rect x="' + (LX - 13) + '" y="46" width="26" height="8" fill="#FFD98A"/>' +
+      '<rect x="' + (LX - 4.5) + '" y="46" width="1" height="8" fill="#2A2420"/><rect x="' + (LX + 4) + '" y="46" width="1" height="8" fill="#2A2420"/>' +
+      '<path d="M' + (LX - 19) + ' 44 L' + LX + ' 34 L' + (LX + 19) + ' 44 Z" fill="#C8323A"/><rect x="' + (LX - 18) + '" y="57" width="36" height="2" fill="#1A1C28"/>' +
+      '<rect x="' + (LX - .7) + '" y="' + (LY - 12) + '" width="1.4" height="6" fill="#1A1C28"/><circle cx="' + LX + '" cy="' + (LY - 12) + '" r="2" fill="#FFE9A8"/>';
+    const BL = 300;
+    const beam = '<path d="M' + LX + ' ' + (LY - 12) + ' L' + (LX + BL) + ' ' + (LY - 30) + ' L' + (LX + BL) + ' ' + (LY + 10) + ' Z" fill="url(#' + u + 'beam)"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#060A20"], [0.5, "#1A2050"], [0.82, "#4A3A6A"], [1, "#8A4A5A"]]) +
+      bnLin(u + "beam", [[0, "#FFE9A8", 0.65], [0.45, "#FFE3A0", 0.18], [1, "#FFE3A0", 0]], 0, 0, 1, 0) +
+      bnRad(u + "lamp", [[0, "#FFF6D8", 0.95], [0.35, "#FFE3A0", 0.5], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "cab", [[0, "#FFD98A", 0.5], [1, "#FFD98A", 0]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      { svg: '<path d="M-10 128 C60 112 120 120 200 108 C280 98 360 116 490 104 L490 180 L-10 180 Z" fill="#1C2046"/>' },
+      { svg: beam, box: [LX - BL, LY - 34, BL * 2, 48], vb: [LX - BL, LY - 34, BL * 2, 48], o: [LX, LY - 12], cls: "bl-beacon", style: "animation-duration:8s" },
+      { svg: pines(-10, 490, 150, 22, 40, "#10142E") },
+      { svg: legs + cab },
+      { svg: '<circle cx="' + LX + '" cy="51" r="26" fill="url(#' + u + 'cab)"/>', box: [LX - 26, 25, 52, 52], o: [LX, 51], cls: "bl-breathe", style: "animation-duration:4s" },
+      { svg: '<circle cx="' + LX + '" cy="' + (LY - 12) + '" r="22" fill="url(#' + u + 'lamp)"/>', box: [LX - 22, LY - 34, 44, 44], o: [LX, LY - 12], cls: "bl-beaconflash", style: "opacity:.5;animation-duration:8s" },
+      { svg: pines(-20, 500, 186, 34, 64, "#070914") }
+    ];
+  },
+  /* MORNING ROUNDS - Daily Questions' second rung (30 daily questions right): a month of mornings out on the job. A downtown street at
+     sunrise, the buildings catching the light, and in front the hydrant on the corner - red, its chrome bonnet and caps, its chains -
+     the first thing on the rounds. Moving: the sun's light breathes and its rays turn, the birds cross, the clouds slide. */
+  daily30(u){
+    const rnd = bnRand(5130);
+    const SX = 330, SY = 74, GY = 150;
+    let rays = "";
+    for(let i = 0; i < 14; i++){
+      const a = i * Math.PI / 7, a2 = a + .09;
+      rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
+    }
+    const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
+    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    const far = fbBuildings(rnd, GY - 18, "#7A5A8E", "#FFE0A8", 150, 490, 24, 62, .25);
+    const near = fbBuildings(rnd, GY, "#3A2E48", "#FFD08A", 170, 490, 20, 46, .3);
+    /* the hydrant, in front on the left */
+    const HX = 88, HY = GY + 14;
+    const hyd = '<ellipse cx="' + HX + '" cy="' + (HY + 2) + '" rx="30" ry="5" fill="#000" opacity=".3"/>' +
+      '<rect x="' + (HX - 22) + '" y="' + (HY - 8) + '" width="44" height="8" rx="2" fill="url(#' + u + 'red)"/>' +
+      '<path d="M' + (HX - 16) + ' ' + (HY - 8) + ' L' + (HX - 14) + ' ' + (HY - 62) + ' L' + (HX + 14) + ' ' + (HY - 62) + ' L' + (HX + 16) + ' ' + (HY - 8) + ' Z" fill="url(#' + u + 'red)"/>' +
+      '<rect x="' + (HX - 19) + '" y="' + (HY - 66) + '" width="38" height="7" rx="2" fill="url(#' + u + 'red)"/>' +
+      '<path d="M' + (HX - 16) + ' ' + (HY - 66) + ' Q' + HX + ' ' + (HY - 92) + ' ' + (HX + 16) + ' ' + (HY - 66) + ' Z" fill="url(#' + u + 'chrome)"/>' +
+      '<rect x="' + (HX - 3) + '" y="' + (HY - 90) + '" width="6" height="6" fill="url(#' + u + 'chrome)"/>' +
+      /* the side nozzles and the pumper nozzle, capped, on chains */
+      '<rect x="' + (HX - 28) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX - 32) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
+      '<rect x="' + (HX + 14) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX + 27) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
+      '<circle cx="' + HX + '" cy="' + (HY - 34) + '" r="9" fill="url(#' + u + 'chrome)"/><circle cx="' + HX + '" cy="' + (HY - 34) + '" r="5" fill="none" stroke="#8A929E" stroke-width="1.2"/>' +
+      '<path d="M' + (HX - 30) + ' ' + (HY - 35) + ' q2 8 10 9 M' + (HX + 30) + ' ' + (HY - 35) + ' q-2 8 -10 9" stroke="#C9CED6" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>' +
+      '';
+    const lampPost = '<rect x="430" y="' + (GY - 62) + '" width="2.6" height="62" fill="#2A2234"/><path d="M431 ' + (GY - 62) + ' q10 -4 16 2" stroke="#2A2234" stroke-width="2.4" fill="none"/><rect x="443" y="' + (GY - 61) + '" width="8" height="4" rx="1" fill="#2A2234"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
+      bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
+      bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
+      bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
+      bnLin(u + "red", [[0, "#FF5A4A"], [0.55, "#D7262E"], [1, "#7A0E14"]], 0, 0, 1, 0) +
+      bnLin(u + "chrome", [[0, "#FFFFFF"], [0.5, "#C9CED6"], [1, "#7A828E"]], 0, 0, 1, 0) +
+      bnLin(u + "walk", [[0, "#B49A9A"], [1, "#5A4A52"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
+      { svg: rays, box: [SX - 240, SY - 240, 480, 480], vb: [SX - 240, SY - 240, 480, 480], o: [SX, SY], cls: "bl-spin", style: "animation-duration:140s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
+      { svg: cloud(60, 34, 1.1) + cloud(260, 24, .8) + cloud(420, 40, 1) + cloud(540, 34, 1.1) + cloud(740, 24, .8) + cloud(900, 40, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
+      { svg: far.body + far.win },
+      { svg: near.body + near.win + lampPost },
+      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'walk)"/><rect x="-10" y="' + GY + '" width="500" height="1.4" fill="#FFE3B8" opacity=".6"/>' + hyd },
+      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 50, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
+    ];
+  },
   /* CERTIFIED (was Headquarters; this one is for finishing 100 full-length tests) - the marshal's office after hours. Round 2 (Madison:
      "why are their random flags? ... maybe also put some challenge coins like on the desk on a stand like 20 of them, legit sized, they
      are like a big quarter ... why are there flags in the desk?"): NO flags anywhere. The wall of framed certificates stays, each hung on
@@ -91076,7 +91910,11 @@ const IFC_BANNER_LOOK = {
   flare_genesis: ["Comet", "#5CE1FF", "#FF5CA8"], astral: ["Moon Ranger", "#9CC0FF", "#5470A8"],
   celestial: ["Comet Ranger", "#3FE9FF", "#1E8AB8"], zenith: ["Star Ranger", "#FFD36A", "#6A4AC8"],
   /* (384.114) the hall's gold and fire-engine red */
-  completionist: ["Completionist", "#FFC83D", "#E5332A"]
+  completionist: ["Completionist", "#FFC83D", "#E5332A"],
+  /* (384.156) the tracks' new rungs */
+  /* (Madison: "we don't use fire trucks at our office ... Don't do that" - none of them is a truck) */
+  correct25000: ["Fire Marshal", "#F2C94C", "#2A4AA8"], late10: ["Smoke Alarm", "#3BFF8A", "#5468C8"],
+  late25: ["High-Rise", "#D9A43A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#E5867A", "#D7262E"]
 };
 if(IFC_ART_ON){
   Object.keys(IFC_BANNER_ART).forEach(id => {
@@ -105063,7 +105901,15 @@ function toTop(instant){
   /* Already at the top: nothing to move, so nothing to lay out for. */
   if(knownScrollY <= 0) return;
   if(instant !== "smooth"){ jumpToTop(); return; }
-  try{ window.scrollTo({ top:0, left:0, behavior:"smooth" }); }catch(e){ jumpToTop(); }
+  /* (384.156) A LONG WAY UP IS A JUMP, THEN A GLIDE. Madison's recording (the Leaderboard, back to top from its foot): the smooth scroll
+     carried ~40 rows past in under a second and the phone drew none of them - the screen was blank for ~half a second on the way
+     up. From further than a screen and a half it now starts one screen below the top (one frame, the rows there drawn as it lands)
+     and glides the last screen, so every frame of the glide is rows the phone has drawn. */
+  try{
+    const vh = window.innerHeight || 800;
+    if(knownScrollY > vh * 1.5) window.scrollTo({ top: Math.round(vh), left: 0, behavior: "instant" });
+    window.scrollTo({ top:0, left:0, behavior:"smooth" });
+  }catch(e){ jumpToTop(); }
 }
 
 /* Renders text, turning *word* into bold. textContent throughout. */
@@ -105945,10 +106791,16 @@ function quietIdle(fn, timeout){
     if(w > 0){ setTimeout(go, w + 40); return; }
     /* (384.154) nothing warms while a badge is in your hand: the case's own tiles were being finished (10-80ms each) under the lift */
     if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; }
+    /* (384.156) NOR UNDER A SPLASH. Profiled (a launch at 4x CPU): just after Home was built the badges' warm-up drew its pins
+       (renderObjPin and its filters, ~0.8s at 4x) while the splash was still up - and a class switch's cover lifts only once the page
+       draws quiet frames, so every switch (Madison: "Switching classes is still not right", ~9s on his phone) and launch waited behind
+       it. Warm-ups start once the splash is gone. */
+    if(document.getElementById("splashscreen")){ setTimeout(go, 250); return; }
     if(typeof window.requestIdleCallback === "function") window.requestIdleCallback(dl => {
       let w2 = 0; try{ w2 = recordingShouldWait(); }catch(e){}
       if(w2 > 0){ setTimeout(go, w2 + 40); return; }
       if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; }   /* (384.154) and when it fires */
+      if(document.getElementById("splashscreen")){ setTimeout(go, 250); return; }
       fn(dl);
     }, { timeout: timeout || 1500 });
     else setTimeout(() => { if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; } fn(null); }, 60);
@@ -119504,15 +120356,22 @@ function startChatDock(){
          class moves nothing. Closed at once (the sound, the state); the
          flat fill stays on until the slide ends. */
       const ms = Math.round(Math.max(180, Math.min(300, (ph - dragDy) / Math.max(1.6, dragVel || 0))));
-      panel.style.transition = "transform " + ms + "ms cubic-bezier(.3,.6,.4,1)";
+      /* (384.156) a curve that carries on at the finger's pace rather than leaping in its first frames (.3,.6 was half the way in a
+         quarter of the time; with the close no longer in the way that read as a jump, check-b327z10 B) */
+      panel.style.transition = "transform " + ms + "ms cubic-bezier(.3,.4,.45,1)";
       panel.style.transform = "translate3d(0,102%,0)";
       /* build 380: the close's own work (state, sound, the dock's classes) two frames later, so the slide's first frames are its own - run
          in the same task it held the transition's start back, and the sheet's first visible frame was already half way down; a frame
          later, its restyle of the whole page (body.chatdock-open) still took the slide's second frame */
+      /* (384.156) AND NOW ONLY ONCE IT HAS LANDED. Madison: "The chat when sliding it down to go away is laggy." Two frames in was
+         still mid-slide: the close restyles the whole page (body.chatdock-open off - the tab bar back, the page's touch-action) and
+         syncs the dock, a long frame in the middle of a 180-300ms slide on a phone. The sound goes with the finger; the rest waits
+         for the sheet to be down (where the closed class rests it already, so taking the open class off moves nothing). */
       const seq = chatDockOpenSeq;
-      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if(chatDockOpen && seq === chatDockOpenSeq) closeChatDock(); }, 0)));
+      try{ playSound("ui.sheet.close"); }catch(e){}
       clearTimeout(endDrag._t);
       endDrag._t = setTimeout(() => {
+        if(chatDockOpen && seq === chatDockOpenSeq){ chatDockQuietClose = true; try{ closeChatDock(); }finally{ chatDockQuietClose = false; } }
         panel.classList.remove("is-settling");
         /* reopened mid-slide: let the class bring it back up */
         if(!chatDockOpen) panel.style.transition = "none";
@@ -119719,7 +120578,7 @@ function openChatDock(){
   if(panel && !chatDock.classList.contains("is-open")){
     panel.classList.add("is-settling");
     clearTimeout(openChatDock._t);
-    openChatDock._t = setTimeout(() => { if(!panel.classList.contains("is-dragging")) panel.classList.remove("is-settling"); }, 300);
+    openChatDock._t = setTimeout(() => { if(!panel.classList.contains("is-dragging")) panel.classList.remove("is-settling"); }, 480);
   }
   chatDock.classList.add("is-open");
   document.body.classList.add("chatdock-open");
@@ -119741,9 +120600,10 @@ function markOpenChatSeen(){
   }
   syncChatDockDot();
 }
+var chatDockQuietClose = false;   /* (384.156) a swipe's close: its sound has gone with the finger */
 function closeChatDock(){
   if(!chatDock) return;
-  if(chatDockOpen) playSound("ui.sheet.close");
+  if(chatDockOpen && !chatDockQuietClose) playSound("ui.sheet.close");
   chatDockOpen = false;
   try{ if(chatDockKbSync) chatDockKbSync(); }catch(e){}
   closeLeaveChatConfirm();
@@ -122415,10 +123275,14 @@ function festSkyBuild(s, calm){
     for(let i = 0; i < n; i++){
       const crystal = i % 9 === 4, depth = rnd();
       const size = crystal ? 13 + rnd() * 7 : 3 + depth * 6.5, dur = crystal ? 14 + rnd() * 6 : 19 - depth * 9 + rnd() * 3;
-      html += '<i class="fest-p fest-snow' + (crystal ? ' is-crystal' : '') + '" style="--x:' + pc((i + rnd()) / n) + ';--f:' + (.06 + rnd() * .88).toFixed(3) + ';--s:' + size.toFixed(1) + 'px;--o:' + (crystal ? .85 : .5 + depth * .45).toFixed(2) +
-        ';--d:' + dur.toFixed(2) + 's;--dl:' + (-rnd() * dur).toFixed(2) + 's;--drift:' + (-14 + rnd() * 40).toFixed(0) + 'px">' +
-        '<i class="fest-pi" style="--a:' + (6 + rnd() * 16).toFixed(0) + 'px;--r0:' + (crystal ? (-rnd() * 60).toFixed(0) : 0) + 'deg;--r1:' + (crystal ? (90 + rnd() * 90).toFixed(0) : 0) + 'deg;--sw:' + (3 + rnd() * 3).toFixed(2) + 's;--swdl:' + (-rnd() * 5).toFixed(2) + 's">' +
-        (crystal ? festFlakeSvg() : '') + '</i></i>';
+      /* (384.156) A ROUND FLAKE IS ONE BOX. Madison: "when coming back to home, these festive things ... lags before it starts moving
+         properly". Each flake was two animated boxes - the fall, and inside it a sway - so ~47 flakes were ~94 layers made and drawn
+         every time Home went in. A round flake (no turn to see) is now one box whose fall carries its sway (fest-fall-dot: the same
+         drift with a wobble either side, --a); a crystal keeps its inner box, its turn is seen. */
+      const sway = (6 + rnd() * 16).toFixed(0), r0 = crystal ? (-rnd() * 60).toFixed(0) : 0, r1 = crystal ? (90 + rnd() * 90).toFixed(0) : 0, sw = (3 + rnd() * 3).toFixed(2), swdl = (-rnd() * 5).toFixed(2);
+      html += '<i class="fest-p fest-snow' + (crystal ? ' is-crystal' : ' is-dot') + '" style="--x:' + pc((i + rnd()) / n) + ';--f:' + (.06 + rnd() * .88).toFixed(3) + ';--s:' + size.toFixed(1) + 'px;--o:' + (crystal ? .85 : .5 + depth * .45).toFixed(2) +
+        ';--d:' + dur.toFixed(2) + 's;--dl:' + (-rnd() * dur).toFixed(2) + 's;--drift:' + (-14 + rnd() * 40).toFixed(0) + 'px' + (crystal ? '' : ';--a:' + sway + 'px') + '">' +
+        (crystal ? '<i class="fest-pi" style="--a:' + sway + 'px;--r0:' + r0 + 'deg;--r1:' + r1 + 'deg;--sw:' + sw + 's;--swdl:' + swdl + 's">' + festFlakeSvg() + '</i>' : '') + '</i>';
     }
   } else {
     /* fireworks: six stations, each on its own cycle; WHERE they go is festPlace's (open sky only, from the live rects) */
@@ -122620,6 +123484,7 @@ function festRingBuild(s, R, id){
   return box;
 }
 /* everything the season puts on Home, onto this Home's panel; anything already there is taken off first */
+var festPlacedOnce = false;
 function festMount(panel){
   festClear();
   if(!panel || !panel.isConnected) return;
@@ -122638,7 +123503,10 @@ function festMount(panel){
   /* after the frame that lays Home out (the class button and the docks are mounted after this), once; again on a resize */
   try{ requestAnimationFrame(() => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(); }, 0)); }catch(e){ setTimeout(festPlace, 30); }
   /* the first Home of a launch: the tab bar and the docks arrive (and settle) after it - placed again once they have */
-  [700, 1800, 3200].forEach((ms, i) => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(i === 2 && !festLive.placed); }, ms));
+  /* (384.156) only the first Home of a launch: a return has the bar and the docks where they rest, and three more readings of the page
+     in its first seconds were part of the lag going back to Home ("lags before it starts moving properly") */
+  if(!festPlacedOnce) [700, 1800, 3200].forEach((ms, i) => setTimeout(() => { if(festLive && festLive.sky === sky) festPlace(i === 2 && !festLive.placed); }, ms));
+  festPlacedOnce = true;
   /* and every few seconds while Home is up: a control that arrived late or moved (a tab bar still sliding in, the chat button settling)
      is read again; nothing is written unless what the sky avoids has changed */
   festLive.watch = setInterval(() => { if(!festLive || festLive.sky !== sky || !sky.isConnected){ clearInterval(festLive && festLive.watch); return; } if(!document.hidden) festPlace(false, true); }, 3000);
@@ -123913,7 +124781,21 @@ function fillModeGroup(panel){
     if(cols > 1) set("--ms-dh", Math.max(0, ...kids.map(c => { const d = c.querySelector(".modecarddesc"); return d ? d.offsetHeight : 0; })) + "px");
     set("--ms-cols", cols); set("--ms-tile", Math.max(0, tile) + "px"); set("--ms-room", room + "px");
     /* a wide screen's row of tiles is wider than the 50rem panel it sits in: it breaks out of it, centred, to its own width */
-    set("--ms-gap", gap + "px"); set("--ms-w", wide ? Math.min(Math.min(72, 17 * n + 4) * 16, innerWidth - 48) + "px" : cols === 2 ? "min(50rem, 100%)" : "100%");
+    /* (384.156) the row keeps out of the side safe areas: a phone on its side (iPhone Air, Pro Max) has ~62px of notch and
+       rounded corner each side, and innerWidth - 48 put the outer tiles' words under them (sweep-layout, live since 384 r20).
+       Each side is at least 24px, or the inset and the 8px the stage keeps inside it. */
+    let side = 24;
+    if(wide){
+      try{
+        const pr = document.createElement("div");
+        pr.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";
+        document.body.appendChild(pr);
+        const pcs = getComputedStyle(pr), sl = parseFloat(pcs.paddingLeft) || 0, sr = parseFloat(pcs.paddingRight) || 0;
+        pr.remove();
+        side = Math.max(24, Math.max(sl, sr) + (Math.max(sl, sr) > 0 ? 8 : 0));
+      }catch(e){}
+    }
+    set("--ms-gap", gap + "px"); set("--ms-w", wide ? Math.min(Math.min(72, 17 * n + 4) * 16, innerWidth - 2 * side) + "px" : cols === 2 ? "min(50rem, 100%)" : "100%");
     cards.dataset.build = kind; cards.dataset.cols = cols;
     cards.dataset.tall = kind === "stack" ? (tile >= 380 * z ? "2" : tile >= 250 * z ? "1" : "0") : "0";
     cards.classList.toggle("ms-spanlast", cols === 2 && n % 2 === 1);
@@ -124270,6 +125152,9 @@ function warmCardBadges(pass){
       const name = names[i++];
       try{
         const earned = unitDrillStarEarned(name), k = name + "|" + String(earned);
+        /* (384.156) and the card's glow colour: a pin's is read off its drawing (chapterObjLight, cached once made) - the units'
+           first build made all 58 of Fire Code's in the tap (~180ms of a 234ms build at 4x CPU, check-b384-units) */
+        try{ badgeThemeFor(name); }catch(e){}
         if(!cardBadgeWarmReady(name, earned)){ later = true; continue; }
         const old = cardBadgeWarm.get(k);
         const el = cardBadgeSVG(name, earned);
@@ -132796,7 +133681,7 @@ function showToast(msg, tone){
    NOT compared against anything in this file, only against what each
    device has already acknowledged, so bumping it alone is correct, and is
    what re-prompts a whole class after an icon or name change. */
-const APP_BUILD = "2026-11-30-384.155";
+const APP_BUILD = "2026-11-30-384.156";
 /* (384.148) the first launch of a new build on this device is narrated as an update, however the new page arrived (see
    window.__splashAsUpdate). class26e.lastbuild is device-level (SHARED, kept through a sign-out). A device that has never recorded
    one but already holds an account was running a build from before this mark existed, so it is told too; a device with nothing
@@ -140436,6 +141321,51 @@ function badgeEdgeColourHref(unitName, shape, vb){
          beside the face it read as a second, ghostly object. Now each part's side is its own colour LIT by the side's own light
          (shade to sheen), opaque, and the rounding across the thickness is laid over it (badgeEdgeURL). */
       const L = badgeEdgeLightValues(shape, R), im = cx.getImageData(0, 0, R, R), px = im.data;
+      /* (384.156) THE SIDE IS THE COLOUR OF THE OUTLINE IT RUNS ALONG. Madison: "When spinning a badge, you can see through its layers
+         while looking at the edges". Every slice was the whole face's colour map, so seen edge on the slices showed the face's inside
+         squeezed into the side - the star's blue ring across a gold edge. A real side is what lies along the outline: each run of a
+         row (outline to outline) now takes, on its left half, the colour just inside its left end, and on its right half the colour
+         just inside its right end - the outline's colour carried straight back, as an extruded side is. Face on the slices sit behind
+         the face; turned, only that band along the outline ever shows. */
+      try{
+        const src = new Uint8ClampedArray(px);
+        /* the runs are the badge's own silhouette (its outline path, as the edge-on strip reads it), not the colour map grown past it */
+        const G = BADGE_GEOM, mc = document.createElement("canvas"); mc.width = mc.height = R;
+        const mxc = mc.getContext("2d", { willReadFrequently: true }), f = R / vb[2], c0 = shape.c;
+        mxc.setTransform(f, 0, 0, f, -vb[0] * f, -vb[1] * f); mxc.translate(c0[0], c0[1]); mxc.scale(G.scale, G.scale); mxc.translate(-c0[0], -c0[1]);
+        mxc.fillStyle = "#000"; mxc.fill(new Path2D(shape.d));
+        const cov = mxc.getImageData(0, 0, R, R).data;
+        const D = 2;   /* the outline's own edge keeps its colours; a slice shows ~1-2px of itself per step when turned */
+        for(let y = 0; y < R; y++){
+          let x = 0;
+          while(x < R){
+            while(x < R && cov[(y * R + x) * 4 + 3] <= 110) x++;
+            if(x >= R) break;
+            const a = x;
+            while(x < R && cov[(y * R + x) * 4 + 3] > 110) x++;
+            const b = x - 1, mid = (a + b) / 2;
+            if(b - a <= 2 * D) continue;
+            /* the colour carried in: the most coloured, not dark pixel of the band's inner half (a part's dark outline stroke never
+               becomes the side) */
+            /* the outline's own colour: the first pixel from 2px in that is not dark - past a part's dark outline stroke (2-3px at this
+               size), never further than 8px; the nearest pixel if they are all dark */
+            const pick = (from, dir) => {
+              const first = (y * R + from + dir * Math.min(2, Math.floor((b - a) / 2))) * 4;
+              for(let t = 2; t <= 8 && t < (b - a) / 2; t++){
+                const j = (y * R + from + dir * t) * 4; if(!src[j + 3]) continue;
+                if(Math.max(src[j], src[j + 1], src[j + 2]) >= 60) return j;
+              }
+              return first;
+            };
+            const ja = pick(a, 1), jb = pick(b, -1);
+            for(let xx = a + D + 1; xx < b - D; xx++){
+              const j = (y * R + xx) * 4, fj = xx < mid ? ja : jb;
+              if(!src[j + 3]) continue;
+              px[j] = src[fj]; px[j + 1] = src[fj + 1]; px[j + 2] = src[fj + 2];
+            }
+          }
+        }
+      }catch(e){}
       for(let i = 0, n = R * R; i < n; i++){
         const j = i * 4; if(!px[j + 3]) continue;
         const v = L[i], k = .42 + .58 * Math.min(1, v / 190), hi = Math.max(0, v - 190) * .3;
@@ -160918,6 +161848,31 @@ function lbFlashRow(row, sinceMs){
    scene: forty rows of layered, animated banners was the compositor and memory budget this board has been tuned against
    (builds 352-377). */
 let LB_ROW_BANNER = "edge";
+/* (384.156) EVERY ROW SHOWS ITS CHARACTER, HOWEVER FAST IT IS SCROLLED TO. Madison's recording (the Leaderboard flung to its foot): the
+   rows past the first screen were grey discs - a row gets its still at build only on the first screen (or if that character's still
+   was made already), and the rest waited for the art queue, which works near the view. Right after the board is up, each character
+   on it without a still gets one (one a frame: ~15ms each at 4x CPU) and every disc of that character, anywhere in the list, takes it
+   (a still is an svg over one shared bitmap: ~0.1ms a row, nothing like the ~250-part drawing build 366 kept off-screen rows from). */
+function lbStillsAll(rows, token){
+  let idle = 0;
+  const step = () => {
+    if(rows._lbFill !== token || !rows.isConnected) return;
+    const bare = rows.querySelectorAll(":scope > .rank-row .rank-avatar-wrap[data-lazy-av]:not([data-still]):not([data-flip-pre])");
+    let made = false;
+    for(const aw of bare){
+      const id = aw.dataset.lazyAv;
+      if(!id || id === "nova") continue;
+      let ready = false; try{ ready = charStillReady(id); }catch(e){}
+      if(!ready){ if(made) continue; try{ charStill(id); ready = charStillReady(id); }catch(e){} made = true; }
+      if(!ready) continue;
+      const av = aw.querySelector(".rank-avatar");
+      if(av && !av.querySelector(":scope > svg")){ try{ av.insertBefore(charStillSVG(id), av.firstChild); aw.dataset.still = "1"; }catch(e){} }
+    }
+    if(!bare.length && ++idle > 25) return;   /* every row built and stilled (rows keep coming in while the list builds) */
+    setTimeout(() => requestAnimationFrame(step), made ? 16 : 120);
+  };
+  setTimeout(() => requestAnimationFrame(step), 120);
+}
 function renderRankingRows(rows, entries, board, opts){
   const o = opts || {};
   const query = (o.query || "").trim().toLowerCase();
@@ -161301,6 +162256,7 @@ function renderRankingRows(rows, entries, board, opts){
   };
   setTimeout(artQuiet, 0);
   artWatch();
+  lbStillsAll(rows, token);
   lbWatchOffscreen(rows);
   startRankMarks(rows);
   const buildMore = () => {
@@ -163138,6 +164094,7 @@ function unlockItemDetail(it){
   if(it.k === "banner") return bannerDetail(it.id);
   if(it.k === "fx") return hundoFxDetail(it.id);
   if(it.k === "rim") return rimDetail(it.id);
+  if(it.k === "theme") return themeDetail(it.id);   /* (384.156) a rank's theme on the Ranks track */
   return null;
 }
 /* the small picture at the start of a tier row: the character, the banner, the effect's colour, or the rim */
@@ -163158,6 +164115,8 @@ function unlockItemThumb(it){
       /* (384.136) Madison circled the Customize row's "100" square: "The example of the hundo effect here is bad". Every small
          picture of an effect (Customize's Next up, a track's row, the browser) is the effect's own still now, not a coloured "100" */
       box.appendChild(buildHundoFxStill(it.id));
+    } else if(it.k === "theme"){
+      box.appendChild(buildThemeDot(it.id));
     } else if(it.k === "rim"){
       box.style.setProperty("--rim-c", it.color || rimColorOf(it.id));
       /* (384.136) your character on the rim, as the Rims card and the unlocks browser show it - an empty ring said nothing */
@@ -163480,7 +164439,8 @@ function buildTierRow(t, x, isNext){
   if(more.length){
     const p = document.createElement("span");
     p.className = "trk-plus";
-    p.textContent = "+ " + more.map(r => r.name).join(" + ");
+    /* (384.156) a banner said as one ("+ Void banner"): a flare's banner has its character's name, so "Void + Void" said nothing */
+    p.textContent = "+ " + more.map(r => r.k === "banner" ? r.name + " banner" : r.name).join(" + ");
     tx.appendChild(p);
   }
   const goal = document.createElement("span");
@@ -163491,6 +164451,7 @@ function buildTierRow(t, x, isNext){
   let have = x.lead.have, need = x.lead.need, countText = "";
   const miss = (!x.held && x.lead.k === "rim" && x.lead.goalMet && t.tiers) ? t.tiers.slice(0, x.n - 1).filter(y => !y.held) : null;
   if(miss && miss.length){ need = x.n - 1; have = need - miss.length; countText = "Tier " + miss[0].n + " first"; }
+  else if(!x.held && x.lead.countText) countText = x.lead.countText;   /* (384.156) a rank: its level and badges */
   else if(!x.held && need > 1) countText = have.toLocaleString() + " / " + need.toLocaleString();
   const meter = document.createElement("span");
   meter.className = "trk-meter";
@@ -167778,7 +168739,12 @@ function pfrLadderTrack(st){
     cell.dataset.rank = key;
     const nd = pfrEl("span", "pfr-ld-node");
     const em = pfrEl("span", "pfr-ld-emb");
-    try{ em.appendChild(fitRankEmblem(buildRankEmblemSVG(key), key)); }catch(e){}
+    /* (384.156) every rank but yours as its still picture once one is made (ladderStillWarm): the seven drawn emblems were ~760 of the
+       1,560 elements on Profile's first tab - most of them scrolled out of sight - laid out and painted on every visit ("the bottom tab
+       is laggy"). Yours stays the drawing (its glint and pulse sit on it). */
+    const lst = i !== ci ? LADDER_STILLS.get(key) : null;
+    if(lst){ try{ em.appendChild(stillSVG(lst, "rk-still")); }catch(e){} }
+    else { try{ em.appendChild(fitRankEmblem(buildRankEmblemSVG(key), key)); }catch(e){} }
     nd.appendChild(em);
     if(i === ci){
       nd.appendChild(pfrEl("i", "pfr-ld-pulse"));
@@ -167788,7 +168754,23 @@ function pfrLadderTrack(st){
     if(i === ci) cell.appendChild(pfrEl("span", "pfr-ld-name", RANK_DISPLAY_NAME[key]));
     track.appendChild(cell);
   });
+  try{ ladderStillWarm(order); }catch(e){}
   return track;
+}
+/* (384.156) the ladder's emblems as still pictures: each fitted drawing serialised once, in the quiet after Profile is up (stillOf: one
+   image inside an svg of the drawing's own class and viewBox, so the ladder's CSS sizes it as it sized the drawing) */
+var LADDER_STILLS = new Map(), ladderStillBusy = false;
+function ladderStillWarm(order){
+  if(ladderStillBusy || typeof quietIdle !== "function") return;
+  const todo = (order || []).filter(k => !LADDER_STILLS.has(k));
+  if(!todo.length) return;
+  ladderStillBusy = true;
+  const step = () => {
+    const k = todo.shift();
+    if(k){ try{ LADDER_STILLS.set(k, stillOf(fitRankEmblem(buildRankEmblemSVG(k), k))); }catch(e){} }
+    if(todo.length) quietIdle(step, 2000); else ladderStillBusy = false;
+  };
+  quietIdle(step, 2000);
 }
 /* a narrow box: the track scrolls, centred on your rank */
 function pfrCentreLadder(sc){
@@ -168207,7 +169189,7 @@ function showProfile(defaultTab, opts){
      Profile tab. */
   /* Settings' volume slider is dragged sideways; a drag on it is the
      slider's, never a tab change. */
-  if(profileTabOrder.length > 1) attachTabSwipe(panel, profileTabOrder, () => profileTabKey, selectProfileTab, { skip: ".sliderwrap, input[type=range]",
+  if(profileTabOrder.length > 1) attachTabSwipe(panel, profileTabOrder, () => profileTabKey, selectProfileTab, { skip: ".sliderwrap, input[type=range]", seg: profileTabSeg,
     content: () => { const d = profileTabDefs.find(t => t.key === profileTabKey); return d ? [d.node] : []; },
     /* (384.154) the tab being swiped to, shown beside this one as the finger moves (Settings is built the first time it is needed:
        shown for that moment so what it measures has a box, then hidden again - the swipe shows it itself) */
@@ -169486,7 +170468,8 @@ function attachSegSlider(seg, activeSel){
     x = nx; w = nw; h = nh; y = ny;
     /* the box is sized once to its segment, here; everything after is its transform */
     sl.style.top = ny + "px"; sl.style.height = nh + "px"; sl.style.width = nw + "px";
-    const moving = animate && changed && !first;
+    const moving = animate && changed && !first && !sl._landed;
+    sl._landed = false;   /* (384.156) a swipe that carried the thumb there already: it lands, it does not travel again */
     if(th) th.to(nx, ny, nw, nh, moving);
     else { sl.style.transform = "translateX(" + nx + "px)"; }
     sl.classList.add("ready");
@@ -169787,6 +170770,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     const st = stepsOf(drag.i), dx = drag.dx;
     const x = (dx < 0 ? st.next : st.prev) ? dx : dx * 0.3;
     drag.x = x;
+    segPlace(drag, x);
     /* transform alone while the finger is down: an opacity under 1 makes the whole (long) list a surface of its own that is blended
        again every frame, which a machine without a GPU does not do in 16ms */
     const tf = "translate3d(" + x.toFixed(1) + "px,0,0)";
@@ -169811,7 +170795,13 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     let el = null;
     try{ el = opts.peek(key); }catch(e){ el = null; }
     if(!el || el === cur || !cur || !cur.parentElement || el.parentElement !== cur.parentElement) return;
-    const pk = { el, dir, hidden: el.hidden, css: el.style.cssText, span: Math.max(240, window.innerWidth), anim: null };
+    const pk = { el, dir, hidden: el.hidden, css: el.style.cssText, span: Math.max(240, window.innerWidth), anim: null, par: null };
+    /* (384.156) THE PEEK IS LAID OUT INSIDE THE PAGE'S CLIP. Its parent is made its offset parent for the drag (position:relative where it
+       was static): a static parent left the absolute peek's containing block outside .wrap's overflow clip, so the page grew by the
+       peek's width while it was out (check-b384-tabswipezoom T2: Profile -> Stats, 336-539px wider, live since 384.154) - what an
+       iPhone zooms out to fit. Put back when the peek is. */
+    const par = cur.parentElement;
+    if(par && getComputedStyle(par).position === "static"){ pk.par = par; par.style.position = "relative"; }
     el.hidden = false;
     el.style.position = "absolute"; el.style.top = cur.offsetTop + "px"; el.style.left = cur.offsetLeft + "px";
     el.style.width = cur.offsetWidth + "px"; el.style.margin = "0"; el.style.pointerEvents = "none"; el.style.willChange = "transform";
@@ -169823,6 +170813,9 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     try{ if(pk.anim) pk.anim.cancel(); }catch(e){}
     pk.el.style.cssText = pk.css; pk.el.hidden = pk.hidden;
     pk.el.removeAttribute("data-tabpeek"); pk.el.removeAttribute("aria-hidden");
+    if(pk.par){ pk.par.style.position = ""; pk.par = null; }
+    /* (384.156) a caller whose neighbour is only put on the page for the drag (the Leaderboard's next board) takes it off again */
+    if(opts.peekDone){ try{ opts.peekDone(pk.el); }catch(e){} }
   };
   const peekAnimate = (pk, fromX, toX, ms) => {
     try{ pk.anim = pk.el.animate([{ transform: "translate3d(" + fromX.toFixed(1) + "px,0,0)" }, { transform: "translate3d(" + toX.toFixed(1) + "px,0,0)" }], { duration: ms, easing: EASE, fill: "forwards" }); }catch(e){}
@@ -169859,6 +170852,34 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       clipBoxes.forEach(p => p.classList.remove("tab-slide-clip")); clipBoxes.clear();
     }, 120);
   };
+  /* (384.156) THE SWITCHER'S THUMB GOES WITH THE FINGER. Madison: "When swiping the page on the leaderboard to go through each tab, the
+     leaderboard moves, make that better" - the board moved and the switcher above it sat still until the finger let go, then jumped.
+     opts.seg (the switcher): the distance to each neighbouring segment is read ONCE as the drag starts, then its thumb is moved by the
+     same share of it as the content has moved of the screen (the `translate` property, beside the transform the thumb is placed by -
+     nothing read while the finger moves). Let go: it finishes with the content (back, or on to the next segment), and the next
+     segment's thumb lands there without travelling again (seg-slider._landed). */
+  const segOf = () => { const sg = opts.seg && (typeof opts.seg === "function" ? opts.seg() : opts.seg); const sl = sg && sg.querySelector(":scope > .seg-slider"); return sl ? { sg, sl } : null; };
+  const segMeasure = (i) => {
+    const so = segOf(); if(!so) return null;
+    const btns = [...so.sg.children].filter(c => c !== so.sl && !c.hidden);
+    const cur = btns[i], r0 = cur && cur.getBoundingClientRect(); if(!r0) return null;
+    const at = j => { const b = btns[j]; if(!b) return 0; const r = b.getBoundingClientRect(); return r.left - r0.left; };
+    return { sl: so.sl, prev: at(i - 1), next: at(i + 1) };
+  };
+  const segPlace = (d, x) => {
+    if(!d.seg) return;
+    const f = Math.max(-1, Math.min(1, -x / d.W));   /* + toward the next segment */
+    const off = f >= 0 ? f * d.seg.next : -f * d.seg.prev;
+    d.seg.sl.style.translate = off.toFixed(1) + "px 0";
+  };
+  const segFinish = (d, toDir, ms) => {
+    if(!d || !d.seg) return;
+    const sl = d.seg.sl, from = sl.style.translate || "0px 0";
+    const to = toDir > 0 ? d.seg.next : toDir < 0 ? d.seg.prev : 0;
+    try{ const a = sl.animate([{ translate: from }, { translate: to + "px 0" }], { duration: ms, easing: EASE, fill: "forwards" });
+      a.finished.then(() => { if(toDir){ sl._landed = true; } sl.style.translate = ""; try{ a.cancel(); }catch(e){} }).catch(() => {}); }
+    catch(e){ sl.style.translate = ""; }
+  };
   const beginDrag = () => {
     if(!opts.content || reduced()) return;
     const els = (opts.content() || []).filter(Boolean);
@@ -169866,6 +170887,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     if(!els.length || i === -1) return;
     clipOn(els);
     drag = { els, i, dx: 0, x: 0, raf: 0, W: Math.max(240, window.innerWidth) };
+    try{ drag.seg = segMeasure(i); }catch(e){ drag.seg = null; }
     els.forEach(el => { el.style.transition = "none"; el.style.willChange = "transform"; el.setAttribute("data-tabdrag", "1"); });
   };
   const onMove = (e) => {
@@ -169919,6 +170941,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     const cur = { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)", opacity: d.els[0].style.opacity || "1" };
     if(!commit){
       /* back where it was, eased from where it is (and the tab it was showing back off its side) */
+      segFinish(d, 0, 260);
       if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, 260);
       settle(d.els, cur, { transform: "translate3d(0,0,0)", opacity: "1" }, 260, () => { if(drag === d) clearDrag(); });
       return;
@@ -169929,6 +170952,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       busy = true;
       const rest = Math.max(0, d.peek.span - Math.abs(d.x));
       const ms = Math.max(150, Math.min(280, speed > 0 ? Math.round(1.8 * rest / speed) : 280));
+      segFinish(d, dir, ms);
       peekAnimate(d.peek, d.x + dir * d.peek.span, 0, ms);
       settle(d.els, cur, { transform: "translate3d(" + (-dir * d.peek.span) + "px,0,0)", opacity: "1" }, ms, () => {
         clearDrag();
@@ -169938,6 +170962,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       return;
     }
     busy = true;
+    segFinish(d, dir, 200);
     const enter = (hold) => {
       const els = (opts.content() || []).filter(Boolean);
       if(!els.length){ busy = false; return; }
@@ -169988,6 +171013,7 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
   const onCancel = () => {
     startX = null; startY = null; locked = false; axis = null;
     const d = drag; if(!d) return;
+    segFinish(d, 0, 260);
     if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, 260);
     settle(d.els, { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)", opacity: d.els[0].style.opacity || "1" }, { transform: "translate3d(0,0,0)", opacity: "1" }, 260, () => { if(drag === d) clearDrag(); });
   };
@@ -170276,6 +171302,57 @@ function showRankings(defaultBoard){
     return out;
   }
 
+  /* (384.156) THE NEXT BOARD IS THERE AS YOU SWIPE. Madison: "if I'm swiping between tabs, the screen I'm swiping too should be seen as I'm
+     attempting the swipe" - done for Profile in 384.154; here the boards share one list redrawn per board, so there was no next board
+     on the page to show. Now the board either side of this one is drawn ahead, in the quiet after each paint (renderRankingRows into a
+     list of its own, kept OFF the page; its work - the rest of the rows, the art queue, the loops - stopped once its rows are built, and
+     the first screenful given its characters' still pictures). attachTabSwipe's peek puts it beside the board for the drag only and
+     takes it off after (peekDone), so nothing else on the page ever finds it. Built at the drag if the quiet has not come yet. */
+  const peekLists = {};
+  let peekStamp = 0;
+  const buildPeek = (key) => {
+    const board = boards.find(b => b.key === key);
+    if(!board) return null;
+    const el = document.createElement("div");
+    el.className = "rank-rows rank-rows-peek";
+    el.hidden = true;
+    try{
+      renderRankingRows(el, liveEntries(), board, { query: search.value });
+      el._lbFill = (el._lbFill || 0) + 1;                       /* its own build stops here */
+      if(el._lbLazyIo){ try{ el._lbLazyIo.disconnect(); }catch(e){} el._lbLazyIo = null; }
+      el.classList.remove("lb-still");
+      el.querySelectorAll(":scope > .rank-row").forEach(r => r.classList.add("lb-go"));
+      [...el.querySelectorAll(":scope > .rank-row .rank-avatar-wrap[data-lazy-av]:not([data-still])")].slice(0, 14).forEach(aw => {
+        const id = aw.dataset.lazyAv; if(!id || id === "nova") return;
+        const av = aw.querySelector(".rank-avatar");
+        if(!av || av.querySelector(":scope > svg, :scope > .char-flip-play")) return;
+        try{ charStill(id); if(charStillReady(id)){ av.insertBefore(charStillSVG(id), av.firstChild); aw.dataset.still = "1"; } }catch(e){}
+      });
+    }catch(e){ return null; }
+    el._peekStamp = peekStamp;
+    return el;
+  };
+  const peekAhead = () => {
+    const stamp = ++peekStamp;
+    Object.keys(peekLists).forEach(k => delete peekLists[k]);
+    if(boards.length < 2) return;
+    setTimeout(() => quietIdle(() => {
+      if(stamp !== peekStamp || !panel.isConnected) return;
+      const i = boards.findIndex(b => b.key === rankingsBoardKey);
+      [i + 1, i - 1].forEach(j => { const b = boards[j]; if(b && !peekLists[b.key]) peekLists[b.key] = buildPeek(b.key); });
+    }, 1200), 700);
+  };
+  const peekFor = (key) => {
+    let el = peekLists[key];
+    if(!el || el._peekStamp !== peekStamp){ el = buildPeek(key); if(el) peekLists[key] = el; }
+    if(!el) return null;
+    rows.insertAdjacentElement("afterend", el);   /* (peekSet makes the panel its offset parent for the drag, inside the page's clip) */
+    return el;
+  };
+  const peekGone = (el) => {
+    if(el && el.classList.contains("rank-rows-peek")) el.remove();
+  };
+
   function paint(){
     /* switched off while the board was up (another device's change
        arriving, say): the board goes, the same way it would on opening */
@@ -170294,6 +171371,7 @@ function showRankings(defaultBoard){
     const fromSkel = !!rows.querySelector(":scope > .rank-row-skel");
     renderRankingRows(rows, list, board, { query: search.value });
     if(fromSkel){ rows.classList.add("lb-from-skel"); setTimeout(() => rows.classList.remove("lb-from-skel"), 420); }
+    try{ peekAhead(); }catch(e){}
   }
 
   function selectBoard(key){
@@ -170493,7 +171571,8 @@ function showRankings(defaultBoard){
 
   /* The same contained tab swipe the old Rewards tab had, now shared -
      see attachTabSwipe. */
-  if(boards.length > 1) attachTabSwipe(panel, boards.map(b => b.key), () => rankingsBoardKey, selectBoard, { content: () => [rows], ghost: () => rows });
+  if(boards.length > 1) attachTabSwipe(panel, boards.map(b => b.key), () => rankingsBoardKey, selectBoard, { content: () => [rows], ghost: () => rows,
+    peek: peekFor, peekDone: peekGone, seg });
 
   /* Detach the snapshot when this screen goes, not just when Rankings is
      opened again. Without this, walking Rankings -> Home -> Rankings
@@ -170859,6 +171938,7 @@ function buildBadgesTab(opts){
       const wait = (typeof settleUntil === "number") ? settleUntil - Date.now() : 0;
       openBadgeCaseLid(kase, Math.max(0, Math.min(600, wait)));
     }
+    try{ caseShimmer(kase); }catch(e){}
   };
   /* build 380: the found badges' big faces, made in the quiet once the tab is up (binspectWarmSoon) */
   try{ binspectWarmSoon(); }catch(e){}
@@ -170926,6 +172006,36 @@ function bezierCurve(x1, y1, x2, y2){
   const B = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
   const solve = (a, b, v) => { let lo = 0, hi = 1; for(let i = 0; i < 40; i++){ const m = (lo + hi) / 2; if(B(a, b, m) < v) lo = m; else hi = m; } return (lo + hi) / 2; };
   return { at: x => B(y1, y2, solve(x1, x2, x)), timeOf: y => B(x1, x2, solve(y1, y2, y)) };
+}
+/* (384.156) THE CASE CATCHES THE LIGHT. Madison: "The glow is kinda weak ... Make the glow so much better." Besides each slot's own light
+   (the CSS bloom, pool and rim), while the case is open and nothing else is going on, one found badge at a time catches a sweep of light -
+   the same band, cut to the badge's own silhouette, that crosses them as the lid opens (buildBadgeGlint / playBadgeGlint: one layer,
+   transform and opacity) - a different one every 2.6-4.4s. Not under a badge in your hand, not in a hidden tab, not with Reduce motion,
+   and it stops by itself once the case has left the page. */
+function caseShimmer(kase){
+  if(!kase || kase.__shimmer) return;
+  kase.__shimmer = true;
+  let last = null;
+  const tick = () => {
+    if(!kase.isConnected){ kase.__shimmer = false; return; }
+    let reduced = false;
+    try{ reduced = !!(theme.reduceMotion || document.documentElement.dataset.reduceMotion === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+    const busy = document.hidden || document.body.classList.contains("binspect-open") || kase.__opening && typeof kase.__finishOpen === "function";
+    if(!reduced && !busy){
+      const lit = [...kase.querySelectorAll(".ncase-cell.is-earned:not(.is-lifted)")].filter(c => c !== last);
+      const c = lit.length ? lit[Math.floor(Math.random() * lit.length)] : null;
+      const art = c && (c.querySelector(".badge-tile-art") || c);
+      if(art && !art.querySelector(".badge-glint")){
+        last = c;
+        const g = buildBadgeGlint(c.dataset.unit || "", "ncase-glint");
+        art.appendChild(g);
+        const a = playBadgeGlint(g, {});
+        if(a.length) a[0].finished.then(() => g.remove()).catch(() => g.remove()); else g.remove();
+      }
+    }
+    setTimeout(tick, 2600 + Math.random() * 1800);
+  };
+  setTimeout(tick, 3400);
 }
 function openBadgeCaseLid(kase, wait){
   const lid = kase.querySelector(".ncase-lid"), face = kase.querySelector(".ncase-lid-out");
@@ -171070,10 +172180,14 @@ function finishBadgeCaseOpen(kase){
    its back, whichever is nearer where it would have stopped. A press
    while it turns stops it dead. */
 const BINSPECT = {
-  open: 900, close: 640, fade: 200,
+  /* (384.156) 720ms, was 900: "there is still a lag/delay for when the badge finally gets there" - its last fifth was a crawl */
+  open: 720, close: 640, fade: 200,
   tilt: 58, drop: .93, persp: 900, sink: .9,
   degPerW: 200, slack: .15, maxSpin: 2400, tau: .85, settleAt: 70, springK: 60, springC: 12.4,
-  edges: 16
+  /* (384.156) 24 slices, was 16: Madison, "When spinning a badge, you can see through its layers while looking at the edges". At 16 they
+     stood ~1.4px apart, so near edge on a thin part (a chain, a spoke) showed the dark between them. The slices share five decoded images
+     (badgeEdgeURL's five tones), so the cost is layers, not decodes. */
+  edges: 24
 };
 __bm("L124635");
 const BADGE_BACK_CACHE = {};
@@ -171807,7 +172921,8 @@ function binspectWarmSoon(){
     units.forEach(u => binspectWarmJobs.push(() => badgeBackEntry(u, wOf(u), badgeDirtStage(u), true, true)));
     units.forEach(u => {
       binspectWarmJobs.push(() => { const d = badgeDirtStage(u); badgeStrikeEntry(u, false, wOf(u), false, d, true); });   /* (384.150) bare: the face the lift reads */
-      binspectWarmJobs.push(() => { const d = badgeDirtStage(u); for(let i = 0; i < BINSPECT.edges; i++) badgeEdgeURL(u, Math.sin(Math.PI * i / (BINSPECT.edges - 1)), d); });
+      binspectWarmJobs.push(() => { const d = badgeDirtStage(u); for(let i = 0; i < BINSPECT.edges; i++) badgeEdgeURL(u, Math.sin(Math.PI * i / (BINSPECT.edges - 1)), d);
+        try{ const r = badgeEdgeOnURL(u); if(r) bcPredecode(r); }catch(e){} });   /* (384.156) and the edge-on strip, ~15-30ms at 4x, made at the landing */
       binspectWarmJobs.push(() => badgeBackEntry(u, wOf(u), badgeDirtStage(u), false, true));
     });
     const step = () => {
@@ -171862,7 +172977,7 @@ function openBadgeInspect(unit, tile, opts){
   const ready = {}, isFinal = {};
   const dpr = badgeDpr();
   let spin = null, frontA = null, frontB = null, frontSpec = null, backSpec = null, hit = null;
-  let backImg = null, backAt = -1, backFinal = false, addEdges = () => {};
+  let backImg = null, backAt = -1, backFinal = false, addEdges = () => {}, edgesPut = null;
   /* sized by CSS (--bi); measured once it is in the document */
   document.body.appendChild(ov);
   ov.append(dim, stageEl);
@@ -171902,19 +173017,32 @@ function openBadgeInspect(unit, tile, opts){
        the lift only shows the front face. They are in before the first
        turn (a press on the badge builds them at once). */
     let edgesDone = false;
-    addEdges = () => {
+    /* (384.156) THE SIDE IS DECODED BEFORE IT GOES IN. Madison: "When pulling up the badge there is still a lag/delay for when the badge
+       finally gets there". Profiled at 4x CPU: the slices went in just after the landing, decoded on the main thread as they were laid
+       out - an 80-210ms task in the last frames of the lift, the badge stalling as it arrived. Now (quiet=true, the timer after the
+       lift) their images are decoded first (img.decode(), off the main thread) and all of them go in together in one frame once they
+       are; a press on the badge still puts them in at once. */
+    addEdges = (quiet) => {
       if(edgesDone) return; edgesDone = true;
+      const imgs = [];
       for(let i = 0; i < B.edges; i++){
         const kk = i / (B.edges - 1);
         let edgeSrc = null; try{ edgeSrc = badgeEdgeURL(unit, Math.sin(Math.PI * kk), dirt); }catch(e){}
         if(!edgeSrc) break;
-        const e = mk("binspect-edge", "img"); e.alt = ""; e.draggable = false; e.src = edgeSrc;
+        const e = mk("binspect-edge", "img"); e.alt = ""; e.draggable = false; e.decoding = "async"; e.src = edgeSrc;
         e.style.setProperty("--k", kk.toFixed(3));
-        spin.appendChild(e);
+        imgs.push(e);
       }
       /* (384.136 art6) edge on, the slices are planes seen side on - stripes with gaps between them. One solid strip across the
          thickness, at the turn's axis, the colour of the outline's outermost edge row by row, fills it */
-      try{ const rs = badgeEdgeOnURL(unit); if(rs){ const r = mk("binspect-rim", "img"); r.alt = ""; r.draggable = false; r.src = rs; spin.appendChild(r); } }catch(e){}
+      try{ const rs = badgeEdgeOnURL(unit); if(rs){ const r = mk("binspect-rim", "img"); r.alt = ""; r.draggable = false; r.decoding = "async"; r.src = rs; imgs.push(r); } }catch(e){}
+      const put = () => { if(closed || !spin) return; const f = document.createDocumentFragment(); imgs.forEach(im => f.appendChild(im)); spin.appendChild(f); try{ apply(); }catch(e){} };
+      if(!quiet){ put(); return; }
+      let done = false;
+      const once = () => { if(done) return; done = true; requestAnimationFrame(put); };
+      edgesPut = once;
+      Promise.all(imgs.map(im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))).then(once);
+      setTimeout(once, 1500);
     };
     const front = mk("binspect-face is-front");
     frontA = mk("binspect-art is-current", "img"); frontA.alt = ""; frontA.draggable = false; frontA.decoding = "sync";
@@ -172004,12 +173132,18 @@ function openBadgeInspect(unit, tile, opts){
   let th = 0, om = 0, mode = "idle", target = 0, raf = 0, lastT = 0;
   const wrap = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
   const shineK = () => BADGE_DIRT.shine[dirt] != null ? BADGE_DIRT.shine[dirt] : 1;
+  let faceEls = [];
   const apply = () => {
     if(!spin) return;
+    if(!faceEls.length || !faceEls[0].isConnected) faceEls = [...spin.querySelectorAll(":scope > .binspect-face")];
     spin.style.transform = "rotateY(" + th.toFixed(2) + "deg)";
     const c = Math.cos(th * Math.PI / 180);
     /* (art6) the edge-on strip only as the badge comes edge on: at a slant the rows it fills reach past the face's own outline */
-    { const rm = spin.querySelector(".binspect-rim"); if(rm) rm.style.opacity = Math.max(0, Math.min(1, (.26 - Math.abs(c)) / .16)).toFixed(3); }
+    { const rm = spin.querySelector(".binspect-rim"); if(rm) rm.style.opacity = Math.max(0, Math.min(1, (.2 - Math.abs(c)) / .1)).toFixed(3); }
+    /* (384.156) EDGE ON, THE SIDE - NOT THE PICTURES SEEN SIDEWAYS. Within ~7 degrees of edge on the front and back drawings are planes
+       seen at a graze: squeezed to a few px, their colours read as streaks through the side ("you can see through its layers"). They
+       fade out over the last few degrees and the solid side (the slices and the edge-on strip) is what shows; back in by 83 degrees. */
+    { const fa = Math.max(0, Math.min(1, (Math.abs(c) - .035) / .085)).toFixed(3); if(faceEls[0] && faceEls[0].style.opacity !== fa) faceEls.forEach(f => { f.style.opacity = fa; }); }
     shadow.style.transform = "scaleX(" + (.22 + .78 * Math.abs(c)).toFixed(3) + ")";
     const lightOf = r => { const x = r * Math.PI / 180; return { o: Math.pow(Math.max(0, Math.cos(x)), 10), x: Math.sin(x) * 190 }; };
     const fr = lightOf(wrap(th + 14)), bk = lightOf(wrap(th + 14 - 180)), k = shineK();
@@ -172102,10 +173236,10 @@ function openBadgeInspect(unit, tile, opts){
   if(hit){
     /* the side's slices: a beat after the lift, or at once on a press */
     /* (384.154) after the lift has landed, never during it (a draw on the main thread mid-lift was the stutter) */
-    const edgeTimer = setTimeout(() => { if(!closed) addEdges(); }, still ? 0 : BINSPECT.open + 160);
+    const edgeTimer = setTimeout(() => { if(!closed) addEdges(!still); }, still ? 0 : BINSPECT.open + 120);
     hit.addEventListener("pointerdown", e => {
       if(closed || closing || gest || (e.button && e.button !== 0)) return;
-      clearTimeout(edgeTimer); addEdges(); if(backAt < 0) ensureBack(true);
+      clearTimeout(edgeTimer); addEdges(); if(edgesPut){ const f = edgesPut; edgesPut = null; f(); } if(backAt < 0) ensureBack(true);
       e.preventDefault();
       try{ hit.setPointerCapture(e.pointerId); }catch(err){}
       const r = float.getBoundingClientRect(), now = performance.now(), p = pt(e);
@@ -172319,8 +173453,12 @@ function openBadgeInspect(unit, tile, opts){
           { transform: "translate(" + s.x.toFixed(1) + "px," + (s.y - 10).toFixed(1) + "px) scale(" + (s.k * 1.14).toFixed(3) + ") rotateX(-22deg)", offset: .16 },
           { transform: "translate(" + (s.x * .4).toFixed(1) + "px," + (s.y * .38).toFixed(1) + "px) scale(" + (1 + (s.k - 1) * .35).toFixed(3) + ") rotateX(-14deg)", offset: .55 },
           { transform: "none" }
-        ], { duration: O, easing: "cubic-bezier(.3,.7,.2,1)", fill: "backwards" });
-        glow.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: BADGE_DIRT.glow[dirt] }], { duration: O, fill: "backwards" });
+        ], { duration: O, easing: "cubic-bezier(.26,.75,.24,1)", fill: "backwards" });
+        /* (384.156) the glow comes up WITH the badge, from small and faint to full as it arrives - it waited out the first 40% and then
+           came on at the landing ("the glow pops up") */
+        const gk = BADGE_DIRT.glow[dirt];
+        glow.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: gk * .7, transform: "scale(.86)", offset: .45 }, { opacity: gk, transform: "none" }],
+          { duration: O, easing: "cubic-bezier(.26,.75,.24,1)", fill: "backwards" });
       } else {
         a = float.animate([{ opacity: 0, transform: "scale(.72) translateY(24px)" }, { opacity: 1, transform: "none" }],
           { duration: 520, delay: 260, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
@@ -177925,6 +179063,7 @@ function tabPerfText(){
          at that size. */
       if(typeof slideBubbleToActiveTab === "function") slideBubbleToActiveTab(!hadStart);
       if(!hadStart && bar._lensRelayout) bar._lensRelayout();
+      if(!hadStart) tbMorph(bar, true);
       /* Each split pill gets its own real refraction map now too, per
          explicit request \u2014 not just the plain blur both already had.
          requestAnimationFrame first so this measures the pills at
@@ -177953,7 +179092,23 @@ function tabPerfText(){
          longer exists at that size. */
       if(hadStart && typeof slideBubbleToActiveTab === "function") slideBubbleToActiveTab(true);
       if(hadStart && bar._lensRelayout) bar._lensRelayout();
+      if(hadStart) tbMorph(bar, false);
     }
+  }
+  /* (384.156) THE BAR CHANGES SHAPE, IT DOES NOT SNAP. Madison: "When clicking a mode and then going into the unit selection screen,
+     there's a transition or something there but it's not perfect, it's kinda off sometimes". Recorded at 4x CPU: the units fade up
+     from the dim, but the tab bar went from its four labelled tabs to the compact row and the Start pill in one frame. Now the row
+     eases in from a touch smaller and fainter and the Start pill slides in beside it (on the way back the full row eases in alone) -
+     the `scale` and `translate` properties, so nothing the bar is placed by is touched; opacity and transform only, on the
+     compositor; none with Reduce motion. */
+  function tbMorph(barEl, toStart){
+    try{
+      if(typeof ringMotionOff === "function" && ringMotionOff()) return;
+      const nav = barEl.querySelector(".bottomtabs-navrow"), ex = barEl.querySelector(".bottomtabs-extrarow");
+      const ease = "cubic-bezier(.2,.8,.3,1)";
+      if(nav) nav.animate([{ opacity: .4, scale: toStart ? "1.04" : ".96" }, { opacity: 1, scale: "1" }], { duration: 220, easing: ease });
+      if(toStart && ex && !ex.hidden) ex.animate([{ opacity: 0, translate: "-22px 0", scale: ".86" }, { opacity: 1, translate: "0 0", scale: "1" }], { duration: 260, delay: 30, easing: ease, fill: "backwards" });
+    }catch(e){}
   }
   new MutationObserver(syncStartAction).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "disabled"] });
   try{ if(wideHomeMq) wideHomeMq.addEventListener("change", () => syncStartAction()); }catch(e){}

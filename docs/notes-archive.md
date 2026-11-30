@@ -44493,3 +44493,155 @@ day after Thanksgiving it is Christmas (was Dec 1); Thanksgiving keeps its three
 Home's sky, the hat, the greeting and the test cameos. check-b384-festive (1) and (8) now follow it: Thanksgiving Day 23:59:57
 -> Christmas at midnight. Its (3) failure (a banner in the fixture over the chat button) is the pre-existing one. Shipped alone,
 ahead of the rest of that message's list.
+
+## 384.156 - Unlock tiers in order, five new rungs, back to top, every board row stilled, the test sheet's switches
+
+Madison (Nov 29-30): "You shouldn't be able to have unlocked number 4 in the tier if you still need 3 though? The feats one is
+good but like the studying between midnight one is easy. Maybe you can add a couple challenges for that? Gotta ensure this unlock
+system makes perfect sense." Asked how: "they need to be done in order, if that means we need to change what the challenges are
+then do that ... a set of the tiers is right answers, answered questions, retake questions, daily questions maybe? ... a tier
+category for the secret flares ... if you need to add characters or banners do that too ... However you do it just make it work."
+And for the night ones: "Look at the other thing I sent, figure it out".
+
+1. **Every track is one counter with rising goals** (unlockTrackSpec). 384.120's five tracks put unrelated rules side by side
+   (Accuracy was a retake count, a hundo day, a run and a unit streak; Virtual Room was friends, hosting, beating Nova, wins,
+   matches), so tier 4 could be held before tier 3 (the gate's --against shows e.g. vr '100100'). Now:
+     Right Answers   lifetime.correct         Star Trails 5,000 / Myriad 10,000 / Galaxy 25,000 (new)
+     Hundos          hundosOf()               unchanged (already in order)
+     After Dark      lateHundosOf()           Lights Out 3 / Night Owl 10 (new) / Midnight Express 25 (new)
+     Study Time      studyHoursTotal()        Hacker 25 h / Midnight Oil 35 h / Midnight Skyline 60 h
+     Full Tests      fullTestsOf()            Northern Lights 100 / Sakura 250
+     Retakes         retakeDistinctCount()    the Masked One 100 / Lighthouse 250 (new; under RETAKEN_KEYS_CAP 300, so a count once
+                                              reached stays reached)
+     Daily Questions dailyCorrectCount()      the Detective 10 / Daybreak 30 (new)
+     Virtual Room    store.vrWins             the Clown 3 / Pennants 10
+     Secret Flares   the flares, in order     Void, Umbra, Horizon, Genesis, each with its banner (the hunt only looks for the
+                                              first colour missing)
+     Ranks           the rank ladder          each rank's character and theme, the top three's banners (rankGoalOf: "Reach
+                                              Silver rank", the bar the lesser of level and badges, "Level 15 / 30 · 0 / 3 badges")
+   Fire Code: the same tracks with its own items; its new rungs are Five Alarm, Night Watch, Night Run, Lookout, Shift Change.
+   Every item keeps its rule word for word; a one-off rule is a Feat (Zeus, Koi / Undercover, Timekeeper / Exit, Marksman /
+   Hazmat, Orion / Toxic Spill, Phoenix / Clean Sweep, Ronin / Drone Pilot, Sheriff / Chief, Hive / Sprinkler Head, Neon City /
+   Mutual Aid, Koi Pond / Inspection Team, Ascension / Top Floor, Full Case). The view still guards (a tier reads held only with
+   every tier before it), Next up lists only each track's next tier, a banner beside a tier reads "+ Void banner".
+   Nothing is stored and nothing is locked. (B) on every real account (read-only dump, deleted after): nothing held is lost.
+   The capstone is unchanged (Astral / Star Ranger: every other character, banner, theme and effect), so its count is 5 more.
+   Nobody holds it (it needs the sixth flare; the most found is five).
+2. **The published code is "2-"**: a pair per track (ten), "-", four hex for the Feats. parseUnlockTrackCode reads only a code
+   with this class's track count; a "1-" row counts as not publishing until its next push (it is a lazy field).
+3. **Five new banners per class**, layered like the rest (transform / opacity, no svg filter, at rest when still), subject clear
+   of the bottom middle. New motions: bl-wink (the owl's eyelids, opacity 0 at rest), bl-beacon (a beam turning, scaleX
+   1 -> 0 -> -1 -> 0) and bl-beaconflash (the flash as it faces you). BANNER_TINT / IFC_BANNER_LOOK have their two colours.
+4. **Back to top** (toTop): from more than 1.5 screens down it jumps to one screen below the top, then glides, so a long page
+   does not scroll blank rows past for a second.
+5. **Every Leaderboard row stilled** (lbStillsAll): after the board draws, each bare disc gets its character's still, one
+   character made per step, until none are left (25 idle polls).
+6. **No warm-ups under the splash**: quietIdle waits while #splashscreen exists (scheduling and firing), so the class-switch
+   cover's quiet-frame wait is not held behind badge warm-ups.
+7. **The test options sheet at full size on a zoomed page**: html.page-zoomed ... .optionsmodal-body > .sect gets zoom:var(--zc),
+   as Settings does. Its switches measure 64 x 28pt on Madison's 85% phone (were 54 x 24).
+8. **Gate tools/check-b384-unlocks.py** updated on purpose: ten tracks, IN ORDER on every fixture and on 400 random accounts,
+   each counted track's goals rise, "2-" codes, the ultimate grows by the five new banners. Fails (A) on 384.154/155.
+9. **Choose your mode on a phone on its side.** sweep-layout (the full device check Madison asked for) found the four tiles' words
+   under the side safe areas on an iPhone Air, a 16 Pro Max and the Pro Max at 85% in landscape - live since 384 r20 (the live
+   build fails the same way). fillModeGroup's row was innerWidth - 48 wide, centred, whatever the insets. It now keeps
+   max(24, inset + 8) each side (the inset read once per fit from a hidden probe padded with env(safe-area-inset-*)), so the
+   row lines up with the stage. A laptop or a landscape iPad (no side inset) is unchanged.
+10. **The class pick on an iPad mini held sideways** (the home-button model, 1024 x 768): the three cards' row was 56rem wide
+    inside a panel drawn at 1.15 (the sign-up steps on a laptop, min-width 64rem and min-height 45rem), 1030px of a 1024px
+    screen (sweep-layout; the live build too). Its width is min(56rem, (100vw - 48px) / 1.15) and its margins follow it. The
+    cards are where they were (the row was wider than them); a laptop is unchanged.
+11. **Full device check** (sweep-layout, every device, both orientations, installed / browser / bars over) on this build: all
+    pass after 9 and 10, which were the only failures, both already live.
+12. **Fire Code's new rungs are not trucks.** Madison, on the first pictures: "Fire code banners (the new ones) we don't use fire
+    trucks at our office, too many of the new ones focal point are fire trucks? Don't do that". Four of the five were built round
+    an engine (Five Alarm, Night Watch, Night Run, Shift Change). Redrawn round what the office does, none repeating an older
+    banner: FIRE MARSHAL (correct25000) the agency's gold star badge in its ring under a spotlight, a laurel either side; SMOKE ALARM
+    (late10) a bedroom late at night looking up, the alarm on the ceiling with its green light on watch, the moon in the window, the
+    clock at 11:30 (a first try, Egress - a corridor with an EXIT sign - was too like Clean Sweep and was dropped); HIGH-RISE (late25) a
+    tower at midnight and, in front, the building's FDC - the brass siamese with its capped inlets under a red FDC plate and a wall
+    light; MORNING ROUNDS (daily30) a downtown street at sunrise and the hydrant on the corner. Lookout (retake250) stays. Rule
+    for Fire Code art from here: no fire engine as the subject of a banner.
+13. **The Leaderboard's next board is seen while you swipe** (Madison, 384.154's list: "if I'm swiping between tabs, the screen I'm
+    swiping too should be seen as I'm attempting the swipe" - Profile got it then; the Leaderboard was left, its boards sharing one
+    list). The board either side is drawn ahead in the quiet after each paint (renderRankingRows into a list of its own, kept off
+    the page; its build stopped once its rows are in - the rest of its queue, observers and loops - and the first 14 rows given
+    their characters' still pictures). attachTabSwipe's peek puts it beside the board for the drag only; a new opts.peekDone takes
+    it off again. Built at the drag if the quiet has not come. Gate tools/check-b384-lbpeek.py (the academy's three boards from the
+    board's device copy, 30 classmates, CDP touches): not on the page at rest; 150px left shows the next board one screen along with
+    >= 4 rows and a character; its first names are the board's once selected; drag back leaves it; a long drag selects it; no task
+    >= 50ms with the finger down; the page as wide as the screen; no errors. Fails (2) (3) on 384.155.
+14. **Every peek is laid out inside the page's clip** (attachTabSwipe peekSet): the peeking tab's parent is made its offset parent
+    (position:relative where static) for the drag and put back after. A static parent left the absolute peek's containing block
+    outside .wrap's overflow clip, so the page grew by the peek's width while it was out - check-b384-tabswipezoom T2 (Profile ->
+    Stats) failed on the live build since 384.154 (336-539px wider): what an iPhone zooms out to fit. All pass now.
+
+### 384.156, continued (Madison's next list, before it ships)
+
+Madison, with a screenshot of the Badges case: "The glow is kinda weak ... Make the glow so much better. When spinning a badge, you
+can see through its layers while looking at the edges.. needs to be fixed. When pulling up the badge there is still a lag/delay for
+when the badge finally gets there and the glow pops up. It's just not smooth. When swiping the page on the leaderboard to go through
+each tab, the leaderboard moves, make that better. When clicking a mode and then going into the unit selection screen, there's a
+transition or something there but it's not perfect, it's kinda off sometimes and sometimes it lags. Ensure the top and bottom tabs
+are lag free. I've noticed when coming back to home, these festive things and some of the other stuff on hold lags before it starts
+moving properly". And: "I don't want you to push any of this till the end".
+
+15. **A found badge lights its slot** (both cases: the Badges screen's .bcs and Profile's .nova-case). The bloom BEHIND the badge
+    (the slot isolated, the light at z-index -1 - over it, the screen blend washed the badge pale) is its enamel colour at 100% / 62% /
+    24% (was 26% / 10%), 38% past the slot, mix-blend screen, breathing (opacity .72-1, scale
+    .94-1.06) on each slot's own beat; a pool of the same light on the case floor at its foot; a brighter rim (1.2px at 85%, 7px at
+    55%; still a CSS drop-shadow on a still svg). And caseShimmer: while the case is open and idle, one found badge at a time catches
+    the lid's light band (buildBadgeGlint / playBadgeGlint), a different one every 2.6-4.4s - not under a badge in hand, a hidden
+    tab or Reduce motion; it stops when the case leaves the page.
+16. **A badge's side is solid edge on.** (a) Every pin's side slice was its face's whole colour map, so edge on the slices showed
+    the face's inside squeezed into the side (the star's blue ring through its gold edge). badgeEdgeColourHref now keeps a 2px band
+    along the outline and carries, for each row run of the silhouette (rasterised from the outline path, not the colour map grown
+    past it), the outline's own colour to the middle: the first pixel from 2px in that is not dark (past a part's dark stroke). (b)
+    24 slices, was 16 (five decoded images either way). (c) The front and back drawings fade out over the last ~5 degrees to edge on
+    (|cos| .035-.12): at a graze they were streaks over the side. (d) The edge-on strip comes in from |cos| < .2 (was .26 -> .1).
+    check-b384-sides now measures the 6px band that shows (against the outline's colour) and adds (4): edge on, the inside carries
+    its row's outline hue, 90% within 25 degrees - the live build fails (4) on 32 Fire Code pins and 12 academy ones.
+17. **The badge arrives without a stall.** Profiled at 4x: the 24 slices and the edge-on strip were built at the landing, an
+    80-210ms task in the lift's last frames. They are now decoded first (img.decode(), off the main thread) and go in together in
+    one frame, 120ms after the lift (a press still builds them at once); the case's warm-up also makes the edge-on strip. The lift is
+    720ms (was 900, its last fifth a crawl) and the glow grows with it (scale .5 -> 1, opacity 0 -> its level) instead of waiting
+    out the first 40%. check-b384-b154 (D) passes.
+18. **The switcher's thumb goes with the finger** (attachTabSwipe opts.seg; the Leaderboard and Profile): the distance to each
+    neighbouring segment is read once as the drag starts; the thumb is moved by the same share (the `translate` property, beside
+    its transform); let go, it finishes with the content and lands without travelling again (seg-slider._landed).
+    check-b384-lbpeek (9)-(11).
+19. **Mode to units.** The units' first build drew every pin's glow colour (chapterObjLight, ~180ms of a 234ms build at 4x): the
+    idle warm-up (warmCardBadges) now asks for it. The tab bar's change of shape (four labelled tabs to the compact row and Start)
+    eases (tbMorph: the row from a touch larger and fainter, the Start pill sliding in; `scale` / `translate` / opacity) instead of
+    snapping. Recorded at 4x: tap to units ~370ms (was ~600).
+20. **Home on return.** A round snowflake is one animated box (fest-fall-dot carries its sway), a crystal keeps its turning inner
+    box: ~52 layers, was ~94. The extra placements of the sky at 0.7s, 1.8s and 3.2s run on the first Home of a launch only.
+21. **Profile's rank ladder as pictures.** Every rank but yours is its still (LADDER_STILLS, made in quietIdle after the first visit):
+    the ladder was 769 elements of Profile's 1,560, now 48.
+22. **The chat sheet.** Madison: "The chat when sliding it down to go away is laggy. When I click the chat button and it comes uo, it's
+    too fast, could be a smidge slower so it's a little bit cooler". (a) A swipe's close (closeChatDock: body.chatdock-open off -
+    the whole page restyled - and the dock's sync) ran two frames into the 180-300ms slide; it now runs once the sheet is down (its
+    sound still goes with the finger: chatDockQuietClose). check-b327z10 B, measured from release: the live build jumps 655 -> 861px
+    in one sample; now 684, 731, 778, 822, 892 ... (b) The slide's curve is cubic-bezier(.3,.4,.45,1) (was .3,.6,.4,1: half the way
+    in a quarter of the time), 50% at a quarter - B passes (the live build fails it at 71%; z10's H7 / H9 fail on both builds).
+    (c) Opening: .44s on cubic-bezier(.16,1,.3,1) on a phone (was .26s), .36s for the tablet popover; the flat fill holds 480ms.
+
+### Nov 30: the two duplicates were back; folded again, deleted, and a second device now follows a merge (384.156)
+Madison: "Dessmarie and dess Marie are the same person. Fix that. Nap and Napoleon are the same person. Fix that." / "Push to live once everything is done".
+- WHY THEY CAME BACK (both were folded Nov 4-5 and deleted Nov 8, notes kept): dessmarie's note was marked `done` by her first device on
+  Nov 9; `checkAccountMove` skipped a done note, so a SECOND device still on the old code stayed there, re-created the account (created
+  Nov 10 20:40) and played 10 minutes more on it (to Nov 16), with a rankings row. Napoleon's old account was re-created Nov 23 21:51 by one
+  push of the Nov 6 store (create = update time, no `done` on the note): a device that pushed without following - most likely its note
+  read failed at launch (offline), and `accountMoveChecked` meant it was never read again that launch.
+- DATA (Madison's go, above): `merge-now name:dessmarie --yes --no-hold` (merge-hold-probe: nothing newly unlocked; +10 study minutes, +0
+  XP; the note's base raised; second dry run "nothing to add"). Napoleon dry run: nothing to add. Then (scratchpad dupfix.py, no codes
+  printed): dessmarie's note `done` cleared, both old accounts and their `__floor` deleted, dessmarie's rankings row deleted (Napoleon had
+  none). Read back: account/floor 404, notes 200 with `base` and no `done`, targets 200, one row each for Dess Mariee and Nap.
+- APP (384.156): `checkAccountMove` follows a DONE merge note when it carries a `base` (only a base-less one still stops: it would add the
+  whole store twice); `followAccountMove` marks it done WITH `base` = `mergeNoteBase(this device's whole store, the note's base)` - the
+  higher of the two, field by field, the fields progressSinceBase reads (the shape firestore-admin's base_of writes, plus vrHosted) - so
+  a third device on the same old code adds only what it played beyond both. A note read that failed is tried once more 5s later.
+- GATE: tools/check-b384-mergefollow.py (in-memory Firestore): (1) a done note with a base is followed, (2) only the difference is added,
+  (3) the note's base is raised to what the device brought, (4) a third device with the same store adds nothing, (5) a done note without a
+  base still stops, (6) a failed read is retried and followed, (7) no errors. FAILS (1)-(4), (6) on 384.155. check-sync, check-merge-now
+  run after.
