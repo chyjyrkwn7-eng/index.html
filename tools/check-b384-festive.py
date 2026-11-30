@@ -20,7 +20,8 @@ moved there and runs on). iPhone 17 Pro Max (440x956), installed, both classes. 
      glass (opacity > 0) and do not move over 700ms, the hat and the ring are there, and a planet tap throws nothing;
  (7) LEFT ON NAVIGATION: Profile, Settings and a mode select have no festive element in the document and no animation on one; Home
      built twice has one sky, one hat, one ring;
- (8) MIDNIGHT WITH HOME UP: Nov 30 23:59:57 -> Thanksgiving, and three seconds later Christmas, with no new Home; Dec 31 23:59:51 ->
+ (8) MIDNIGHT WITH HOME UP: Thanksgiving Day 23:59:57 -> Thanksgiving, and three seconds later Christmas (384.155: from the day after
+     Thanksgiving, was Dec 1), with no new Home; Dec 31 23:59:51 ->
      the greeting counts down to the next year (its number read off the page), the last seconds stand over the planet, and at
      midnight the year is shown over the planet and the greeting and the day turn to the new year;
  (9) the days' greetings differ from the ordinary greeting, and Jan 2's is the ordinary one;
@@ -211,8 +212,9 @@ with sync_playwright() as pw:
     for y in (2026, 2027, 2028, 2029, 2030):
         tg = thanksgiving(y)
         want += [("%d-11-%02dT12:00" % (y, tg - 4), None, ""), ("%d-11-%02dT12:00" % (y, tg - 3), "thanksgiving", ""),
-                 ("%d-11-%02dT12:00" % (y, tg), "thanksgiving", "thanksgiving-day"), ("%d-11-%02dT12:00" % (y, tg + 1), "thanksgiving", ""),
-                 ("%d-11-30T23:00" % y, "thanksgiving", "")]
+                 ("%d-11-%02dT12:00" % (y, tg), "thanksgiving", "thanksgiving-day"),
+                 # (384.155) Christmas from the day after Thanksgiving: "Go ahead and put the Christmas theme live ... don't wait for it"
+                 ("%d-11-%02dT12:00" % (y, tg + 1), "christmas", ""), ("%d-11-30T23:00" % y, "christmas", "")]
     want += [("2026-11-22T12:00", None, ""), ("2026-11-23T00:01", "thanksgiving", ""), ("2026-12-01T00:01", "christmas", ""), ("2026-12-12T12:00", "christmas", ""),
              ("2026-12-24T12:00", "christmas", "christmas-eve"), ("2026-12-25T12:00", "christmas", "christmas-day"), ("2026-12-30T23:30", "christmas", ""),
              ("2026-12-31T00:01", "newyear", "nye"), ("2027-01-01T12:00", "newyear", "newyears-day"), ("2027-01-02T00:01", None, ""), ("2027-03-10T12:00", None, "")]
@@ -297,9 +299,9 @@ with sync_playwright() as pw:
             chk("(9) the five days' greetings are their own (%s) and an ordinary day's is the ordinary one (%r / %r)" % (days, gr["2026-11-24T12:00"], gr["2027-01-02T12:00"]),
                 len(set(days)) == 5 and plain not in days and gr["2027-01-02T12:00"] == plain and gr["2026-11-24T12:00"] == plain, gr)
             # (8) midnight with Home up
-            force(pg, "2026-11-30T23:59:57", 600)
+            force(pg, "2026-11-26T23:59:57", 600)   # (384.155) Thanksgiving Day 2026's last seconds: Christmas from the next day
             a = pg.evaluate(STATE); pg.wait_for_timeout(3600); b = pg.evaluate(STATE)
-            chk("(8) Nov 30 23:59:57 is Thanksgiving (%s) and three seconds on, with no new Home, Christmas (%s, one sky %d, hat changed %s)" % (a["season"], b["season"], b["skies"], a["hatPic"] != b["hatPic"]),
+            chk("(8) Thanksgiving Day 23:59:57 is Thanksgiving (%s) and three seconds on, with no new Home, Christmas (%s, one sky %d, hat changed %s)" % (a["season"], b["season"], b["skies"], a["hatPic"] != b["hatPic"]),
                 a["season"] == "thanksgiving" and b["season"] == "christmas" and b["skies"] == 1 and b["hats"] == 1 and a["hatPic"] != b["hatPic"], [a, b])
             force(pg, "2026-12-31T23:59:51", 300)
             seq = []
