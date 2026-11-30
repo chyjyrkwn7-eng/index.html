@@ -89501,149 +89501,185 @@ const IFC_BANNER_ART = {
   /* ---- THE NEW RUNGS IN FIRE CODE (384.156) ----
      The same five tiers as the academy's (see BANNER_ART's Galaxy..Daybreak), drawn as fire-service scenes like every Fire Code
      banner. Same pipeline: transform / opacity on boxes, no svg filter, resting at the picture when still. */
-  /* NIGHT WATCH - After Dark's second rung (10 hundos between 8 PM and midnight). The firehouse at night: a brick station with two
-     arched bays, one open on the lit apparatus floor and the engine's nose, the crew's window lit upstairs, a lamp on the street,
-     the moon over the hose tower. Moving: the bay's light breathes, the engine's beacon turns, the stars twinkle. */
+  /* EGRESS - After Dark's second rung (10 hundos between 8 PM and midnight). Madison: "we don't use fire trucks at our office ... Don't do
+     that" - the office's own night: a building after hours, a corridor with the lights off, and at its end the one thing still lit, the
+     EXIT sign over the stair door, the emergency light's two heads throwing their beams down the walls. Moving: the sign's glow breathes,
+     dust drifts through the green light, the beams breathe. */
   late10(u){
-    const rnd = bnRand(4410);
-    const st = bnStarsSplit(rnd, 70, 90);
-    const GY = 150, BX = 250, BW = 200, BT = 62;
-    let bricks = "";
-    for(let y = BT + 2; y < GY; y += 5) for(let x = BX + ((y / 5) % 2 ? 0 : 6); x < BX + BW; x += 12)
-      if(rnd() < .35) bricks += '<rect x="' + bnF(x) + '" y="' + y + '" width="11" height="4.2" fill="#6A2A26" opacity="' + bnF(.25 + rnd() * .35) + '"/>';
-    const bay = (x, open) => {
-      const w = 64, top = 92;
-      const arch = 'M' + x + ' ' + GY + ' L' + x + ' ' + (top + 12) + ' Q' + x + ' ' + top + ' ' + (x + w / 2) + ' ' + top + ' Q' + (x + w) + ' ' + top + ' ' + (x + w) + ' ' + (top + 12) + ' L' + (x + w) + ' ' + GY + ' Z';
-      if(open) return '<path d="' + arch + '" fill="url(#' + u + 'bay)"/>';
-      let slats = '<path d="' + arch + '" fill="#8A929E"/>';
-      for(let y = top + 4; y < GY; y += 4) slats += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height=".8" fill="#5A606C"/>';
-      return slats + '<rect x="' + (x + 6) + '" y="' + (top + 14) + '" width="' + (w - 12) + '" height="6" fill="#2A3040" opacity=".6"/>';
-    };
-    const station = '<rect x="' + BX + '" y="' + BT + '" width="' + BW + '" height="' + (GY - BT) + '" fill="url(#' + u + 'brick)"/>' + bricks +
-      '<rect x="' + (BX - 4) + '" y="' + (BT - 6) + '" width="' + (BW + 8) + '" height="7" fill="#3A1A18"/>' +
-      /* the hose tower, on the left end */
-      '<rect x="' + (BX + 6) + '" y="' + (BT - 44) + '" width="30" height="46" fill="url(#' + u + 'brick)"/><path d="M' + (BX + 2) + ' ' + (BT - 44) + ' L' + (BX + 21) + ' ' + (BT - 58) + ' L' + (BX + 40) + ' ' + (BT - 44) + ' Z" fill="#3A1A18"/>' +
-      '<rect x="' + (BX + 16) + '" y="' + (BT - 34) + '" width="10" height="14" rx="5" fill="#1A1014"/>' +
-      bay(BX + 28, true) + bay(BX + 110, false) +
-      /* the crew's window upstairs, lit, and a dark one */
-      '<rect x="' + (BX + 116) + '" y="' + (BT + 8) + '" width="22" height="14" fill="#FFD98A"/><rect x="' + (BX + 126.5) + '" y="' + (BT + 8) + '" width="1" height="14" fill="#6A2A26"/>' +
-      '<rect x="' + (BX + 150) + '" y="' + (BT + 8) + '" width="22" height="14" fill="#1A1620"/>' +
-      /* the station's sign plate, a red-and-gold cross over the bays */
-      '<path d="' + fbCross(BX + 98, BT + 14, 7) + '" fill="#D7262E" stroke="#F2C21E" stroke-width="1"/>';
-    /* the engine's nose, out of the open bay */
-    const engine = fbEngine(u, BX + 32, GY - 2, .5, true);
-    const lamp = '<rect x="214" y="104" width="2" height="' + (GY - 104) + '" fill="#1A1E2A"/><path d="M209 104 L221 104 L218 99 L212 99 Z" fill="#2A2E3A"/><rect x="211" y="104" width="8" height="2" fill="#FFE3A0"/>';
-    const defs = '<defs>' + FB_RED(u) +
-      bnLin(u + "sky", [[0, "#03050F"], [0.55, "#0E1438"], [1, "#2A2050"]]) +
-      bnRad(u + "mglow", [[0, "#E6EDFF", 0.5], [0.35, "#9FB4FF", 0.16], [1, "#9FB4FF", 0]]) +
-      bnLin(u + "brick", [[0, "#8A3A32"], [1, "#5A221E"]]) +
-      bnLin(u + "bay", [[0, "#FFE7B0"], [1, "#F2B860"]]) +
-      bnRad(u + "spill", [[0, "#FFD98A", 0.55], [1, "#FFD98A", 0]]) +
-      bnRad(u + "pool", [[0, "#FFE3A0", 0.4], [1, "#FFE3A0", 0]]) +
-      bnLin(u + "road", [[0, "#1A1C26"], [1, "#0A0B12"]]) +
+    const rnd = bnRand(5110);
+    const VX = 330, VY = 84;                   /* the corridor's vanishing point */
+    const E = [252, 26, 408, 140];             /* the end wall */
+    const wall = (x0, y0, x1, y1, fill) => '<path d="M' + x0 + ' ' + y0 + ' L' + x1 + ' ' + y1 + '" stroke="' + fill + '"/>';
+    const P = (x, y, t) => [bnF(x + (VX - x) * t), bnF(y + (VY - y) * t)];
+    /* side doors, receding on each wall */
+    let doors = "";
+    [.18, .42, .62].forEach((t, i) => {
+      const t2 = t + .1;
+      const L = [P(-40, 40, t), P(-40, 40, t2), P(-40, 180, t2), P(-40, 180, t)];
+      const yT = (a, b) => [a[0], bnF(+a[1] + (b[1] - a[1]) * .25)];
+      const lt = [P(-40, 70, t), P(-40, 70, t2), P(-40, 180, t2), P(-40, 180, t)];
+      doors += '<path d="M' + lt.map(p => p.join(" ")).join(" L") + ' Z" fill="#1A1E26"/>';
+      const rt = [P(520, 70, t), P(520, 70, t2), P(520, 180, t2), P(520, 180, t)];
+      doors += '<path d="M' + rt.map(p => p.join(" ")).join(" L") + ' Z" fill="#1A1E26"/>';
+      void L; void yT; void i;
+    });
+    /* ceiling light panels, off */
+    let panels = "";
+    [.1, .3, .5, .66].forEach(t => { const a = P(260, -20, t), b = P(400, -20, t), c = P(400, -20, t + .06), d = P(260, -20, t + .06);
+      panels += '<path d="M' + [a, b, c, d].map(p => p.join(" ")).join(" L") + ' Z" fill="#2A3038"/>'; });
+    /* the stair door at the end: two leaves, push bars, a wired-glass window each */
+    const dx = 290, dw = 80, dy = 66, dh = 74;
+    const door = '<rect x="' + dx + '" y="' + dy + '" width="' + dw + '" height="' + dh + '" fill="#3A4250"/>' +
+      '<rect x="' + (dx + 2) + '" y="' + (dy + 2) + '" width="' + (dw / 2 - 3) + '" height="' + (dh - 2) + '" fill="#4A5262"/><rect x="' + (dx + dw / 2 + 1) + '" y="' + (dy + 2) + '" width="' + (dw / 2 - 3) + '" height="' + (dh - 2) + '" fill="#4A5262"/>' +
+      '<rect x="' + (dx + 10) + '" y="' + (dy + 10) + '" width="12" height="18" fill="#1E4A36"/><rect x="' + (dx + dw - 22) + '" y="' + (dy + 10) + '" width="12" height="18" fill="#1E4A36"/>' +
+      '<rect x="' + (dx + 4) + '" y="' + (dy + 38) + '" width="' + (dw / 2 - 8) + '" height="3" rx="1.5" fill="#9AA4B4"/><rect x="' + (dx + dw / 2 + 4) + '" y="' + (dy + 38) + '" width="' + (dw / 2 - 8) + '" height="3" rx="1.5" fill="#9AA4B4"/>';
+    /* the EXIT sign: a box on the wall over the door, the word lit green */
+    const SX = 330, SY = 46;
+    const sign = '<rect x="' + (SX - 26) + '" y="' + (SY - 10) + '" width="52" height="20" rx="2" fill="#E8ECEF"/><rect x="' + (SX - 23) + '" y="' + (SY - 7) + '" width="46" height="14" rx="1" fill="#0E2418"/>' +
+      fbText("EXIT", SX, SY, 9, "#3BFF8A", 1.8) + '<path d="M' + (SX + 15) + ' ' + SY + ' l3 -2.4 v4.8 Z" fill="#3BFF8A"/>';
+    /* the emergency light: a box with two heads, high on the left wall */
+    const EX = 100, EY = 50;
+    const unit = '<rect x="' + (EX - 12) + '" y="' + (EY - 5) + '" width="24" height="10" rx="2" fill="#E8ECEF"/><circle cx="' + (EX - 9) + '" cy="' + (EY + 6) + '" r="4.2" fill="#C9CED6"/><circle cx="' + (EX + 9) + '" cy="' + (EY + 6) + '" r="4.2" fill="#C9CED6"/>' +
+      '<circle cx="' + (EX - 9) + '" cy="' + (EY + 6) + '" r="2.4" fill="#FFF6D8"/><circle cx="' + (EX + 9) + '" cy="' + (EY + 6) + '" r="2.4" fill="#FFF6D8"/><circle cx="' + (EX + 10) + '" cy="' + (EY - 1) + '" r="1" fill="#FF3B30"/>';
+    const beams = '<path d="M' + (EX - 9) + ' ' + (EY + 6) + ' L' + (EX - 70) + ' 180 L' + (EX + 10) + ' 180 Z" fill="url(#' + u + 'bm)"/>' +
+      '<path d="M' + (EX + 9) + ' ' + (EY + 6) + ' L' + (EX + 40) + ' 180 L' + (EX + 150) + ' 180 Z" fill="url(#' + u + 'bm)"/>';
+    let motes = "";
+    for(let i = 0; i < 18; i++) motes += '<circle cx="' + bnF(SX - 60 + rnd() * 120) + '" cy="' + bnF(20 + rnd() * 90) + '" r="' + bnF(.5 + rnd() * .8) + '" fill="#B8FFD6" opacity="' + bnF(.3 + rnd() * .5) + '"/>';
+    const defs = '<defs>' +
+      bnLin(u + "ceil", [[0, "#0C0F14"], [1, "#1A1F28"]]) +
+      bnLin(u + "lw", [[0, "#151A22"], [1, "#222833"]], 0, 0, 1, 0) +
+      bnLin(u + "rw", [[0, "#222833"], [1, "#12161D"]], 0, 0, 1, 0) +
+      bnLin(u + "floor", [[0, "#2A303A"], [1, "#0A0C10"]]) +
+      bnLin(u + "end", [[0, "#1E2A26"], [1, "#2A3632"]]) +
+      bnRad(u + "glow", [[0, "#3BFF8A", 0.55], [0.4, "#3BFF8A", 0.18], [1, "#3BFF8A", 0]]) +
+      bnLin(u + "bm", [[0, "#FFF6D8", 0.28], [1, "#FFF6D8", 0]]) +
+      bnLin(u + "sheen", [[0, "#3BFF8A", 0.22], [1, "#3BFF8A", 0]]) +
       '</defs>';
     return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
-      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
-      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
-      { svg: '<circle cx="120" cy="40" r="60" fill="url(#' + u + 'mglow)"/>', box: [60, -20, 120, 120], o: [120, 40], cls: "bl-breathe", style: "animation-duration:6s" },
-      { svg: '<circle cx="120" cy="40" r="15" fill="#FFFDF2"/><circle cx="116" cy="37" r="3" fill="#E2E0CF" opacity=".7"/><circle cx="125" cy="44" r="4" fill="#E2E0CF" opacity=".6"/>' },
-      { svg: fbBuildings(rnd, GY - 2, "#0C1024", "#FFD9A0", -10, 250, 18, 54, .18).body },
-      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'road)"/><rect x="-10" y="' + (GY + 14) + '" width="500" height="1.4" fill="#F2C21E" opacity=".35"/>' + station + lamp },
-      { svg: '<ellipse cx="' + (BX + 60) + '" cy="' + (GY + 8) + '" rx="54" ry="10" fill="url(#' + u + 'spill)"/><ellipse cx="215" cy="' + (GY + 4) + '" rx="22" ry="6" fill="url(#' + u + 'pool)"/>',
-        box: [BX - 10, GY - 6, 140, 28], o: [BX + 60, GY + 6], cls: "bl-breathe", style: "animation-duration:4.6s" },
-      { svg: engine },
-      { svg: fbEngineLights(BX + 32, GY - 2, .5, "#FF3B30"), box: [BX + 30, GY - 32, 20, 16], cls: "bl-blink", style: "animation-duration:1.6s" }
+      { svg: defs +
+          '<path d="M-40 -20 L520 -20 L' + E[2] + ' ' + E[1] + ' L' + E[0] + ' ' + E[1] + ' Z" fill="url(#' + u + 'ceil)"/>' +
+          '<path d="M-40 -20 L' + E[0] + ' ' + E[1] + ' L' + E[0] + ' ' + E[3] + ' L-40 220 Z" fill="url(#' + u + 'lw)"/>' +
+          '<path d="M520 -20 L' + E[2] + ' ' + E[1] + ' L' + E[2] + ' ' + E[3] + ' L520 220 Z" fill="url(#' + u + 'rw)"/>' +
+          '<path d="M-40 220 L' + E[0] + ' ' + E[3] + ' L' + E[2] + ' ' + E[3] + ' L520 220 Z" fill="url(#' + u + 'floor)"/>' +
+          '<rect x="' + E[0] + '" y="' + E[1] + '" width="' + (E[2] - E[0]) + '" height="' + (E[3] - E[1]) + '" fill="url(#' + u + 'end)"/>' +
+          panels + doors + door +
+          /* the sign's light on the floor, down the middle */
+          '<path d="M' + E[0] + ' ' + E[3] + ' L' + E[2] + ' ' + E[3] + ' L420 180 L240 180 Z" fill="url(#' + u + 'sheen)"/>' +
+          wall(0, 0, 0, 0, "none") },
+      { svg: beams, box: [0, EY, 260, 130], vb: [0, EY, 260, 130], o: [EX, EY], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: unit },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="70" fill="url(#' + u + 'glow)"/>', box: [SX - 70, SY - 70, 140, 140], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:4.2s" },
+      { svg: sign },
+      { svg: motes, box: [SX - 64, 16, 128, 100], vb: [SX - 64, 16, 128, 100], cls: "bl-mote", style: "animation-duration:9s" }
     ];
   },
-  /* NIGHT RUN - After Dark's third rung (25 hundos between 8 PM and midnight). An engine on a call at midnight, lights going, down an
-     avenue past the lit towers, the street lamps passing over it. Moving: the engine crosses, its light bar flashes red and white,
-     the towers' windows twinkle. */
+  /* HIGH-RISE - After Dark's third rung (25 hundos between 8 PM and midnight). A tower downtown at midnight and, on the wall in front, the
+     building's fire department connection: the brass siamese with its two capped inlets on their chains, the red FDC plate over it,
+     a wall light on it - what an inspector checks, not a truck. Moving: the tower's beacon blinks, its windows flicker, the stars
+     twinkle, the wall light breathes. */
   late25(u){
-    const rnd = bnRand(4425);
-    const st = bnStarsSplit(rnd, 50, 60);
-    const RY = 150;
-    const far = fbBuildings(rnd, 120, "#141A3A", "#FFD9A0", -10, 490, 30, 80, .22);
-    const near = fbBuildings(rnd, RY - 8, "#0A0D1E", "#FFE3A8", -10, 490, 20, 56, .28);
-    let lamps = "";
-    for(let x = 20; x < 480; x += 92) lamps += '<rect x="' + x + '" y="' + (RY - 46) + '" width="1.6" height="46" fill="#1A1E2A"/><path d="M' + x + ' ' + (RY - 46) + ' q8 -2 12 2" stroke="#1A1E2A" stroke-width="1.6" fill="none"/>' +
-      '<circle cx="' + (x + 12) + '" cy="' + (RY - 43) + '" r="1.8" fill="#FFE3A0"/><ellipse cx="' + (x + 12) + '" cy="' + (RY + 6) + '" rx="16" ry="4" fill="url(#' + u + 'pool)"/>';
-    const run = x => fbEngine(u, x, RY + 2, .62, true) +
-      '<path d="M' + (x + 1) + ' ' + (RY - 10) + ' L' + (x - 70) + ' ' + (RY - 16) + ' L' + (x - 70) + ' ' + (RY + 4) + ' Z" fill="url(#' + u + 'beam)"/>' +
-      [0, 1, 2].map(k => '<rect x="' + (x + 80 + k * 14) + '" y="' + (RY - 22 + k * 6) + '" width="' + (26 - k * 6) + '" height="1" fill="#FFFFFF" opacity=".25"/>').join("");
-    const bar = x => fbEngineLights(x, RY + 2, .62, "#FF3B30");
-    const bar2 = x => '<rect x="' + bnF(x + 12 * .62) + '" y="' + bnF(RY + 2 - 45 * .62) + '" width="' + bnF(4 * .62) + '" height="' + bnF(3.4 * .62) + '" fill="#FFFFFF"/><circle cx="' + bnF(x + 13.5 * .62) + '" cy="' + bnF(RY + 2 - 43.5 * .62) + '" r="7" fill="#FFFFFF" opacity=".25"/>';
-    const defs = '<defs>' + FB_RED(u) +
-      bnLin(u + "sky", [[0, "#04050F"], [0.6, "#121638"], [1, "#2E2048"]]) +
-      bnLin(u + "road", [[0, "#1C1E28"], [1, "#08090E"]]) +
-      bnRad(u + "pool", [[0, "#FFE3A0", 0.35], [1, "#FFE3A0", 0]]) +
-      bnLin(u + "beam", [[0, "#FFF6D8", 0], [1, "#FFF6D8", 0.5]], 0, 0, 1, 0) +
+    const rnd = bnRand(5125);
+    const st = bnStarsSplit(rnd, 60, 70);
+    const far = fbBuildings(rnd, 150, "#141A3A", "#FFD9A0", 150, 490, 30, 70, .2);
+    /* the tower */
+    const TX = 300, TW = 70, TT = 18;
+    let tw = "", twLit = "";
+    for(let y = TT + 10; y < 148; y += 6) for(let x = TX + 5; x < TX + TW - 5; x += 7){
+      const r = rnd();
+      if(r < .22) twLit += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#FFE3A8" opacity="' + bnF(.6 + rnd() * .4) + '"/>';
+      else tw += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#2A3460" opacity=".7"/>';
+    }
+    const tower = '<path d="M' + TX + ' 152 L' + TX + ' ' + (TT + 6) + ' L' + (TX + 8) + ' ' + TT + ' L' + (TX + TW - 8) + ' ' + TT + ' L' + (TX + TW) + ' ' + (TT + 6) + ' L' + (TX + TW) + ' 152 Z" fill="url(#' + u + 'tw)"/>' +
+      '<rect x="' + (TX + TW / 2 - .7) + '" y="' + (TT - 14) + '" width="1.4" height="14" fill="#1A2040"/>' + tw;
+    /* the wall in front: brick, the FDC plate, the siamese, the wall light */
+    const WX = 150;
+    let bricks = "";
+    for(let y = 80; y < 180; y += 6) for(let x = ((y / 6) % 2 ? -8 : -2); x < WX; x += 14)
+      bricks += '<rect x="' + x + '" y="' + y + '" width="13" height="5" fill="#7A3028" opacity="' + bnF(.55 + rnd() * .35) + '"/>';
+    const FX = 78, FY = 128;
+    const cap = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="url(#' + u + 'brass)"/><circle cx="' + x + '" cy="' + y + '" r="6.2" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
+      [0, 1, 2, 3, 4, 5].map(k => { const a = k * Math.PI / 3; return '<circle cx="' + bnF(x + Math.cos(a) * 7.6) + '" cy="' + bnF(y + Math.sin(a) * 7.6) + '" r="1" fill="#6A4A10"/>'; }).join("") +
+      '<circle cx="' + (x - 2.4) + '" cy="' + (y - 2.6) + '" r="2.2" fill="#FFF1C2" opacity=".6"/>';
+    const fdc = '<rect x="' + (FX - 30) + '" y="' + (FY - 50) + '" width="60" height="20" rx="2" fill="#D7262E"/>' + fbText("FDC", FX, FY - 40, 10, "#FFFFFF", 2) +
+      '<path d="M' + (FX - 6) + ' ' + (FY + 22) + ' L' + (FX - 6) + ' ' + (FY + 6) + ' L' + (FX - 18) + ' ' + (FY - 4) + ' L' + (FX - 12) + ' ' + (FY - 12) + ' L' + FX + ' ' + (FY - 2) +
+        ' L' + (FX + 12) + ' ' + (FY - 12) + ' L' + (FX + 18) + ' ' + (FY - 4) + ' L' + (FX + 6) + ' ' + (FY + 6) + ' L' + (FX + 6) + ' ' + (FY + 22) + ' Z" fill="url(#' + u + 'brass)"/>' +
+      '<rect x="' + (FX - 10) + '" y="' + (FY + 18) + '" width="20" height="6" fill="#8A6A2A"/>' +
+      cap(FX - 17, FY - 10) + cap(FX + 17, FY - 10) +
+      '<path d="M' + (FX - 17) + ' ' + (FY - 1) + ' q-2 10 4 14 M' + (FX + 17) + ' ' + (FY - 1) + ' q2 10 -4 14" stroke="#B8A070" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>';
+    const lamp = '<rect x="' + (FX - 6) + '" y="' + (FY - 76) + '" width="12" height="7" rx="1.5" fill="#20242C"/><rect x="' + (FX - 4.5) + '" y="' + (FY - 70) + '" width="9" height="2.4" fill="#FFE3A0"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03040E"], [0.6, "#101438"], [1, "#2A2050"]]) +
+      bnLin(u + "tw", [[0, "#1C2450"], [1, "#0E1230"]], 0, 0, 1, 0) +
+      bnLin(u + "brick", [[0, "#3A1612"], [1, "#24100C"]]) +
+      bnLin(u + "brass", [[0, "#FFE08A"], [0.5, "#D9A43A"], [1, "#8A6420"]], 0, 0, 1, 1) +
+      bnRad(u + "pool", [[0, "#FFE3A0", 0.55], [0.5, "#FFE3A0", 0.18], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "red", [[0, "#FF3B3B", 0.8], [1, "#FF3B3B", 0]]) +
+      bnLin(u + "walk", [[0, "#2A2A34"], [1, "#0E0E14"]]) +
       '</defs>';
     return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still + '<circle cx="400" cy="30" r="10" fill="#FFFDF2"/><circle cx="405" cy="27" r="9" fill="#121638"/>' },
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still + '<circle cx="430" cy="34" r="11" fill="#FFFDF2"/><circle cx="435" cy="31" r="10" fill="#101438"/>' },
       { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
-      { svg: far.body },
-      { svg: far.win, cls: "bl-tw", style: "animation-duration:5s" },
-      { svg: near.body + near.win },
-      { svg: '<rect x="-10" y="' + RY + '" width="500" height="30" fill="url(#' + u + 'road)"/>' +
-          [0, 1, 2, 3, 4, 5].map(k => '<rect x="' + (k * 86 + 10) + '" y="' + (RY + 15) + '" width="40" height="1.6" fill="#F2F2F2" opacity=".3"/>').join("") + lamps },
-      { svg: run(150) + run(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-slide", style: "animation-duration:22s",
-        kids: [
-          { svg: bar(150) + bar(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-blink", style: "animation-duration:.9s" },
-          { svg: bar2(150) + bar2(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-blink", style: "animation-duration:.9s;animation-delay:-.45s" }
-        ] }
+      { svg: far.body + far.win },
+      { svg: tower },
+      { svg: twLit, cls: "bl-tw", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="6" fill="url(#' + u + 'red)"/><circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="1.6" fill="#FF6A6A"/>',
+        box: [TX + TW / 2 - 7, TT - 21, 14, 14], cls: "bl-blink", style: "animation-duration:2.2s" },
+      { svg: '<rect x="-10" y="152" width="500" height="28" fill="url(#' + u + 'walk)"/>' +
+          '<path d="M-10 72 L' + WX + ' 72 L' + WX + ' 180 L-10 180 Z" fill="url(#' + u + 'brick)"/>' + bricks +
+          '<rect x="' + WX + '" y="72" width="3" height="108" fill="#14080A"/>' + fdc + lamp },
+      { svg: '<ellipse cx="' + FX + '" cy="' + (FY - 30) + '" rx="62" ry="60" fill="url(#' + u + 'pool)"/>', box: [FX - 62, FY - 90, 124, 120], o: [FX, FY - 68], cls: "bl-breathe", style: "animation-duration:5s" }
     ];
   },
-  /* FIVE ALARM - Right Answers' third rung (25,000 right). The biggest call there is: a block on fire at night, flames out of every
-     floor, smoke rolling up into the dark, the aerial ladder up over the street with its master stream on it, an engine pumping
-     below. Moving: the flames flicker, embers rise, the smoke climbs, the stream plays, the lights flash. */
+  /* FIRE MARSHAL - Right Answers' third rung (25,000 right): the top of the count, the office's own badge. The agency's gold star in its
+     ring on navy velvet, under one spotlight, a laurel either side. Moving: a glint crosses the badge, the spotlight breathes, gold
+     dust rises through it, sparkles catch on the star's points. */
   correct25000(u){
-    const rnd = bnRand(25025);
-    const GY = 156;
-    /* the burning block: two buildings, windows lit orange, flames out of the roof and the windows */
-    const bld = '<rect x="250" y="56" width="120" height="' + (GY - 56) + '" fill="#160C10"/><rect x="370" y="78" width="96" height="' + (GY - 78) + '" fill="#1E1014"/>';
-    let wins = "", wflames = "";
-    for(let y = 64; y < GY - 10; y += 14) for(let x = 258; x < 362; x += 16){
-      const hot = rnd() < .55;
-      wins += '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + (hot ? "#FF8A2A" : "#2A1418") + '"/>';
-      if(hot && rnd() < .5) wflames += fcFlamePath(x + 4.5, y + 2, 5, 12 + rnd() * 8, (rnd() - .5) * 4) + " ";
-    }
-    for(let y = 86; y < GY - 10; y += 14) for(let x = 378; x < 458; x += 16){
-      const hot = rnd() < .35;
-      wins += '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + (hot ? "#FFA040" : "#2A1418") + '"/>';
-      if(hot && rnd() < .4) wflames += fcFlamePath(x + 4.5, y + 2, 5, 10 + rnd() * 8, (rnd() - .5) * 4) + " ";
-    }
-    const roof = fbFlames(rnd, 252, 372, 58, 18, 44, "url(#" + u + "fl)", 10) + fbFlames(rnd, 372, 468, 80, 12, 30, "url(#" + u + "fl)", 12);
-    const core = fbFlames(rnd, 260, 362, 58, 10, 24, "#FFE38A", 14);
-    const smoke = fbSmoke(rnd, 310, 30, 9, 16, "#2A2230", .55) + fbSmoke(rnd, 420, 48, 7, 14, "#2A2230", .5);
-    /* the aerial ladder from a truck on the left, up to the roofline, and its master stream */
-    const TX = 70, TY = GY - 2;
-    const truck = fbEngine(u, TX, TY, .7, true);
-    const bx = TX + 60, by = TY - 30, tx = 232, ty = 70;
-    const ladder = '<path d="M' + bx + ' ' + by + ' L' + tx + ' ' + ty + '" stroke="#C9CED6" stroke-width="4"/><path d="M' + bx + ' ' + (by + 3) + ' L' + tx + ' ' + (ty + 3) + '" stroke="#8A929E" stroke-width="1.4"/>' +
-      Array.from({ length: 12 }, (_, i) => { const t = (i + .5) / 12, x = bx + (tx - bx) * t, y = by + (ty - by) * t; return '<path d="M' + bnF(x) + ' ' + bnF(y - 2) + ' L' + bnF(x + 1.4) + ' ' + bnF(y + 2) + '" stroke="#5A606C" stroke-width=".9"/>'; }).join("") +
-      '<rect x="' + (tx - 6) + '" y="' + (ty - 6) + '" width="12" height="7" rx="1" fill="#D7262E"/>';
-    const stream = '<path d="M' + (tx + 6) + ' ' + (ty - 3) + ' Q' + (tx + 46) + ' ' + (ty - 40) + ' ' + (tx + 78) + ' ' + (ty - 6) + '" stroke="url(#' + u + 'wt)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M' + (tx + 6) + ' ' + (ty - 3) + ' Q' + (tx + 46) + ' ' + (ty - 40) + ' ' + (tx + 78) + ' ' + (ty - 6) + '" stroke="#FFFFFF" stroke-width="1" fill="none" opacity=".6" stroke-dasharray="3 5"/>';
-    const defs = '<defs>' + FB_RED(u) +
-      bnLin(u + "sky", [[0, "#05040C"], [0.5, "#1A0E1E"], [0.85, "#4A1A1A"], [1, "#7A2A18"]]) +
-      bnLin(u + "fl", [[0, "#FFE38A"], [0.4, "#FF9A3D"], [1, "#E5332A"]], 0, 1, 0, 0) +
-      bnRad(u + "glow", [[0, "#FF8A2A", 0.6], [0.5, "#FF5A2A", 0.22], [1, "#FF5A2A", 0]]) +
-      bnLin(u + "wt", [[0, "#DFF2FF", 0.95], [1, "#9FD4FF", 0.3]], 0, 0, 1, 0) +
-      bnLin(u + "road", [[0, "#1E1418"], [1, "#0A0608"]]) +
+    const rnd = bnRand(25125);
+    const CX = 240, CY = 66, R = 46;
+    let folds = "";
+    for(let x = 0; x < 480; x += 24) folds += '<rect x="' + x + '" y="0" width="12" height="180" fill="#000" opacity=".12"/>';
+    const leaf = (x, y, a, s) => '<ellipse cx="' + bnF(x) + '" cy="' + bnF(y) + '" rx="' + bnF(6 * s) + '" ry="' + bnF(2.4 * s) + '" fill="url(#' + u + 'gold)" transform="rotate(' + bnF(a) + ' ' + bnF(x) + ' ' + bnF(y) + ')"/>';
+    /* a laurel branch either side: from the bottom of the badge up round its side, leaves in pairs along it, pointing up it */
+    let laurel = "";
+    const RR = R + 12, D2R = Math.PI / 180;
+    [-1, 1].forEach(f => {
+      /* the left branch runs from 100deg (just left of the bottom) round to 215deg; the right is its mirror */
+      const at = th => { const t = f < 0 ? th : 180 - th; return [CX + RR * Math.cos(t * D2R), CY + RR * Math.sin(t * D2R), f < 0 ? th + 90 : 90 - th]; };
+      let d = "";
+      for(let th = 100; th <= 215; th += 5){ const [x, y] = at(th); d += (d ? " L" : "M") + bnF(x) + " " + bnF(y); }
+      laurel += '<path d="' + d + '" stroke="#B8862A" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      for(let i = 0; i < 9; i++){
+        const th = 104 + i * 13, [x, y, dir] = at(th), sc = 1.1 - i * .05;
+        const out = (f < 0 ? th : 180 - th) * D2R;                 /* the outward normal */
+        const ox = Math.cos(out) * 4, oy = Math.sin(out) * 4;
+        laurel += leaf(x + ox, y + oy, dir - f * -28, sc) + leaf(x - ox, y - oy, dir + f * -28, sc * .9);
+      }
+    });
+    const badge = '<circle cx="' + CX + '" cy="' + (CY + 3) + '" r="' + (R + 2) + '" fill="#000" opacity=".35"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + u + 'gold)"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 4) + '" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 9) + '" fill="url(#' + u + 'enamel)"/>' +
+      '<path d="' + fbStarPath(CX, CY, R - 12, .42) + '" fill="url(#' + u + 'gold)" stroke="#7A5A1A" stroke-width=".8"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="9" fill="#D7262E" stroke="#7A5A1A" stroke-width=".8"/>' +
+      '<path d="' + fcFlamePath(CX, CY + 5, 4.2, 10, 0) + '" fill="#FFD36A"/>' +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const a = k * Math.PI / 6; return '<circle cx="' + bnF(CX + Math.cos(a) * (R - 6.5)) + '" cy="' + bnF(CY + Math.sin(a) * (R - 6.5)) + '" r="1.1" fill="#FFF1C2"/>'; }).join("");
+    const sparks = [];
+    for(let k = 0; k < 5; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / 5; sparks.push(fcmSpark(bnF(CX + Math.cos(a) * (R - 12)) * 1, bnF(CY + Math.sin(a) * (R - 12)) * 1, 5, "#FFFFFF", 3.2, k * .6)); }
+    const defs = '<defs>' +
+      bnLin(u + "vel", [[0, "#0E1A3A"], [0.6, "#0A1228"], [1, "#050A18"]]) +
+      bnLin(u + "gold", [[0, "#FFF0B0"], [0.35, "#F2C94C"], [0.7, "#C8902A"], [1, "#8A5E14"]], 0, 0, 1, 1) +
+      bnRad(u + "enamel", [[0, "#2A4AA8"], [1, "#122A6A"]]) +
+      bnLin(u + "spot", [[0, "#FFF6D8", 0.4], [1, "#FFF6D8", 0]]) +
+      bnRad(u + "halo", [[0, "#FFE9A8", 0.45], [1, "#FFE9A8", 0]]) +
       '</defs>';
     return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + bnStars(rnd, 30, 60) },
-      { svg: '<ellipse cx="350" cy="80" rx="170" ry="90" fill="url(#' + u + 'glow)"/>', box: [180, -10, 340, 180], o: [350, 80], cls: "bl-breathe", style: "animation-duration:2.6s" },
-      { svg: smoke, box: [250, -40, 230, 120], vb: [250, -40, 230, 120], cls: "bl-drift", style: "animation-duration:14s" },
-      { svg: fbBuildings(rnd, GY - 2, "#0C0810", "#FFB060", -10, 240, 20, 60, .15).body },
-      { svg: bld + wins },
-      { svg: roof + '<path d="' + wflames + '" fill="url(#' + u + 'fl)"/>', box: [240, 0, 240, 160], o: [360, 150], cls: "bl-flame", style: "animation-duration:1.4s" },
-      { svg: core, box: [240, 0, 140, 70], o: [310, 58], cls: "bl-flame", style: "animation-duration:1.1s;animation-delay:-.4s" },
-      { svg: fbEmberSheet(rnd, 240, 90, 22, ["#FFD36A", "#FF9A3D", "#FFFFFF"]), box: [240, 0, 240, 180], vb: [0, 0, 240, 180], cls: "bl-rise", style: "animation-duration:9s;opacity:.8" },
-      { svg: '<rect x="-10" y="' + GY + '" width="500" height="24" fill="url(#' + u + 'road)"/><rect x="-10" y="' + GY + '" width="500" height="1" fill="#FF8A2A" opacity=".35"/>' + ladder + truck },
-      { svg: stream, box: [tx, ty - 44, 90, 46], vb: [tx, ty - 44, 90, 46], o: [tx + 6, ty - 3], cls: "bl-shimmer", style: "animation-duration:.8s" },
-      { svg: fbEngineLights(TX, TY, .7, "#FF3B30"), box: [TX, TY - 42, 26, 22], cls: "bl-blink", style: "animation-duration:1.2s" }
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'vel)"/>' + folds },
+      { svg: '<path d="M210 -10 L270 -10 L360 180 L120 180 Z" fill="url(#' + u + 'spot)"/>', box: [120, -10, 240, 190], o: [240, 0], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="84" fill="url(#' + u + 'halo)"/>', box: [CX - 84, CY - 84, 168, 168], o: [CX, CY], cls: "bl-breathe", style: "animation-duration:4.4s" },
+      { svg: fbEmberSheet(rnd, 200, 90, 16, ["#FFE08A", "#FFF6D8"]), box: [140, 0, 200, 180], vb: [0, 0, 200, 180], cls: "bl-rise", style: "animation-duration:14s;opacity:.7" },
+      { svg: laurel + badge },
+      fcmGlint(u, "gl", [CX - R, CY - R, R * 2, R * 2], "#FFFFFF", .55, 4.5, 0, 50),
+      ...sparks
     ];
   },
   /* LOOKOUT - Retakes' second rung (250 missed questions answered again): the watch that keeps coming back round. A fire lookout on
@@ -89696,43 +89732,44 @@ const IFC_BANNER_ART = {
       { svg: pines(-20, 500, 186, 34, 64, "#070914") }
     ];
   },
-  /* SHIFT CHANGE - Daily Questions' second rung (30 daily questions right): a month of mornings at the station. The firehouse at
-     sunrise, both bays open, the engine washed and out on the apron, the sun coming up over the hills behind. Moving: the sun's
-     light breathes and its rays turn, the birds cross, the clouds slide. */
+  /* MORNING ROUNDS - Daily Questions' second rung (30 daily questions right): a month of mornings out on the job. A downtown street at
+     sunrise, the buildings catching the light, and in front the hydrant on the corner - red, its chrome bonnet and caps, its chains -
+     the first thing on the rounds. Moving: the sun's light breathes and its rays turn, the birds cross, the clouds slide. */
   daily30(u){
-    const rnd = bnRand(44030);
-    const SX = 150, SY = 96, GY = 150;
+    const rnd = bnRand(5130);
+    const SX = 330, SY = 74, GY = 150;
     let rays = "";
     for(let i = 0; i < 14; i++){
       const a = i * Math.PI / 7, a2 = a + .09;
       rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
     }
-    const hill = (y0, amp, waves, phase, fill) => {
-      let d = "M-10 180 L-10 " + y0;
-      for(let x = -10; x <= 490; x += 10) d += " L" + x + " " + bnF(y0 - amp * Math.sin((x / 480) * Math.PI * waves + phase));
-      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
-    };
     const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
     const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
-    const BX = 300, BW = 168, BT = 76;
-    const bay = x => '<path d="M' + x + ' ' + GY + ' L' + x + ' 106 Q' + x + ' 96 ' + (x + 28) + ' 96 Q' + (x + 56) + ' 96 ' + (x + 56) + ' 106 L' + (x + 56) + ' ' + GY + ' Z" fill="url(#' + u + 'bayin)"/>' +
-      '<rect x="' + x + '" y="96" width="56" height="5" fill="#8A929E" opacity=".8"/>';
-    const station = '<rect x="' + BX + '" y="' + BT + '" width="' + BW + '" height="' + (GY - BT) + '" fill="url(#' + u + 'brick)"/>' +
-      '<rect x="' + (BX - 4) + '" y="' + (BT - 6) + '" width="' + (BW + 8) + '" height="7" fill="#5A2622"/>' +
-      bay(BX + 18) + bay(BX + 92) +
-      '<rect x="' + (BX + 24) + '" y="' + (BT + 6) + '" width="18" height="10" fill="#FFE3B8" opacity=".85"/><rect x="' + (BX + 126) + '" y="' + (BT + 6) + '" width="18" height="10" fill="#FFE3B8" opacity=".85"/>' +
-      '<path d="' + fbCross(BX + 84, BT + 11, 7) + '" fill="#D7262E" stroke="#F2C21E" stroke-width="1"/>';
-    const engine = fbEngine(u, 318, GY + 10, .62, false);
-    const defs = '<defs>' + FB_RED(u) +
+    const far = fbBuildings(rnd, GY - 18, "#7A5A8E", "#FFE0A8", 150, 490, 24, 62, .25);
+    const near = fbBuildings(rnd, GY, "#3A2E48", "#FFD08A", 170, 490, 20, 46, .3);
+    /* the hydrant, in front on the left */
+    const HX = 88, HY = GY + 14;
+    const hyd = '<ellipse cx="' + HX + '" cy="' + (HY + 2) + '" rx="30" ry="5" fill="#000" opacity=".3"/>' +
+      '<rect x="' + (HX - 22) + '" y="' + (HY - 8) + '" width="44" height="8" rx="2" fill="url(#' + u + 'red)"/>' +
+      '<path d="M' + (HX - 16) + ' ' + (HY - 8) + ' L' + (HX - 14) + ' ' + (HY - 62) + ' L' + (HX + 14) + ' ' + (HY - 62) + ' L' + (HX + 16) + ' ' + (HY - 8) + ' Z" fill="url(#' + u + 'red)"/>' +
+      '<rect x="' + (HX - 19) + '" y="' + (HY - 66) + '" width="38" height="7" rx="2" fill="url(#' + u + 'red)"/>' +
+      '<path d="M' + (HX - 16) + ' ' + (HY - 66) + ' Q' + HX + ' ' + (HY - 92) + ' ' + (HX + 16) + ' ' + (HY - 66) + ' Z" fill="url(#' + u + 'chrome)"/>' +
+      '<rect x="' + (HX - 3) + '" y="' + (HY - 90) + '" width="6" height="6" fill="url(#' + u + 'chrome)"/>' +
+      /* the side nozzles and the pumper nozzle, capped, on chains */
+      '<rect x="' + (HX - 28) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX - 32) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
+      '<rect x="' + (HX + 14) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX + 27) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
+      '<circle cx="' + HX + '" cy="' + (HY - 34) + '" r="9" fill="url(#' + u + 'chrome)"/><circle cx="' + HX + '" cy="' + (HY - 34) + '" r="5" fill="none" stroke="#8A929E" stroke-width="1.2"/>' +
+      '<path d="M' + (HX - 30) + ' ' + (HY - 35) + ' q2 8 10 9 M' + (HX + 30) + ' ' + (HY - 35) + ' q-2 8 -10 9" stroke="#C9CED6" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>' +
+      '';
+    const lampPost = '<rect x="430" y="' + (GY - 62) + '" width="2.6" height="62" fill="#2A2234"/><path d="M431 ' + (GY - 62) + ' q10 -4 16 2" stroke="#2A2234" stroke-width="2.4" fill="none"/><rect x="443" y="' + (GY - 61) + '" width="8" height="4" rx="1" fill="#2A2234"/>';
+    const defs = '<defs>' +
       bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
       bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
       bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
       bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
-      bnLin(u + "h1", [[0, "#8A6A9E"], [1, "#6E5A8E"]]) +
-      bnLin(u + "h2", [[0, "#B46E86"], [1, "#7A4E78"]]) +
-      bnLin(u + "brick", [[0, "#B5544A"], [1, "#7A3028"]]) +
-      bnLin(u + "bayin", [[0, "#3A3440"], [1, "#1E1A24"]]) +
-      bnLin(u + "apron", [[0, "#8A8090"], [1, "#4A4450"]]) +
+      bnLin(u + "red", [[0, "#FF5A4A"], [0.55, "#D7262E"], [1, "#7A0E14"]], 0, 0, 1, 0) +
+      bnLin(u + "chrome", [[0, "#FFFFFF"], [0.5, "#C9CED6"], [1, "#7A828E"]], 0, 0, 1, 0) +
+      bnLin(u + "walk", [[0, "#B49A9A"], [1, "#5A4A52"]]) +
       '</defs>';
     return [
       { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
@@ -89740,9 +89777,9 @@ const IFC_BANNER_ART = {
       { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
       { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
       { svg: cloud(60, 34, 1.1) + cloud(260, 24, .8) + cloud(420, 40, 1) + cloud(540, 34, 1.1) + cloud(740, 24, .8) + cloud(900, 40, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
-      { svg: hill(112, 6, 3, .4, "url(#" + u + "h1)") },
-      { svg: hill(126, 7, 2.2, 1.6, "url(#" + u + "h2)") },
-      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'apron)"/><rect x="-10" y="' + GY + '" width="500" height="1" fill="#FFE3B8" opacity=".5"/>' + station + engine },
+      { svg: far.body + far.win },
+      { svg: near.body + near.win + lampPost },
+      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'walk)"/><rect x="-10" y="' + GY + '" width="500" height="1.4" fill="#FFE3B8" opacity=".6"/>' + hyd },
       { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 50, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
     ];
   },
@@ -91771,8 +91808,9 @@ const IFC_BANNER_LOOK = {
   /* (384.114) the hall's gold and fire-engine red */
   completionist: ["Completionist", "#FFC83D", "#E5332A"],
   /* (384.156) the tracks' new rungs */
-  correct25000: ["Five Alarm", "#FF8A2A", "#9FD4FF"], late10: ["Night Watch", "#B5544A", "#FFD98A"],
-  late25: ["Night Run", "#E5332A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Shift Change", "#E5867A", "#D7262E"]
+  /* (Madison: "we don't use fire trucks at our office ... Don't do that" - none of them is a truck) */
+  correct25000: ["Fire Marshal", "#F2C94C", "#2A4AA8"], late10: ["Egress", "#3BFF8A", "#3A4250"],
+  late25: ["High-Rise", "#D9A43A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#E5867A", "#D7262E"]
 };
 if(IFC_ART_ON){
   Object.keys(IFC_BANNER_ART).forEach(id => {
