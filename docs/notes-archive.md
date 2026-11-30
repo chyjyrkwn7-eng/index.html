@@ -44561,3 +44561,16 @@ And for the night ones: "Look at the other thing I sent, figure it out".
     tower at midnight and, in front, the building's FDC - the brass siamese with its capped inlets under a red FDC plate and a wall
     light; MORNING ROUNDS (daily30) a downtown street at sunrise and the hydrant on the corner. Lookout (retake250) stays. Rule
     for Fire Code art from here: no fire engine as the subject of a banner.
+13. **The Leaderboard's next board is seen while you swipe** (Madison, 384.154's list: "if I'm swiping between tabs, the screen I'm
+    swiping too should be seen as I'm attempting the swipe" - Profile got it then; the Leaderboard was left, its boards sharing one
+    list). The board either side is drawn ahead in the quiet after each paint (renderRankingRows into a list of its own, kept off
+    the page; its build stopped once its rows are in - the rest of its queue, observers and loops - and the first 14 rows given
+    their characters' still pictures). attachTabSwipe's peek puts it beside the board for the drag only; a new opts.peekDone takes
+    it off again. Built at the drag if the quiet has not come. Gate tools/check-b384-lbpeek.py (the academy's three boards from the
+    board's device copy, 30 classmates, CDP touches): not on the page at rest; 150px left shows the next board one screen along with
+    >= 4 rows and a character; its first names are the board's once selected; drag back leaves it; a long drag selects it; no task
+    >= 50ms with the finger down; the page as wide as the screen; no errors. Fails (2) (3) on 384.155.
+14. **Every peek is laid out inside the page's clip** (attachTabSwipe peekSet): the peeking tab's parent is made its offset parent
+    (position:relative where static) for the drag and put back after. A static parent left the absolute peek's containing block
+    outside .wrap's overflow clip, so the page grew by the peek's width while it was out - check-b384-tabswipezoom T2 (Profile ->
+    Stats) failed on the live build since 384.154 (336-539px wider): what an iPhone zooms out to fit. All pass now.

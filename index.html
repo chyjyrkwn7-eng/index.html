@@ -170604,7 +170604,13 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     let el = null;
     try{ el = opts.peek(key); }catch(e){ el = null; }
     if(!el || el === cur || !cur || !cur.parentElement || el.parentElement !== cur.parentElement) return;
-    const pk = { el, dir, hidden: el.hidden, css: el.style.cssText, span: Math.max(240, window.innerWidth), anim: null };
+    const pk = { el, dir, hidden: el.hidden, css: el.style.cssText, span: Math.max(240, window.innerWidth), anim: null, par: null };
+    /* (384.156) THE PEEK IS LAID OUT INSIDE THE PAGE'S CLIP. Its parent is made its offset parent for the drag (position:relative where it
+       was static): a static parent left the absolute peek's containing block outside .wrap's overflow clip, so the page grew by the
+       peek's width while it was out (check-b384-tabswipezoom T2: Profile -> Stats, 336-539px wider, live since 384.154) - what an
+       iPhone zooms out to fit. Put back when the peek is. */
+    const par = cur.parentElement;
+    if(par && getComputedStyle(par).position === "static"){ pk.par = par; par.style.position = "relative"; }
     el.hidden = false;
     el.style.position = "absolute"; el.style.top = cur.offsetTop + "px"; el.style.left = cur.offsetLeft + "px";
     el.style.width = cur.offsetWidth + "px"; el.style.margin = "0"; el.style.pointerEvents = "none"; el.style.willChange = "transform";
@@ -170616,6 +170622,9 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     try{ if(pk.anim) pk.anim.cancel(); }catch(e){}
     pk.el.style.cssText = pk.css; pk.el.hidden = pk.hidden;
     pk.el.removeAttribute("data-tabpeek"); pk.el.removeAttribute("aria-hidden");
+    if(pk.par){ pk.par.style.position = ""; pk.par = null; }
+    /* (384.156) a caller whose neighbour is only put on the page for the drag (the Leaderboard's next board) takes it off again */
+    if(opts.peekDone){ try{ opts.peekDone(pk.el); }catch(e){} }
   };
   const peekAnimate = (pk, fromX, toX, ms) => {
     try{ pk.anim = pk.el.animate([{ transform: "translate3d(" + fromX.toFixed(1) + "px,0,0)" }, { transform: "translate3d(" + toX.toFixed(1) + "px,0,0)" }], { duration: ms, easing: EASE, fill: "forwards" }); }catch(e){}
@@ -171069,6 +171078,57 @@ function showRankings(defaultBoard){
     return out;
   }
 
+  /* (384.156) THE NEXT BOARD IS THERE AS YOU SWIPE. Madison: "if I'm swiping between tabs, the screen I'm swiping too should be seen as I'm
+     attempting the swipe" - done for Profile in 384.154; here the boards share one list redrawn per board, so there was no next board
+     on the page to show. Now the board either side of this one is drawn ahead, in the quiet after each paint (renderRankingRows into a
+     list of its own, kept OFF the page; its work - the rest of the rows, the art queue, the loops - stopped once its rows are built, and
+     the first screenful given its characters' still pictures). attachTabSwipe's peek puts it beside the board for the drag only and
+     takes it off after (peekDone), so nothing else on the page ever finds it. Built at the drag if the quiet has not come yet. */
+  const peekLists = {};
+  let peekStamp = 0;
+  const buildPeek = (key) => {
+    const board = boards.find(b => b.key === key);
+    if(!board) return null;
+    const el = document.createElement("div");
+    el.className = "rank-rows rank-rows-peek";
+    el.hidden = true;
+    try{
+      renderRankingRows(el, liveEntries(), board, { query: search.value });
+      el._lbFill = (el._lbFill || 0) + 1;                       /* its own build stops here */
+      if(el._lbLazyIo){ try{ el._lbLazyIo.disconnect(); }catch(e){} el._lbLazyIo = null; }
+      el.classList.remove("lb-still");
+      el.querySelectorAll(":scope > .rank-row").forEach(r => r.classList.add("lb-go"));
+      [...el.querySelectorAll(":scope > .rank-row .rank-avatar-wrap[data-lazy-av]:not([data-still])")].slice(0, 14).forEach(aw => {
+        const id = aw.dataset.lazyAv; if(!id || id === "nova") return;
+        const av = aw.querySelector(".rank-avatar");
+        if(!av || av.querySelector(":scope > svg, :scope > .char-flip-play")) return;
+        try{ charStill(id); if(charStillReady(id)){ av.insertBefore(charStillSVG(id), av.firstChild); aw.dataset.still = "1"; } }catch(e){}
+      });
+    }catch(e){ return null; }
+    el._peekStamp = peekStamp;
+    return el;
+  };
+  const peekAhead = () => {
+    const stamp = ++peekStamp;
+    Object.keys(peekLists).forEach(k => delete peekLists[k]);
+    if(boards.length < 2) return;
+    setTimeout(() => quietIdle(() => {
+      if(stamp !== peekStamp || !panel.isConnected) return;
+      const i = boards.findIndex(b => b.key === rankingsBoardKey);
+      [i + 1, i - 1].forEach(j => { const b = boards[j]; if(b && !peekLists[b.key]) peekLists[b.key] = buildPeek(b.key); });
+    }, 1200), 700);
+  };
+  const peekFor = (key) => {
+    let el = peekLists[key];
+    if(!el || el._peekStamp !== peekStamp){ el = buildPeek(key); if(el) peekLists[key] = el; }
+    if(!el) return null;
+    rows.insertAdjacentElement("afterend", el);   /* (peekSet makes the panel its offset parent for the drag, inside the page's clip) */
+    return el;
+  };
+  const peekGone = (el) => {
+    if(el && el.classList.contains("rank-rows-peek")) el.remove();
+  };
+
   function paint(){
     /* switched off while the board was up (another device's change
        arriving, say): the board goes, the same way it would on opening */
@@ -171087,6 +171147,7 @@ function showRankings(defaultBoard){
     const fromSkel = !!rows.querySelector(":scope > .rank-row-skel");
     renderRankingRows(rows, list, board, { query: search.value });
     if(fromSkel){ rows.classList.add("lb-from-skel"); setTimeout(() => rows.classList.remove("lb-from-skel"), 420); }
+    try{ peekAhead(); }catch(e){}
   }
 
   function selectBoard(key){
@@ -171286,7 +171347,8 @@ function showRankings(defaultBoard){
 
   /* The same contained tab swipe the old Rewards tab had, now shared -
      see attachTabSwipe. */
-  if(boards.length > 1) attachTabSwipe(panel, boards.map(b => b.key), () => rankingsBoardKey, selectBoard, { content: () => [rows], ghost: () => rows });
+  if(boards.length > 1) attachTabSwipe(panel, boards.map(b => b.key), () => rankingsBoardKey, selectBoard, { content: () => [rows], ghost: () => rows,
+    peek: peekFor, peekDone: peekGone });
 
   /* Detach the snapshot when this screen goes, not just when Rankings is
      opened again. Without this, walking Rankings -> Home -> Rankings
