@@ -41221,6 +41221,12 @@ html.is-browser{ --fade-paper: transparent; }
     zoom:var(--zc, 1);
   }
 
+  /* (384.156) AND THE TEST'S OPTIONS SHEET. Madison: "In the test options, should the little toggle switches there be normal sized? I
+     feel like it'd look better no?" Every switch in the app is iOS 26's 64x28, but the start sheet was never given this treatment, so on
+     his phone (85% page zoom) its switches - and its rows, sliders and words - drew 15% short (~54x24pt): smaller than Settings' and
+     than iOS's own. Its sections are zoomed by --zc like Settings' cards (the switches and sliders work under it there already). */
+  html.page-zoomed[data-layout] body .unitoptions-modal-sheet .optionsmodal-body > .sect{ zoom:var(--zc, 1); }
+
   /* ---- AN UNLIT SECRET FLARE IS A PEARL (build 384.20; was an unkindled ember in 384.19) ----
      Madison, shown three looks (ember, socket, pearl): "For the secret flares, I like the pearl look." A pearl is frosted pale glass
      over a dark core, a bright thin rim, a small glint high on the left and a veiled light that drifts slowly about inside it
@@ -105063,7 +105069,15 @@ function toTop(instant){
   /* Already at the top: nothing to move, so nothing to lay out for. */
   if(knownScrollY <= 0) return;
   if(instant !== "smooth"){ jumpToTop(); return; }
-  try{ window.scrollTo({ top:0, left:0, behavior:"smooth" }); }catch(e){ jumpToTop(); }
+  /* (384.156) A LONG WAY UP IS A JUMP, THEN A GLIDE. Madison's recording (the Leaderboard, back to top from its foot): the smooth scroll
+     carried ~40 rows past in under a second and the phone drew none of them - the screen was blank for ~half a second on the way
+     up. From further than a screen and a half it now starts one screen below the top (one frame, the rows there drawn as it lands)
+     and glides the last screen, so every frame of the glide is rows the phone has drawn. */
+  try{
+    const vh = window.innerHeight || 800;
+    if(knownScrollY > vh * 1.5) window.scrollTo({ top: Math.round(vh), left: 0, behavior: "instant" });
+    window.scrollTo({ top:0, left:0, behavior:"smooth" });
+  }catch(e){ jumpToTop(); }
 }
 
 /* Renders text, turning *word* into bold. textContent throughout. */
@@ -105945,10 +105959,16 @@ function quietIdle(fn, timeout){
     if(w > 0){ setTimeout(go, w + 40); return; }
     /* (384.154) nothing warms while a badge is in your hand: the case's own tiles were being finished (10-80ms each) under the lift */
     if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; }
+    /* (384.156) NOR UNDER A SPLASH. Profiled (a launch at 4x CPU): just after Home was built the badges' warm-up drew its pins
+       (renderObjPin and its filters, ~0.8s at 4x) while the splash was still up - and a class switch's cover lifts only once the page
+       draws quiet frames, so every switch (Madison: "Switching classes is still not right", ~9s on his phone) and launch waited behind
+       it. Warm-ups start once the splash is gone. */
+    if(document.getElementById("splashscreen")){ setTimeout(go, 250); return; }
     if(typeof window.requestIdleCallback === "function") window.requestIdleCallback(dl => {
       let w2 = 0; try{ w2 = recordingShouldWait(); }catch(e){}
       if(w2 > 0){ setTimeout(go, w2 + 40); return; }
       if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; }   /* (384.154) and when it fires */
+      if(document.getElementById("splashscreen")){ setTimeout(go, 250); return; }
       fn(dl);
     }, { timeout: timeout || 1500 });
     else setTimeout(() => { if(document.body && document.body.classList.contains("binspect-open")){ setTimeout(go, 300); return; } fn(null); }, 60);
@@ -160918,6 +160938,31 @@ function lbFlashRow(row, sinceMs){
    scene: forty rows of layered, animated banners was the compositor and memory budget this board has been tuned against
    (builds 352-377). */
 let LB_ROW_BANNER = "edge";
+/* (384.156) EVERY ROW SHOWS ITS CHARACTER, HOWEVER FAST IT IS SCROLLED TO. Madison's recording (the Leaderboard flung to its foot): the
+   rows past the first screen were grey discs - a row gets its still at build only on the first screen (or if that character's still
+   was made already), and the rest waited for the art queue, which works near the view. Right after the board is up, each character
+   on it without a still gets one (one a frame: ~15ms each at 4x CPU) and every disc of that character, anywhere in the list, takes it
+   (a still is an svg over one shared bitmap: ~0.1ms a row, nothing like the ~250-part drawing build 366 kept off-screen rows from). */
+function lbStillsAll(rows, token){
+  let idle = 0;
+  const step = () => {
+    if(rows._lbFill !== token || !rows.isConnected) return;
+    const bare = rows.querySelectorAll(":scope > .rank-row .rank-avatar-wrap[data-lazy-av]:not([data-still]):not([data-flip-pre])");
+    let made = false;
+    for(const aw of bare){
+      const id = aw.dataset.lazyAv;
+      if(!id || id === "nova") continue;
+      let ready = false; try{ ready = charStillReady(id); }catch(e){}
+      if(!ready){ if(made) continue; try{ charStill(id); ready = charStillReady(id); }catch(e){} made = true; }
+      if(!ready) continue;
+      const av = aw.querySelector(".rank-avatar");
+      if(av && !av.querySelector(":scope > svg")){ try{ av.insertBefore(charStillSVG(id), av.firstChild); aw.dataset.still = "1"; }catch(e){} }
+    }
+    if(!bare.length && ++idle > 25) return;   /* every row built and stilled (rows keep coming in while the list builds) */
+    setTimeout(() => requestAnimationFrame(step), made ? 16 : 120);
+  };
+  setTimeout(() => requestAnimationFrame(step), 120);
+}
 function renderRankingRows(rows, entries, board, opts){
   const o = opts || {};
   const query = (o.query || "").trim().toLowerCase();
@@ -161301,6 +161346,7 @@ function renderRankingRows(rows, entries, board, opts){
   };
   setTimeout(artQuiet, 0);
   artWatch();
+  lbStillsAll(rows, token);
   lbWatchOffscreen(rows);
   startRankMarks(rows);
   const buildMore = () => {
