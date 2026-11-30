@@ -44493,3 +44493,57 @@ day after Thanksgiving it is Christmas (was Dec 1); Thanksgiving keeps its three
 Home's sky, the hat, the greeting and the test cameos. check-b384-festive (1) and (8) now follow it: Thanksgiving Day 23:59:57
 -> Christmas at midnight. Its (3) failure (a banner in the fixture over the chat button) is the pre-existing one. Shipped alone,
 ahead of the rest of that message's list.
+
+## 384.156 - Unlock tiers in order, five new rungs, back to top, every board row stilled, the test sheet's switches
+
+Madison (Nov 29-30): "You shouldn't be able to have unlocked number 4 in the tier if you still need 3 though? The feats one is
+good but like the studying between midnight one is easy. Maybe you can add a couple challenges for that? Gotta ensure this unlock
+system makes perfect sense." Asked how: "they need to be done in order, if that means we need to change what the challenges are
+then do that ... a set of the tiers is right answers, answered questions, retake questions, daily questions maybe? ... a tier
+category for the secret flares ... if you need to add characters or banners do that too ... However you do it just make it work."
+And for the night ones: "Look at the other thing I sent, figure it out".
+
+1. **Every track is one counter with rising goals** (unlockTrackSpec). 384.120's five tracks put unrelated rules side by side
+   (Accuracy was a retake count, a hundo day, a run and a unit streak; Virtual Room was friends, hosting, beating Nova, wins,
+   matches), so tier 4 could be held before tier 3 (the gate's --against shows e.g. vr '100100'). Now:
+     Right Answers   lifetime.correct         Star Trails 5,000 / Myriad 10,000 / Galaxy 25,000 (new)
+     Hundos          hundosOf()               unchanged (already in order)
+     After Dark      lateHundosOf()           Lights Out 3 / Night Owl 10 (new) / Midnight Express 25 (new)
+     Study Time      studyHoursTotal()        Hacker 25 h / Midnight Oil 35 h / Midnight Skyline 60 h
+     Full Tests      fullTestsOf()            Northern Lights 100 / Sakura 250
+     Retakes         retakeDistinctCount()    the Masked One 100 / Lighthouse 250 (new; under RETAKEN_KEYS_CAP 300, so a count once
+                                              reached stays reached)
+     Daily Questions dailyCorrectCount()      the Detective 10 / Daybreak 30 (new)
+     Virtual Room    store.vrWins             the Clown 3 / Pennants 10
+     Secret Flares   the flares, in order     Void, Umbra, Horizon, Genesis, each with its banner (the hunt only looks for the
+                                              first colour missing)
+     Ranks           the rank ladder          each rank's character and theme, the top three's banners (rankGoalOf: "Reach
+                                              Silver rank", the bar the lesser of level and badges, "Level 15 / 30 · 0 / 3 badges")
+   Fire Code: the same tracks with its own items; its new rungs are Five Alarm, Night Watch, Night Run, Lookout, Shift Change.
+   Every item keeps its rule word for word; a one-off rule is a Feat (Zeus, Koi / Undercover, Timekeeper / Exit, Marksman /
+   Hazmat, Orion / Toxic Spill, Phoenix / Clean Sweep, Ronin / Drone Pilot, Sheriff / Chief, Hive / Sprinkler Head, Neon City /
+   Mutual Aid, Koi Pond / Inspection Team, Ascension / Top Floor, Full Case). The view still guards (a tier reads held only with
+   every tier before it), Next up lists only each track's next tier, a banner beside a tier reads "+ Void banner".
+   Nothing is stored and nothing is locked. (B) on every real account (read-only dump, deleted after): nothing held is lost.
+   The capstone is unchanged (Astral / Star Ranger: every other character, banner, theme and effect), so its count is 5 more.
+   Nobody holds it (it needs the sixth flare; the most found is five).
+2. **The published code is "2-"**: a pair per track (ten), "-", four hex for the Feats. parseUnlockTrackCode reads only a code
+   with this class's track count; a "1-" row counts as not publishing until its next push (it is a lazy field).
+3. **Five new banners per class**, layered like the rest (transform / opacity, no svg filter, at rest when still), subject clear
+   of the bottom middle. New motions: bl-wink (the owl's eyelids, opacity 0 at rest), bl-beacon (a beam turning, scaleX
+   1 -> 0 -> -1 -> 0) and bl-beaconflash (the flash as it faces you). BANNER_TINT / IFC_BANNER_LOOK have their two colours.
+4. **Back to top** (toTop): from more than 1.5 screens down it jumps to one screen below the top, then glides, so a long page
+   does not scroll blank rows past for a second.
+5. **Every Leaderboard row stilled** (lbStillsAll): after the board draws, each bare disc gets its character's still, one
+   character made per step, until none are left (25 idle polls).
+6. **No warm-ups under the splash**: quietIdle waits while #splashscreen exists (scheduling and firing), so the class-switch
+   cover's quiet-frame wait is not held behind badge warm-ups.
+7. **The test options sheet at full size on a zoomed page**: html.page-zoomed ... .optionsmodal-body > .sect gets zoom:var(--zc),
+   as Settings does. Its switches measure 64 x 28pt on Madison's 85% phone (were 54 x 24).
+8. **Gate tools/check-b384-unlocks.py** updated on purpose: ten tracks, IN ORDER on every fixture and on 400 random accounts,
+   each counted track's goals rise, "2-" codes, the ultimate grows by the five new banners. Fails (A) on 384.154/155.
+9. **Choose your mode on a phone on its side.** sweep-layout (the full device check Madison asked for) found the four tiles' words
+   under the side safe areas on an iPhone Air, a 16 Pro Max and the Pro Max at 85% in landscape - live since 384 r20 (the live
+   build fails the same way). fillModeGroup's row was innerWidth - 48 wide, centred, whatever the insets. It now keeps
+   max(24, inset + 8) each side (the inset read once per fit from a hidden probe padded with env(safe-area-inset-*)), so the
+   row lines up with the stage. A laptop or a landscape iPad (no side inset) is unchanged.
