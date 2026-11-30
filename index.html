@@ -24529,6 +24529,11 @@
     .bn-stage .bl-fwk{ animation:bl-fwk 6s ease-out infinite; opacity:0; }
     .bn-stage .bl-rise{ animation:bl-rise 7s linear infinite; }
     .bn-stage .bl-sweep{ animation:bl-sweep 9s ease-in-out infinite alternate; }
+    /* (384.156) the owl's eyelids (Night Owl): shut a moment, twice, then open for the rest of the cycle; the lighthouse's beam
+       turning (Lighthouse): out to the right, round at you, out to the left, away behind - and the flash as it faces you */
+    .bn-stage .bl-wink{ animation:bl-wink 6.5s linear infinite; }
+    .bn-stage .bl-beacon{ animation:bl-beacon 8s linear infinite; }
+    .bn-stage .bl-beaconflash{ animation:bl-beaconflash 8s linear infinite; }
     .bn-stage .bl-blink{ animation:bl-blink 2.4s steps(1) infinite; }
     .bn-stage .bl-lightsout{ animation:bl-lightsout 12s linear infinite; }
     .bn-stage .bl-cross{ animation:bl-cross 24s linear infinite; }
@@ -24601,6 +24606,11 @@
   @keyframes bl-out{ 0%{ transform:scale(.18); opacity:0; } 7%{ opacity:1; } 70%{ opacity:.7; } 100%{ transform:scale(1); opacity:0; } }
   @keyframes bl-rise{ from{ transform:translateY(0); } to{ transform:translateY(-50%); } }
   @keyframes bl-sweep{ from{ transform:rotate(-14deg); } to{ transform:rotate(14deg); } }
+  @keyframes bl-wink{ 0%,86%,89.5%,92%,95%,100%{ opacity:0; } 87%,88.5%,93%,94%{ opacity:1; } }
+  @keyframes bl-beacon{ 0%{ transform:scaleX(1); opacity:1; animation-timing-function:ease-in; } 25%{ transform:scaleX(0); opacity:.4; animation-timing-function:ease-out; }
+                        50%{ transform:scaleX(-1); opacity:.85; animation-timing-function:ease-in; } 75%{ transform:scaleX(0); opacity:.2; animation-timing-function:ease-out; }
+                        100%{ transform:scaleX(1); opacity:1; } }
+  @keyframes bl-beaconflash{ 0%,17%,33%,100%{ transform:scale(.6); opacity:.35; } 25%{ transform:scale(1.5); opacity:1; } 70%,80%{ transform:scale(.5); opacity:.2; } }
   @keyframes bl-blink{ 0%{ opacity:1; } 12%{ opacity:.12; } 100%{ opacity:.12; } }
   /* Lights Out's windows: on, out for a while, back on - the same at
      both ends, so the loop has no seam */
@@ -84537,7 +84547,9 @@ const BANNER_EPIC = ["tests500", "hundos250", "study50", "correct5000", "level80
                      /* build 313: the secret flare characters' banners */
                      "flare_void", "flare_umbra", "flare_horizon", "flare_genesis",
                      /* (384.135) every badge in the academy */
-                     "fullcase"];
+                     "fullcase",
+                     /* (384.156) */
+                     "correct25000", "retake250", "daily30", "late10", "late25"];
 /* ONLY THE TOP OF EACH LADDER MOVES (build 241): "ensure the animation is
    only for the coolest ones and the hardest ones in its kind". Thunderhead
    (the Game ladder), Koi Pond (tests), Sky Temple (hundos), Supernova (the
@@ -84572,7 +84584,9 @@ const BANNER_ANIMATED = ["tests250", "tests500", "hundos250", "adept_rank", "eli
                          /* (384.114) Fire Code's Completionist */
                          "completionist",
                          /* (384.135) the academy's Full Case: every badge */
-                         "fullcase"];
+                         "fullcase",
+                         /* (384.156) the new rungs: each the middle or the top of its track */
+                         "correct25000", "retake250", "daily30", "late10", "late25"];
 /* BUILD 384 r24: "why barely any of them animate?" Fire Code's three first rungs (Certified, Squared Away, Mutual Aid) were held
    still by the academy's rule above and nothing else was wrong with them, so in Fire Code every banner moves. The academy keeps
    its still first rungs: this list is read only when the page is Fire Code (IFC_ART_ON). */
@@ -84662,6 +84676,19 @@ const BANNERS = [
      store.lifetime.correct, which every mode adds to. */
   { id: "correct10000", name: "Myriad",
     label: "Answer 10,000 questions correctly", have: () => ((store.lifetime && store.lifetime.correct) || 0), need: 10000 },
+  /* (384.156) THE NEW RUNGS OF THE TRACKS. Madison: "if you need to add characters or banners do that too" / the late-night one "is
+     easy. Maybe you can add a couple challenges for that?" Each reads the counter its track does, so it is the next step up the
+     same count (unlockTrackSpec). Galaxy is Right Answers' third: the same store.lifetime.correct Star Trails and Myriad read. */
+  { id: "correct25000", name: "Galaxy",
+    label: "Answer 25,000 questions correctly", have: () => ((store.lifetime && store.lifetime.correct) || 0), need: 25000 },
+  /* Lighthouse, Retakes' second: the count the Masked One / Smoke Diver reads (retakeDistinctCount - different questions, each
+     once). 250, under the 300 keys an account keeps, so a count once reached stays reached. */
+  { id: "retake250", name: "Lighthouse",
+    label: "Retake 250 missed questions", have: () => retakeDistinctCount(), need: 250,
+    note: "Answer a question you missed in an earlier Drill or test again, in a Drill or through Retake missed questions. Each question counts once." },
+  /* Daybreak, Daily Questions' second: the count the Detective / Inspector reads (dailyCorrectCount) */
+  { id: "daily30", name: "Daybreak",
+    label: "Answer 30 daily questions correctly", have: () => dailyCorrectCount(), need: 30 },
   /* Hall of Fame (every badge) was here until build 284: "Remove the
      hall of fame banner as well". store.starfallKept, which it read,
      stays defaulted and unread. */
@@ -84682,6 +84709,13 @@ const BANNERS = [
     label: "Earn " + LATE_HUNDOS + " hundos between 8 PM and midnight", have: () => Math.min(lateHundosOf(), LATE_HUNDOS), need: LATE_HUNDOS,
     /* not one night (build 324): the count adds up and never resets - said,
        because "between 8 PM and midnight" reads like a single evening */
+    note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
+  /* (384.156) After Dark's second and third rungs: the same lateHundos count Lights Out reads */
+  { id: "late10", name: "Night Owl",
+    label: "Earn 10 hundos between 8 PM and midnight", have: () => lateHundosOf(), need: 10,
+    note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
+  { id: "late25", name: "Midnight Express",
+    label: "Earn 25 hundos between 8 PM and midnight", have: () => lateHundosOf(), need: 25,
     note: "A hundo counts if its test finishes between 8 PM and midnight. They add up over as many evenings as it takes." },
   { id: "exam100", name: "Phoenix",
     label: "Ace " + PHOENIX_UNIT_RUN + " different units in a row",
@@ -84822,8 +84856,9 @@ function earnedBannerSet(){ return new Set(BANNERS.filter(b => bannerEarned(b.id
    Everything is worked out when it is read (unlockTrackView), so there is nothing to default, migrate or merge except the rim
    you WEAR (store.rim, a pick like store.banner: applyLoadedData defaults it and wornRim() checks it is held). */
 var UNLOCK_RIM_COLOR = { acc: "#FF6B5E", ans: "#4FB8FF", hun: "#3DDC97", gold: "#F5C84A" };
-var UNLOCK_TRACK_TITLE = { acc: "Accuracy", hun: "Hundos", study: "Study Time", ans: "Answers", vr: "Virtual Room" };
-var UNLOCK_TRACK_ORDER = ["acc", "hun", "study", "ans", "vr"];
+var UNLOCK_TRACK_TITLE = { ans: "Right Answers", hun: "Hundos", night: "After Dark", study: "Study Time", tests: "Full Tests", retake: "Retakes",
+                          daily: "Daily Questions", vr: "Virtual Room", flare: "Secret Flares", rank: "Ranks" };
+var UNLOCK_TRACK_ORDER = ["ans", "hun", "night", "study", "tests", "retake", "daily", "vr", "flare", "rank"];
 var VR_WINS_TOP = VR_WINS_TOP_N;
 /* The rims. `goal` is a new tier's own count; a gold rim's is "every tier of its track" and Mastery's "every gold rim". */
 function unlockRimDefs(){
@@ -84853,32 +84888,87 @@ function unlockRimDefs(){
    tables when read: AVATAR_DISPLAY_NAME, bannerDef().name, hundoFxDef().name). */
 function unlockTrackSpec(){
   const ifc = window.NOVA_CLASS === "ifc";
-  const c = id => ({ k: "char", id }), b = id => ({ k: "banner", id }), f = id => ({ k: "fx", id }), r = id => ({ k: "rim", id });
-  /* (384.136) NO RIMS. Madison: "Remove the rims". The tiers that were a rim (Accuracy's run, Answers' 1,000, Fire Code's 150
-     hundos) are gone, the last tier of each track is its banner alone (no gold rim), and there is no Mastery capstone. The tracks
-     never went live, so no saved progress or published tier code is affected. */
-  void r;
+  const c = id => ({ k: "char", id }), b = id => ({ k: "banner", id }), f = id => ({ k: "fx", id }), th = id => ({ k: "theme", id });
+  /* (384.156) EVERY TRACK COUNTS ONE THING, AND ITS GOALS ONLY GO UP. Madison: "You shouldn't be able to have unlocked number 4 in
+     the tier if you still need 3 though?" / "you shouldn't be able to unlock tier 4 till you have tiers 1-3 ... if that means we
+     need to change what the challenges are then do that" / "a set of the tiers is right answers, answered questions, retake
+     questions, daily questions maybe? ... a tier category for the secret flares". The five tracks of 384.120 put unrelated rules
+     side by side (Accuracy was a retake count, a hundo day, a run and a unit streak), so tier 4 could be held before tier 3. Now
+     a track is ONE counter and each tier asks for more of it than the one before, so holding a tier means holding every tier
+     before it - by the numbers, with nothing locked and nothing stored. Every item keeps its own rule word for word (nobody loses
+     anything they hold); an item whose rule is a one-off of its own is a Feat. The counters:
+       Right Answers    store.lifetime.correct        Star Trails 5,000, Myriad 10,000, Galaxy 25,000 (new)
+       Hundos           hundosOf()                    the effects and Summit / Sky Temple, already in order
+       After Dark       lateHundosOf()                Lights Out 3, Night Owl 10 and Midnight Express 25 (both new)
+       Study Time       studyHoursTotal()             Hacker 25 h, Midnight Oil 35 h, Midnight Skyline 60 h
+       Full Tests       fullTestsOf()                 Northern Lights 100, Sakura 250
+       Retakes          retakeDistinctCount()         the Masked One 100, Lighthouse 250 (new)
+       Daily Questions  dailyCorrectCount()           the Detective 10, Daybreak 30 (new)
+       Virtual Room     store.vrWins                  the Clown 3, Pennants 10
+       Secret Flares    the flares found, in order    Void 3, Umbra 4, Horizon 5, Genesis 6 (the hunt only ever looks for the first
+                                                      colour still missing), each with its banner
+       Ranks            the rank ladder               each rank's character and theme, and the top three's banners
+     A tier's own extra rewards (a theme, a flare's banner) are held under the same rule as its lead. Fire Code has the same
+     tracks with its own items, names and numbers. */
   const hun = ifc
     ? [[f("fireworks")], [f("underwater")], [f("bubbles")], [f("ufo"), b("hundos100")], [b("hundos250")]]
     : [[f("fireworks")], [f("underwater")], [b("hundos100")], [f("bubbles")], [f("ufo")], [b("hundos250")]];
-  const study = ifc
-    ? [[c("valkyrie")], [c("detective")], [c("timekeeper")], [c("hacker")], [b("study50")], [b("study60")]]
-    : [[c("valkyrie")], [c("detective")], [c("hacker")], [c("timekeeper")], [b("study50")], [b("study60")]];
-  return [
-    { key: "acc", tiers: [[c("masked")], [c("astronaut")], [c("marksman")], [b("exam100")]] },
+  const ranks = TIER_ORDER_FULL.map(t => {
+    const ch = AVATAR_CHARACTERS.find(x => x.unlock === t && !x.retired && !x.legacy);
+    const list = [];
+    if(ch) list.push(c(ch.id));
+    if(TIER_UNLOCKS[t] && ACCENTS.indexOf(t) >= 0) list.push(th(t));
+    const bn = BANNERS.find(x => x.rank === t);
+    if(bn) list.push(b(bn.id));
+    return list;
+  }).filter(l => l.length);
+  const flares = [["voidwalker", "flare_void"], ["umbra", "flare_umbra"], ["singularity", "flare_horizon"], ["genesis", "flare_genesis"]]
+    .filter(x => AVATAR_CHARACTERS.some(d => d.id === x[0] && !d.retired)).map(x => bannerDef(x[1]) ? [c(x[0]), b(x[1])] : [c(x[0])]);
+  const out = [
+    { key: "ans", tiers: [[b("correct5000")], [b("correct10000")], [b("correct25000")]] },
     { key: "hun", tiers: hun },
-    { key: "study", tiers: study },
-    { key: "ans", tiers: [[b("correct5000")], [b("tests100")], [c("ronin")], [b("correct10000")], [b("tests250")]] },
-    { key: "vr", tiers: [[b("tests500")], [c("hive")], [c("poseidon")], [c("clown")], [b("vr50")], [b("vrtop10")]] }
+    { key: "night", tiers: [[b("early10")], [b("late10")], [b("late25")]] },
+    { key: "study", tiers: [[c("hacker")], [b("study50")], [b("study60")]] },
+    { key: "tests", tiers: [[b("tests100")], [b("tests250")]] },
+    { key: "retake", tiers: [[c("masked")], [b("retake250")]] },
+    { key: "daily", tiers: [[c("detective")], [b("daily30")]] },
+    { key: "vr", tiers: [[c("clown")], [b("vrtop10")]] },
+    { key: "flare", tiers: flares },
+    { key: "rank", tiers: ranks }
   ];
+  /* a tier whose lead this class does not have is left out, never shown as a hole */
+  const has = it => it.k === "banner" ? !!bannerDef(it.id) : it.k === "char" ? AVATAR_CHARACTERS.some(d => d.id === it.id && !d.retired)
+    : it.k === "fx" ? !!hundoFxDef(it.id) : it.k === "theme" ? ACCENTS.indexOf(it.id) >= 0 : true;
+  return out.map(t => ({ key: t.key, tiers: t.tiers.map(l => l.filter(has)).filter(l => l.length) })).filter(t => t.tiers.length);
 }
-/* One-offs kept as they are, with their rarity shown (Zeus is the academy's only; Fire Code has no weekly board). */
+/* THE FEATS (384.156): every reward whose rule is a one-off of its own - a run, a day, a streak, a match, a friend count - so it
+   sits on no ladder. Each keeps its rule word for word. Zeus and Full Case are the academy's only. */
 function unlockFeatSpec(){
   const out = [];
-  if(AVATAR_CHARACTERS.some(c => c.id === "zeus" && !c.retired)) out.push({ k: "char", id: "zeus" });
-  if(bannerDef("early10")) out.push({ k: "banner", id: "early10" });
-  if(bannerDef(FULLCASE_ID)) out.push({ k: "banner", id: FULLCASE_ID });   /* (384.135) the academy's Full Case */
+  const ch = id => { if(AVATAR_CHARACTERS.some(c => c.id === id && !c.retired)) out.push({ k: "char", id }); };
+  const bn = id => { if(bannerDef(id)) out.push({ k: "banner", id }); };
+  ch("zeus");
+  ch("valkyrie"); ch("timekeeper");
+  ch("marksman"); ch("astronaut"); bn("exam100"); ch("ronin");
+  ch("poseidon"); ch("hive"); bn("vr50"); bn("tests500");
+  bn("level80");
+  if(typeof FULLCASE_ID !== "undefined") bn(FULLCASE_ID);   /* (384.135) the academy's Full Case */
   return out;
+}
+/* (384.156) a rank's goal on its tier: "Reach Silver rank", and how far along - level and badges, the two numbers the rank asks
+   for, the bar the lesser of the two shares (the Ranks tab's own rule, TIER_UNLOCKS) */
+function rankGoalOf(tier, o){
+  const rule = TIER_UNLOCKS[tier];
+  if(!rule) return o;
+  o.label = "Reach " + (RANK_DISPLAY_NAME[tier] || tier) + " rank";
+  if(o.held){ o.need = 1; o.have = 1; return o; }
+  let now = { level: 0, badges: 0 };
+  try{ now = tierProgressNow(); }catch(e){}
+  const lv = Math.min(1, (Number(now.level) || 0) / Math.max(1, rule.level || 1)), bd = Math.min(1, (Number(now.badges) || 0) / Math.max(1, rule.badges || 1));
+  o.need = 100; o.have = Math.floor(Math.min(lv, bd) * 100);
+  o.countText = "Level " + Math.min(Number(now.level) || 0, rule.level) + " / " + rule.level + " · " +
+    Math.min(Number(now.badges) || 0, rule.badges) + " / " + rule.badges + (rule.badges === 1 ? " badge" : " badges");
+  return o;
 }
 /* One reward, read through its own check. { k, id, name, label, have, need, held, kind } - `have` clamped to `need`. */
 function unlockItemState(it, rims){
@@ -84890,6 +84980,12 @@ function unlockItemState(it, rims){
       o.name = AVATAR_DISPLAY_NAME[it.id] || it.id;
       o.held = !!def && !isLockedCharacter(it.id);
       if(feat){ o.label = feat.label; o.need = Number(feat.need) || 1; o.have = Math.min(Number(feat.have()) || 0, o.need); }
+      else if(def && def.unlock) rankGoalOf(def.unlock, o);
+    } else if(it.k === "theme"){
+      /* (384.156) a rank's theme, on the Ranks track: held when the rank is (isLockedAccent, the check Customize uses) */
+      o.name = (ACCENT_DISPLAY_NAME[it.id] || it.id) + " theme";
+      o.held = !isLockedAccent(it.id);
+      rankGoalOf(it.id, o);
     } else if(it.k === "banner"){
       const d = bannerDef(it.id);
       if(d){ o.name = d.name; o.label = d.label; o.need = Number(d.need) || 1; o.have = Math.min(Number(d.have()) || 0, o.need); }
@@ -84919,7 +85015,8 @@ function unlockTrackView(){
       const rewards = list.map(it => unlockItemState(it, rims));
       const lead = rewards[0];
       if(lead.k === "rim") lead.held = !!lead.goalMet && allBefore;
-      const held = !!lead.held;
+      /* (384.156) in order: a tier reads held only with every tier before it (by the numbers it always is; this is the guard) */
+      const held = !!lead.held && allBefore;
       tiers.push({ n: j + 1, goldTier: j === t.tiers.length - 1, rewards, lead, held });
       allBefore = allBefore && held;
     });
@@ -84957,8 +85054,9 @@ function wornRim(view){
    not held in each track goes before later ones of the same track at the same share. */
 function unlockNextUp(view, n){
   const v = view || unlockTrackView(), list = [];
+  /* (384.156) a track is done in order, so only its NEXT tier is up next (a later one is further along the same count) */
   v.tracks.forEach(t => t.tiers.forEach(x => {
-    if(x.held) return;
+    if(x.held || x !== t.next) return;
     const it = x.lead;
     let have = it.have, need = it.need;
     /* a rim whose own count is met waits on the tiers before it: that is what is left */
@@ -84980,17 +85078,25 @@ function unlockNextUp(view, n){
    and the gold name it supports; it is display only and never a grant - nothing anybody holds is read from a row. */
 function unlockTrackCode(view){
   const v = view || unlockTrackView();
-  const hex = n => ("0" + (n & 255).toString(16)).slice(-2);
-  let s = "1-";
-  v.tracks.forEach(t => { let m = 0; t.tiers.forEach((x, j) => { if(x.held) m |= 1 << j; }); s += hex(m); });
-  let fm = 0; v.feats.forEach((it, j) => { if(it.held) fm |= 1 << j; });
-  return s + hex(fm);
+  const hex = (n, w) => ("0000" + (n >>> 0).toString(16)).slice(-w);
+  /* (384.156) "2-": one pair a track (ten tracks), then "-" and four for the Feats (up to sixteen). A "1-" code (384.120's five
+     tracks) is from an older build and is read as no code: its tracks are not these, and its row writes a "2-" one on its next push. */
+  let s = "2-";
+  v.tracks.forEach(t => { let m = 0; t.tiers.forEach((x, j) => { if(x.held) m |= 1 << j; }); s += hex(m & 255, 2); });
+  let fm = 0; v.feats.forEach((it, j) => { if(it.held && j < 16) fm |= 1 << j; });
+  return s + "-" + hex(fm, 4);
 }
-/* a published code, read: { tracks: [mask x5], feats: mask } or null when it is not one */
+/* a published code, read: { tracks: [mask per track], feats: mask } or null when it is not one of this build's (its track count
+   must be this class's) */
 function parseUnlockTrackCode(s){
-  if(typeof s !== "string" || !/^1-[0-9a-f]{12}$/.test(s)) return null;
-  const n = i => parseInt(s.substr(2 + i * 2, 2), 16);
-  return { tracks: [n(0), n(1), n(2), n(3), n(4)], feats: n(5) };
+  if(typeof s !== "string") return null;
+  const m = /^2-((?:[0-9a-f]{2}){1,16})-([0-9a-f]{4})$/.exec(s);
+  if(!m) return null;
+  const tracks = [];
+  for(let i = 0; i < m[1].length; i += 2) tracks.push(parseInt(m[1].substr(i, 2), 16));
+  let n = -1; try{ n = unlockTrackSpec().length; }catch(e){}
+  if(n >= 0 && tracks.length !== n) return null;
+  return { tracks, feats: parseInt(m[2], 16) };
 }
 var unlockTrackMemo = null;
 /* the code and the worn rim for a row, worked out at most once a minute for the same numbers (a row is built on every push) */
@@ -85999,6 +86105,333 @@ const BANNER_ART = {
           '<g transform="translate(0 ' + (2 * HZ + 2) + ') scale(1 -1)" opacity=".2">' + near + tower + '</g>' + glints +
           '<rect x="-10" y="' + (HZ + 1) + '" width="500" height="50" fill="url(#' + u + 'wfade)"/>' },
       { svg: ripples, cls: "bl-tw", style: "animation-duration:1.8s" }
+    ];
+  },
+  /* ---- THE NEW RUNGS (384.156) ----
+     Five banners for the tracks' new tiers (see BANNERS and unlockTrackSpec), drawn the way every layered banner is: a 480 x 180
+     scene, back to front, each moving part its own box on the compositor (transform / opacity only, no svg filter), resting at the
+     picture when it is still (Reduce motion, the locked preview). The subject sits clear of the bottom middle, where a Profile's
+     character circle covers the cover. */
+  /* GALAXY - Right Answers' third rung, 25,000 right: past Star Trails and Myriad, a whole spiral galaxy, tilted, its arms of
+     stars in blue, violet and rose round a gold core, a dust lane across it, two far galaxies beside. Moving: the core breathes, the
+     arms' brightest knots and the field twinkle, a meteor now and then. */
+  correct25000(u){
+    const rnd = bnRand(25000);
+    const st = bnStarsSplit(rnd, 120, 180);
+    const CX = 268, CY = 72, TILT = .36, ROT = -14 * Math.PI / 180;
+    const P = (x, y) => { const yy = y * TILT; return [CX + x * Math.cos(ROT) - yy * Math.sin(ROT), CY + x * Math.sin(ROT) + yy * Math.cos(ROT)]; };
+    const cols = ["#FFE7B8", "#FFD0E8", "#E2B6FF", "#B9A6FF", "#9FC2FF", "#7FB2FF"];
+    let arms = "", knots = "";
+    for(let arm = 0; arm < 2; arm++){
+      for(let i = 0; i < 260; i++){
+        const t = i / 260, th = arm * Math.PI + t * 3.4 * Math.PI, r = 10 + t * 150;
+        const sp = 4 + t * 16;
+        const x = Math.cos(th) * r + (rnd() - .5) * sp, y = Math.sin(th) * r + (rnd() - .5) * sp;
+        const [px, py] = P(x, y);
+        const c = cols[Math.min(cols.length - 1, Math.floor(t * cols.length + rnd() * 1.2))];
+        const rr = .35 + rnd() * (1.1 - t * .5);
+        const dot = '<circle cx="' + bnF(px) + '" cy="' + bnF(py) + '" r="' + bnF(rr) + '" fill="' + c + '" opacity="' + bnF(.35 + rnd() * .6) + '"/>';
+        if(rnd() < .08) knots += '<circle cx="' + bnF(px) + '" cy="' + bnF(py) + '" r="' + bnF(rr + .5) + '" fill="#FFFFFF" opacity=".9"/>'; else arms += dot;
+      }
+    }
+    /* a haze of the arms: soft ellipses along them */
+    let haze = "";
+    for(let arm = 0; arm < 2; arm++) for(let i = 0; i < 18; i++){
+      const t = i / 18, th = arm * Math.PI + t * 3.4 * Math.PI, r = 14 + t * 140;
+      const [px, py] = P(Math.cos(th) * r, Math.sin(th) * r);
+      haze += '<ellipse cx="' + bnF(px) + '" cy="' + bnF(py) + '" rx="' + bnF(14 + t * 10) + '" ry="' + bnF((14 + t * 10) * TILT) + '" fill="url(#' + u + 'arm)" transform="rotate(-14 ' + bnF(px) + ' ' + bnF(py) + ')" opacity="' + bnF(.55 - t * .3) + '"/>';
+    }
+    const far = (x, y, w, a, c) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + w + '" ry="' + bnF(w * .38) + '" fill="url(#' + u + c + ')" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#02030C"], [0.5, "#0A0A26"], [1, "#170E33"]]) +
+      bnRad(u + "disk", [[0, "#FFE9C4", 0.55], [0.25, "#D9A8FF", 0.28], [0.6, "#6E7CFF", 0.12], [1, "#6E7CFF", 0]]) +
+      bnRad(u + "core", [[0, "#FFFFFF", 1], [0.18, "#FFF1D0", 0.95], [0.45, "#FFC98A", 0.45], [1, "#FF9A6A", 0]]) +
+      bnRad(u + "arm", [[0, "#C9B6FF", 0.5], [1, "#C9B6FF", 0]]) +
+      bnRad(u + "fg1", [[0, "#FFE2C0", 0.8], [1, "#9F8CFF", 0]]) +
+      bnRad(u + "fg2", [[0, "#CFE4FF", 0.7], [1, "#6E9CFF", 0]]) +
+      bnRad(u + "neb", [[0, "#5B2C8A", 0.35], [1, "#5B2C8A", 0]]) +
+      '</defs>';
+    const [dx1, dy1] = P(-60, -6), [dx2, dy2] = P(60, 6);
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' +
+          '<ellipse cx="90" cy="140" rx="140" ry="60" fill="url(#' + u + 'neb)"/><ellipse cx="420" cy="30" rx="120" ry="50" fill="url(#' + u + 'neb)"/>' + st.still +
+          far(60, 38, 16, 28, "fg1") + far(430, 140, 12, -20, "fg2") + far(452, 52, 7, 40, "fg1") },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      { svg: '<ellipse cx="' + CX + '" cy="' + CY + '" rx="190" ry="' + bnF(190 * TILT) + '" fill="url(#' + u + 'disk)" transform="rotate(-14 ' + CX + ' ' + CY + ')"/>' + haze + arms +
+          /* the dust lane across the near side of the core */
+          '<path d="M' + bnF(dx1) + ' ' + bnF(dy1 + 4) + ' Q' + CX + ' ' + bnF(CY + 9) + ' ' + bnF(dx2) + ' ' + bnF(dy2 + 1) + '" stroke="#140C24" stroke-width="2" fill="none" opacity=".32" stroke-linecap="round"/>' },
+      { svg: knots, cls: "bl-tw", style: "animation-duration:2.6s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="30" fill="url(#' + u + 'core)"/>', box: [CX - 30, CY - 30, 60, 60], o: [CX, CY], cls: "bl-breathe", style: "animation-duration:5s" },
+      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="3.2" fill="#FFFFFF"/>' },
+      { svg: '<path d="M470 8 L420 40" stroke="url(#' + u + 'met)" stroke-width="1.4" stroke-linecap="round"/><defs>' + bnLin(u + "met", [[0, "#FFFFFF", 0], [1, "#FFFFFF", 0.95]], 0, 0, 1, 1) + '</defs>',
+        box: [400, 0, 80, 50], cls: "bl-meteor", style: "opacity:0;animation-duration:9s;animation-delay:-3s" }
+    ];
+  },
+  /* NIGHT OWL - After Dark's second rung, 10 hundos between 8 PM and midnight. A pine forest under a full moon, and on the bare
+     branch reaching in from the right, an owl awake with you, its eyes lit. Moving: the owl blinks now and then, fireflies drift
+     over the trees, the moon's light breathes, the stars twinkle, mist slides along the treeline. */
+  late10(u){
+    const rnd = bnRand(1010);
+    const st = bnStarsSplit(rnd, 80, 120);
+    const MX = 96, MY = 50, HZ = 140;
+    const pines = (x0, x1, base, hMin, hMax, fill) => {
+      let out = "", x = x0;
+      while(x < x1){
+        const h = hMin + rnd() * (hMax - hMin), w = h * (.42 + rnd() * .1), cx = x + w / 2;
+        let d = "";
+        /* three tiers of branches, each a triangle a little narrower and higher, and a short trunk */
+        for(let k = 0; k < 3; k++){
+          const yb = base - h * (.08 + k * .27), yt = base - h * (.5 + k * .25), ww = w * (1 - k * .24) / 2;
+          d += "M" + bnF(cx - ww) + " " + bnF(yb) + " L" + bnF(cx) + " " + bnF(Math.max(yt, base - h)) + " L" + bnF(cx + ww) + " " + bnF(yb) + " Z ";
+        }
+        d += "M" + bnF(cx - w * .05) + " " + bnF(base) + " L" + bnF(cx - w * .05) + " " + bnF(base - h * .1) + " L" + bnF(cx + w * .05) + " " + bnF(base - h * .1) + " L" + bnF(cx + w * .05) + " " + bnF(base) + " Z";
+        out += '<path d="' + d + '" fill="' + fill + '"/>';
+        x += w * (.5 + rnd() * .45);
+      }
+      return out;
+    };
+    const far = pines(-10, 490, HZ - 4, 18, 34, "url(#" + u + "far)");
+    const mid = pines(-14, 494, HZ + 8, 26, 50, "url(#" + u + "mid)");
+    const near = pines(-20, 170, 186, 70, 104, "#04060E") + pines(330, 500, 186, 60, 92, "#04060E");
+    /* the branch, from the right edge */
+    const branch = '<path d="M492 96 C450 92 420 99 392 95 C372 92 352 96 330 100 C322 101 316 99 310 101 L311 104 C330 104 352 101 372 100 C398 102 430 101 492 104 Z" fill="#06070F"/>' +
+      '<path d="M352 98 C346 88 340 84 332 80 L334 79 C343 83 349 88 355 97 Z" fill="#06070F"/>' +
+      '<path d="M430 100 C438 110 446 114 456 118 L455 120 C444 116 436 111 427 101 Z" fill="#06070F"/>' +
+      '<path d="M392 95 C392 93 393 91 395 90" stroke="#9FB4FF" stroke-width=".7" fill="none" opacity=".35"/>';
+    /* the owl, sitting on the branch at OX */
+    const OX = 392, OY = 94;
+    const owl = '<path d="M' + (OX - 15) + ' ' + OY + ' C' + (OX - 19) + ' ' + (OY - 18) + ' ' + (OX - 17) + ' ' + (OY - 34) + ' ' + (OX - 12) + ' ' + (OY - 42) +
+        ' L' + (OX - 13) + ' ' + (OY - 52) + ' L' + (OX - 6) + ' ' + (OY - 45) + ' C' + (OX - 2) + ' ' + (OY - 46) + ' ' + (OX + 2) + ' ' + (OY - 46) + ' ' + (OX + 6) + ' ' + (OY - 45) +
+        ' L' + (OX + 13) + ' ' + (OY - 52) + ' L' + (OX + 12) + ' ' + (OY - 42) + ' C' + (OX + 17) + ' ' + (OY - 34) + ' ' + (OX + 19) + ' ' + (OY - 18) + ' ' + (OX + 15) + ' ' + OY + ' Z" fill="url(#' + u + 'owl)"/>' +
+      /* the moonlit rim on its left side */
+      '<path d="M' + (OX - 15) + ' ' + (OY - 2) + ' C' + (OX - 19) + ' ' + (OY - 18) + ' ' + (OX - 17) + ' ' + (OY - 34) + ' ' + (OX - 12) + ' ' + (OY - 42) + '" stroke="#B9C8FF" stroke-width="1" fill="none" opacity=".45"/>' +
+      /* the face disc and the breast's markings */
+      '<ellipse cx="' + OX + '" cy="' + (OY - 34) + '" rx="12.5" ry="9.5" fill="#2A2438"/>' +
+      '<path d="M' + (OX - 8) + ' ' + (OY - 18) + ' q2 -2 4 0 M' + (OX - 2) + ' ' + (OY - 15) + ' q2 -2 4 0 M' + (OX + 4) + ' ' + (OY - 18) + ' q2 -2 4 0 M' + (OX - 5) + ' ' + (OY - 10) + ' q2 -2 4 0 M' + (OX + 1) + ' ' + (OY - 8) + ' q2 -2 4 0" stroke="#4A4060" stroke-width="1" fill="none"/>' +
+      '<path d="M' + (OX - 1.6) + ' ' + (OY - 31) + ' L' + OX + ' ' + (OY - 27) + ' L' + (OX + 1.6) + ' ' + (OY - 31) + ' Z" fill="#D9A45A"/>' +
+      /* feet on the branch */
+      '<path d="M' + (OX - 6) + ' ' + (OY + 1) + ' l-2 2 M' + (OX - 6) + ' ' + (OY + 1) + ' l1 2.5 M' + (OX + 6) + ' ' + (OY + 1) + ' l2 2 M' + (OX + 6) + ' ' + (OY + 1) + ' l-1 2.5" stroke="#D9A45A" stroke-width="1.2" stroke-linecap="round"/>';
+    const eye = x => '<circle cx="' + x + '" cy="' + (OY - 35) + '" r="4.6" fill="url(#' + u + 'eye)"/><circle cx="' + x + '" cy="' + (OY - 35) + '" r="2" fill="#120A04"/><circle cx="' + (x - 1.1) + '" cy="' + (OY - 36.3) + '" r=".8" fill="#FFFFFF"/>';
+    const lid = x => '<circle cx="' + x + '" cy="' + (OY - 35) + '" r="5" fill="#2A2438"/><path d="M' + (x - 4.6) + ' ' + (OY - 35) + ' Q' + x + ' ' + (OY - 33) + ' ' + (x + 4.6) + ' ' + (OY - 35) + '" stroke="#5A4E74" stroke-width=".9" fill="none"/>';
+    const flies = [];
+    for(let i = 0; i < 9; i++){
+      const x = 20 + rnd() * 440, y = 108 + rnd() * 50;
+      if(x > 170 && x < 310 && y > 116) continue;
+      flies.push({ svg: '<circle cx="' + bnF(x) + '" cy="' + bnF(y) + '" r="3.2" fill="url(#' + u + 'fly)"/><circle cx="' + bnF(x) + '" cy="' + bnF(y) + '" r=".8" fill="#F4FFB0"/>',
+        box: [x - 4, y - 4, 8, 8], cls: "bl-mote", style: "animation-duration:" + bnF(5 + rnd() * 4) + "s;animation-delay:-" + bnF(rnd() * 6) + "s" });
+    }
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03050F"], [0.5, "#0B1232"], [0.85, "#1C2456"], [1, "#2A2C62"]]) +
+      bnRad(u + "mglow", [[0, "#E6EDFF", 0.55], [0.35, "#9FB4FF", 0.18], [1, "#9FB4FF", 0]]) +
+      bnRad(u + "moon", [[0, "#FFFDF2"], [0.75, "#EDEBDA"], [1, "#CFCDBE"]], "42%", "40%", "62%") +
+      bnLin(u + "far", [[0, "#1A2250"], [1, "#141A3E"]]) +
+      bnLin(u + "mid", [[0, "#0D1230"], [1, "#090C20"]]) +
+      bnLin(u + "owl", [[0, "#3A3150"], [0.6, "#241E34"], [1, "#16121F"]]) +
+      bnRad(u + "eye", [[0, "#FFE9A0"], [0.6, "#FFC23A"], [1, "#E08A18"]]) +
+      bnRad(u + "fly", [[0, "#E8FF8A", 0.9], [1, "#E8FF8A", 0]]) +
+      bnLin(u + "mist", [[0, "#9FB4FF", 0], [0.5, "#9FB4FF", 0.14], [1, "#9FB4FF", 0]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
+      { svg: '<circle cx="' + MX + '" cy="' + MY + '" r="70" fill="url(#' + u + 'mglow)"/>', box: [MX - 70, MY - 70, 140, 140], o: [MX, MY], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="' + MX + '" cy="' + MY + '" r="21" fill="url(#' + u + 'moon)"/>' +
+          '<circle cx="' + (MX - 6) + '" cy="' + (MY - 4) + '" r="4" fill="#D8D5C2" opacity=".6"/><circle cx="' + (MX + 7) + '" cy="' + (MY + 5) + '" r="5.5" fill="#D8D5C2" opacity=".5"/><circle cx="' + (MX + 3) + '" cy="' + (MY - 9) + '" r="2.4" fill="#D8D5C2" opacity=".55"/>' },
+      { svg: far },
+      { svg: '<rect x="0" y="' + (HZ - 14) + '" width="960" height="16" fill="url(#' + u + 'mist)"/><rect x="480" y="' + (HZ - 14) + '" width="480" height="16" fill="url(#' + u + 'mist)"/>',
+        box: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:70s" },
+      { svg: mid },
+      ...flies,
+      { svg: near + branch + owl + eye(OX - 5.5) + eye(OX + 5.5) },
+      /* the owl's eyelids: at rest open (opacity 0), closing a moment now and then */
+      { svg: lid(OX - 5.5) + lid(OX + 5.5), box: [OX - 12, OY - 42, 24, 14], vb: [OX - 12, OY - 42, 24, 14], cls: "bl-wink", style: "opacity:0;animation-duration:6.5s" }
+    ];
+  },
+  /* MIDNIGHT EXPRESS - After Dark's third rung, 25 hundos between 8 PM and midnight. A night train crossing a stone viaduct between
+     mountains, every carriage lit, the headlight out in front, a crescent moon and the stars over it and the arches in the lake.
+     Moving: the train crosses, the signal on the viaduct blinks, the stars twinkle, the water's lights shimmer. */
+  late25(u){
+    const rnd = bnRand(2525);
+    const st = bnStarsSplit(rnd, 90, 100);
+    const DECK = 106, LAKE = 150;
+    const ridge = (y0, amp, n, fill, seed) => {
+      const r = bnRand(seed);
+      let d = "M-10 180 L-10 " + y0;
+      for(let i = 0; i <= n; i++){ const x = -10 + i * 500 / n; d += " L" + bnF(x) + " " + bnF(y0 - r() * amp); }
+      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
+    };
+    /* the viaduct: a deck, its parapet, and arches down to the lake */
+    let arches = "";
+    const AW = 40;
+    for(let x = -20; x < 500; x += AW){
+      arches += '<path d="M' + x + ' ' + (DECK + 6) + ' L' + (x + AW) + ' ' + (DECK + 6) + ' L' + (x + AW) + ' ' + (LAKE + 2) + ' L' + (x + AW - 7) + ' ' + (LAKE + 2) + ' L' + (x + AW - 7) + ' ' + (DECK + 24) +
+        ' A' + bnF(AW / 2 - 7) + ' ' + bnF(AW / 2 - 7) + ' 0 0 0 ' + (x + 7) + ' ' + (DECK + 24) + ' L' + (x + 7) + ' ' + (LAKE + 2) + ' L' + x + ' ' + (LAKE + 2) + ' Z" fill="url(#' + u + 'stone)"/>';
+    }
+    const deck = '<rect x="-10" y="' + DECK + '" width="500" height="7" fill="#2A2F4A"/><rect x="-10" y="' + (DECK - 3) + '" width="500" height="3" fill="#1C2036"/>' +
+      '<rect x="-10" y="' + DECK + '" width="500" height=".8" fill="#9FB4FF" opacity=".3"/>';
+    /* the train, drawn once at TX in a 1920-wide box that slides half its width, so one train crosses and the next is far behind */
+    const train = tx => {
+      let out = "";
+      const y = DECK - 15;
+      /* the locomotive, nose to the left */
+      out += '<path d="M' + tx + ' ' + (y + 13) + ' L' + tx + ' ' + (y + 6) + ' Q' + (tx + 2) + ' ' + y + ' ' + (tx + 14) + ' ' + y + ' L' + (tx + 44) + ' ' + y + ' L' + (tx + 44) + ' ' + (y + 13) + ' Z" fill="url(#' + u + 'loco)"/>' +
+        '<path d="M' + (tx + 4) + ' ' + (y + 5) + ' Q' + (tx + 6) + ' ' + (y + 2) + ' ' + (tx + 14) + ' ' + (y + 2) + ' L' + (tx + 18) + ' ' + (y + 2) + ' L' + (tx + 18) + ' ' + (y + 6) + ' Z" fill="#BFE3FF" opacity=".85"/>' +
+        '<rect x="' + tx + '" y="' + (y + 9) + '" width="44" height="1.4" fill="#E8402E"/>' +
+        '<circle cx="' + (tx + 1.6) + '" cy="' + (y + 10.5) + '" r="1.5" fill="#FFF6D8"/>';
+      for(let c = 0; c < 6; c++){
+        const x = tx + 47 + c * 40;
+        out += '<rect x="' + x + '" y="' + y + '" width="37" height="13" rx="1.5" fill="url(#' + u + 'car)"/>' +
+          '<rect x="' + x + '" y="' + (y + 9) + '" width="37" height="1.2" fill="#E8402E"/>';
+        for(let w = 0; w < 5; w++) out += '<rect x="' + (x + 3 + w * 6.8) + '" y="' + (y + 3) + '" width="4.6" height="4" rx=".6" fill="#FFD98A" opacity="' + bnF(.75 + rnd() * .25) + '"/>';
+      }
+      /* the headlight's beam out in front */
+      out += '<path d="M' + (tx + 1) + ' ' + (y + 10) + ' L' + (tx - 90) + ' ' + (y + 2) + ' L' + (tx - 90) + ' ' + (y + 18) + ' Z" fill="url(#' + u + 'beam)"/>';
+      return out;
+    };
+    /* the lake: the arches' shadow and the moon's column */
+    let col = "";
+    for(let y = LAKE + 4; y < 180; y += 3) col += '<rect x="' + bnF(400 - 6 - rnd() * 6) + '" y="' + y + '" width="' + bnF(8 + rnd() * 10) + '" height="1" fill="#E6EDFF" opacity="' + bnF(.2 + rnd() * .4) + '"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#03040E"], [0.55, "#0E1236"], [0.85, "#2A2358"], [1, "#46306A"]]) +
+      bnRad(u + "mglow", [[0, "#E6EDFF", 0.5], [0.35, "#9FB4FF", 0.16], [1, "#9FB4FF", 0]]) +
+      bnLin(u + "stone", [[0, "#22263E"], [1, "#12152A"]]) +
+      bnLin(u + "loco", [[0, "#3B4468"], [1, "#1E2440"]]) +
+      bnLin(u + "car", [[0, "#2E3658"], [1, "#1A2038"]]) +
+      bnLin(u + "beam", [[0, "#FFF6D8", 0], [1, "#FFF6D8", 0.55]], 0, 0, 1, 0) +
+      bnLin(u + "lake", [[0, "#16183A"], [1, "#05060F"]]) +
+      bnRad(u + "sig", [[0, "#FF3B3B", 0.8], [1, "#FF3B3B", 0]]) +
+      '<mask id="' + u + 'cres"><circle cx="400" cy="34" r="12" fill="#fff"/><circle cx="406" cy="30" r="10.5" fill="#000"/></mask>' +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
+      { svg: '<circle cx="400" cy="34" r="60" fill="url(#' + u + 'mglow)"/>', box: [340, -26, 120, 120], o: [400, 34], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="400" cy="34" r="12" fill="#FFFDF2" mask="url(#' + u + 'cres)"/>' },
+      { svg: ridge(78, 34, 9, "#1A1F46", 7) + ridge(96, 24, 13, "#11153A", 8) },
+      { svg: '<rect x="-10" y="' + LAKE + '" width="500" height="30" fill="url(#' + u + 'lake)"/>' +
+          '<g transform="translate(0 ' + (2 * LAKE + 4) + ') scale(1 -1)" opacity=".28">' + arches + '</g>' },
+      { svg: col, cls: "bl-shimmer", box: [380, LAKE, 40, 30], vb: [380, LAKE, 40, 30], o: [400, LAKE + 15], style: "animation-duration:2.2s" },
+      { svg: train(150) + train(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-slide", style: "animation-duration:26s" },
+      { svg: deck + arches },
+      /* the signal on its post at the viaduct's end */
+      { svg: '<rect x="452" y="' + (DECK - 22) + '" width="1.6" height="22" fill="#1C2036"/><rect x="449" y="' + (DECK - 27) + '" width="7.6" height="7" rx="1.5" fill="#0C0E1C"/>' },
+      { svg: '<circle cx="452.8" cy="' + (DECK - 23.5) + '" r="5" fill="url(#' + u + 'sig)"/><circle cx="452.8" cy="' + (DECK - 23.5) + '" r="1.5" fill="#FF6A6A"/>', box: [446, DECK - 30, 13, 13], cls: "bl-blink", style: "animation-duration:2.6s" }
+    ];
+  },
+  /* LIGHTHOUSE - Retakes' second rung, 250 missed questions answered again: the light that brings you back. A lighthouse on its
+     rocks at nightfall, the sea calm under the first stars, a boat out on it with its own small light. Moving: the beam turns (it
+     swings out, comes round at you in a flash, and goes behind), surf breathes on the rocks, the boat comes in, the stars twinkle. */
+  retake250(u){
+    const rnd = bnRand(250250);
+    const st = bnStarsSplit(rnd, 60, 90);
+    const HZ = 118, LX = 104, LY = 36;
+    let waves = "";
+    for(let y = HZ + 3; y < 180; y += 3.4){
+      const k = (y - HZ) / 62;
+      for(let i = 0; i < 9; i++){
+        const x = rnd() * 480, w = 6 + k * 22 + rnd() * 10;
+        waves += '<rect x="' + bnF(x) + '" y="' + bnF(y) + '" width="' + bnF(w) + '" height=".9" fill="#C9D6FF" opacity="' + bnF(.08 + rnd() * .2) + '"/>';
+      }
+    }
+    let path = "";
+    for(let y = HZ + 3; y < 180; y += 3) path += '<rect x="' + bnF(LX + 20 + rnd() * 30) + '" y="' + y + '" width="' + bnF(10 + rnd() * 18) + '" height="1" fill="#FFE3A0" opacity="' + bnF(.2 + rnd() * .35) + '"/>';
+    const rocks = '<path d="M-10 180 L-10 120 C10 112 30 114 46 106 C58 100 70 104 80 98 L132 98 C146 104 160 104 172 114 C186 120 200 126 214 140 C224 152 236 166 244 180 Z" fill="#0A0C18"/>' +
+      '<path d="M46 106 C58 100 70 104 80 98 L132 98 C146 104 160 104 172 114" stroke="#7F8FC8" stroke-width=".8" fill="none" opacity=".35"/>';
+    /* the tower: white with red bands, narrowing, a gallery and the lantern room */
+    const TB = 98, TT = 46, wB = 13, wT = 8.5;
+    const xAt = (y, s) => LX + s * (wT + (wB - wT) * (y - TT) / (TB - TT));
+    let bands = "";
+    for(let k = 0; k < 3; k++){
+      const y0 = TT + 6 + k * 16, y1 = y0 + 7;
+      bands += '<path d="M' + bnF(xAt(y0, -1)) + ' ' + y0 + ' L' + bnF(xAt(y0, 1)) + ' ' + y0 + ' L' + bnF(xAt(y1, 1)) + ' ' + y1 + ' L' + bnF(xAt(y1, -1)) + ' ' + y1 + ' Z" fill="#C8323A"/>';
+    }
+    const tower = '<path d="M' + (LX - wB) + ' ' + TB + ' L' + (LX - wT) + ' ' + TT + ' L' + (LX + wT) + ' ' + TT + ' L' + (LX + wB) + ' ' + TB + ' Z" fill="url(#' + u + 'tw)"/>' + bands +
+      '<rect x="' + (LX - 11) + '" y="' + (TT - 3) + '" width="22" height="3" fill="#20243C"/>' +
+      '<rect x="' + (LX - 6.5) + '" y="' + (LY - 6) + '" width="13" height="' + (TT - 3 - LY + 6) + '" fill="#1A1E34"/>' +
+      '<rect x="' + (LX - 5) + '" y="' + (LY - 4) + '" width="10" height="' + (TT - 5 - LY + 4) + '" fill="#FFE9A8"/>' +
+      '<path d="M' + (LX - 8) + ' ' + (LY - 6) + ' L' + LX + ' ' + (LY - 13) + ' L' + (LX + 8) + ' ' + (LY - 6) + ' Z" fill="#C8323A"/>' +
+      '<rect x="' + (LX - .6) + '" y="' + (LY - 17) + '" width="1.2" height="5" fill="#20243C"/>' +
+      '<rect x="' + (LX - 3) + '" y="' + (TB - 9) + '" width="6" height="9" rx="3" fill="#20243C"/>' +
+      '<rect x="' + (LX + 3) + '" y="' + (TT + 26) + '" width="2.4" height="3.4" fill="#FFE3A0" opacity=".85"/>';
+    const BL = 300;   /* the beam's length */
+    const beam = '<path d="M' + LX + ' ' + LY + ' L' + (LX + BL) + ' ' + (LY - 22) + ' L' + (LX + BL) + ' ' + (LY + 22) + ' Z" fill="url(#' + u + 'beam)"/>';
+    const boat = '<path d="M0 6 L22 6 L18 10 L4 10 Z" fill="#0A0C18"/><rect x="9" y="0" width="1" height="6" fill="#0A0C18"/><path d="M10 0 L17 5 L10 5 Z" fill="#141830"/>' +
+      '<circle cx="3" cy="6.4" r="1.2" fill="#FFE3A0"/><circle cx="3" cy="6.4" r="3.2" fill="#FFE3A0" opacity=".25"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#050A22"], [0.45, "#152052"], [0.8, "#3A3A78"], [1, "#6A4C80"]]) +
+      bnLin(u + "sea", [[0, "#283466"], [0.4, "#141C42"], [1, "#060A1C"]]) +
+      bnLin(u + "tw", [[0, "#F2F2EA"], [1, "#B9BCC8"]], 0, 0, 1, 0) +
+      bnLin(u + "beam", [[0, "#FFE9A8", 0.7], [0.45, "#FFE3A0", 0.2], [1, "#FFE3A0", 0]], 0, 0, 1, 0) +
+      bnRad(u + "lamp", [[0, "#FFF6D8", 0.95], [0.35, "#FFE3A0", 0.5], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "foam", [[0, "#DCE6FF", 0.5], [1, "#DCE6FF", 0]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      /* a far headland on the horizon */
+      { svg: '<path d="M300 ' + HZ + ' C330 110 360 108 390 112 C420 114 450 110 490 113 L490 ' + (HZ + 1) + ' Z" fill="#1A1E44"/>' },
+      { svg: '<rect x="-10" y="' + HZ + '" width="500" height="62" fill="url(#' + u + 'sea)"/>' + waves },
+      { svg: path, box: [LX + 10, HZ, 60, 62], vb: [LX + 10, HZ, 60, 62], o: [LX + 40, HZ + 30], cls: "bl-shimmer", style: "animation-duration:2.4s" },
+      /* the boat coming in from the right, slowly */
+      { svg: boat, box: [470, HZ + 2, 24, 12], vb: [0, 0, 24, 12], cls: "bl-fly", style: "animation-duration:70s;animation-delay:-24s" },
+      /* the beam turning: scaleX 1 -> 0 -> -1 -> 0, from the lamp */
+      { svg: beam, box: [LX - BL, LY - 24, BL * 2, 48], vb: [LX - BL, LY - 24, BL * 2, 48], o: [LX, LY], cls: "bl-beacon", style: "animation-duration:8s" },
+      { svg: rocks + tower },
+      /* the flash as the light comes round at you */
+      { svg: '<circle cx="' + LX + '" cy="' + LY + '" r="26" fill="url(#' + u + 'lamp)"/>', box: [LX - 26, LY - 26, 52, 52], o: [LX, LY], cls: "bl-beaconflash", style: "opacity:.5;animation-duration:8s" },
+      { svg: '<ellipse cx="186" cy="120.5" rx="15" ry="2.4" fill="url(#' + u + 'foam)"/><ellipse cx="231" cy="156" rx="17" ry="3" fill="url(#' + u + 'foam)"/>', box: [166, 114, 86, 48], o: [208, 138], cls: "bl-breathe", style: "animation-duration:3.8s" }
+    ];
+  },
+  /* DAYBREAK - Daily Questions' second rung, 30 daily questions right: a month of mornings. Rolling hills at sunrise, the sun coming
+     up behind the far ridge, mist in the valley, a lone tree and a farmhouse on the near hill, the first birds out. Moving: the
+     sun's light breathes and its rays turn slowly, the mist drifts, the birds cross, the clouds slide. */
+  daily30(u){
+    const rnd = bnRand(3030);
+    const SX = 330, SY = 104;
+    const hill = (y0, amp, waves, phase, fill) => {
+      let d = "M-10 180 L-10 " + y0;
+      for(let x = -10; x <= 490; x += 10) d += " L" + x + " " + bnF(y0 - amp * Math.sin((x / 480) * Math.PI * waves + phase) - amp * .4 * Math.sin((x / 480) * Math.PI * waves * 2.3 + phase * 1.7));
+      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
+    };
+    let rays = "";
+    for(let i = 0; i < 14; i++){
+      const a = i * Math.PI / 7, a2 = a + .09;
+      rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
+    }
+    const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
+    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    const tree = '<path d="M84 118 L84 100" stroke="#1E2A2A" stroke-width="2.4"/><circle cx="84" cy="94" r="10" fill="#22343A"/><circle cx="77" cy="98" r="7" fill="#22343A"/><circle cx="91" cy="98" r="7.5" fill="#22343A"/>' +
+      '';
+    const house = '<path d="M408 126 L408 114 L416 107 L424 114 L424 126 Z" fill="#2A2A3E"/><path d="M406 115 L416 105.5 L426 115" stroke="#3A2A3E" stroke-width="2" fill="none"/>' +
+      '<rect x="411" y="117" width="3.2" height="3.2" fill="#FFD98A"/><rect x="418" y="117" width="3.2" height="3.2" fill="#FFD98A" opacity=".7"/>' +
+      '<rect x="420" y="106" width="2.4" height="5" fill="#2A2A3E"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
+      bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
+      bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
+      bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
+      bnLin(u + "h1", [[0, "#8A6A9E"], [1, "#6E5A8E"]]) +
+      bnLin(u + "h2", [[0, "#B46E86"], [1, "#7A4E78"]]) +
+      bnLin(u + "h3", [[0, "#3E5E5E"], [1, "#22363A"]]) +
+      bnLin(u + "h4", [[0, "#2A4040"], [1, "#152424"]]) +
+      bnLin(u + "mist", [[0, "#FFE6D6", 0], [0.5, "#FFE6D6", 0.35], [1, "#FFE6D6", 0]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
+      { svg: rays, box: [SX - 240, SY - 240, 480, 480], vb: [SX - 240, SY - 240, 480, 480], o: [SX, SY], cls: "bl-spin", style: "animation-duration:140s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
+      { svg: cloud(80, 40, 1.2) + cloud(210, 26, .8) + cloud(420, 46, 1) + cloud(560, 40, 1.2) + cloud(690, 26, .8) + cloud(900, 46, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
+      { svg: hill(110, 6, 3, .4, "url(#" + u + "h1)") },
+      { svg: hill(120, 8, 2.2, 1.6, "url(#" + u + "h2)") },
+      { svg: '<rect x="0" y="116" width="960" height="18" fill="url(#' + u + 'mist)"/>', box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:60s" },
+      { svg: hill(134, 9, 1.6, 2.6, "url(#" + u + "h3)") + tree + house },
+      { svg: hill(156, 7, 2.4, .9, "url(#" + u + "h4)") },
+      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 54, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
     ];
   },
   study60(u){
@@ -87777,7 +88210,11 @@ const BANNER_TINT = {
      it no longer has), Umbra its moon's violet, Horizon its ice blue,
      Genesis its planet's rose and gold */
   flare_void: ["#9AA6C8", "#F97316"], flare_umbra: ["#8B6CF0", "#CDBDFB"],
-  flare_horizon: ["#6FB4F2", "#CFEAFF"], flare_genesis: ["#E0507F", "#F7934F"]
+  flare_horizon: ["#6FB4F2", "#CFEAFF"], flare_genesis: ["#E0507F", "#F7934F"],
+  /* (384.156) the new rungs: the galaxy's violet and core gold, the owl's moonlit blue and eyes, the train's night and windows, the
+     lighthouse's dusk and beam, daybreak's rose and gold */
+  correct25000: ["#8E7CFF", "#FFC98A"], late10: ["#5468C8", "#FFC23A"], late25: ["#4A3E8A", "#FFD98A"],
+  retake250: ["#3A4C9A", "#FFE3A0"], daily30: ["#E5867A", "#FFD08A"]
 };
 /* ---- THE FIRE CODE CLASS'S OWN BANNERS (build 382, NOVA_CLASS "ifc") ----
    "for the fire code side, all the banners need to be updated (excluding the rank ones)". Every
@@ -89059,6 +89496,254 @@ function fcmGlint(u, key, box, col, a, dur, at, round){
     box: box, clip: "inset(0" + (round ? " round " + round + "%" : "") + ")", cls: "bl-glintx", style: fcmT(dur, at) };
 }
 const IFC_BANNER_ART = {
+  /* ---- THE NEW RUNGS IN FIRE CODE (384.156) ----
+     The same five tiers as the academy's (see BANNER_ART's Galaxy..Daybreak), drawn as fire-service scenes like every Fire Code
+     banner. Same pipeline: transform / opacity on boxes, no svg filter, resting at the picture when still. */
+  /* NIGHT WATCH - After Dark's second rung (10 hundos between 8 PM and midnight). The firehouse at night: a brick station with two
+     arched bays, one open on the lit apparatus floor and the engine's nose, the crew's window lit upstairs, a lamp on the street,
+     the moon over the hose tower. Moving: the bay's light breathes, the engine's beacon turns, the stars twinkle. */
+  late10(u){
+    const rnd = bnRand(4410);
+    const st = bnStarsSplit(rnd, 70, 90);
+    const GY = 150, BX = 250, BW = 200, BT = 62;
+    let bricks = "";
+    for(let y = BT + 2; y < GY; y += 5) for(let x = BX + ((y / 5) % 2 ? 0 : 6); x < BX + BW; x += 12)
+      if(rnd() < .35) bricks += '<rect x="' + bnF(x) + '" y="' + y + '" width="11" height="4.2" fill="#6A2A26" opacity="' + bnF(.25 + rnd() * .35) + '"/>';
+    const bay = (x, open) => {
+      const w = 64, top = 92;
+      const arch = 'M' + x + ' ' + GY + ' L' + x + ' ' + (top + 12) + ' Q' + x + ' ' + top + ' ' + (x + w / 2) + ' ' + top + ' Q' + (x + w) + ' ' + top + ' ' + (x + w) + ' ' + (top + 12) + ' L' + (x + w) + ' ' + GY + ' Z';
+      if(open) return '<path d="' + arch + '" fill="url(#' + u + 'bay)"/>';
+      let slats = '<path d="' + arch + '" fill="#8A929E"/>';
+      for(let y = top + 4; y < GY; y += 4) slats += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height=".8" fill="#5A606C"/>';
+      return slats + '<rect x="' + (x + 6) + '" y="' + (top + 14) + '" width="' + (w - 12) + '" height="6" fill="#2A3040" opacity=".6"/>';
+    };
+    const station = '<rect x="' + BX + '" y="' + BT + '" width="' + BW + '" height="' + (GY - BT) + '" fill="url(#' + u + 'brick)"/>' + bricks +
+      '<rect x="' + (BX - 4) + '" y="' + (BT - 6) + '" width="' + (BW + 8) + '" height="7" fill="#3A1A18"/>' +
+      /* the hose tower, on the left end */
+      '<rect x="' + (BX + 6) + '" y="' + (BT - 44) + '" width="30" height="46" fill="url(#' + u + 'brick)"/><path d="M' + (BX + 2) + ' ' + (BT - 44) + ' L' + (BX + 21) + ' ' + (BT - 58) + ' L' + (BX + 40) + ' ' + (BT - 44) + ' Z" fill="#3A1A18"/>' +
+      '<rect x="' + (BX + 16) + '" y="' + (BT - 34) + '" width="10" height="14" rx="5" fill="#1A1014"/>' +
+      bay(BX + 28, true) + bay(BX + 110, false) +
+      /* the crew's window upstairs, lit, and a dark one */
+      '<rect x="' + (BX + 116) + '" y="' + (BT + 8) + '" width="22" height="14" fill="#FFD98A"/><rect x="' + (BX + 126.5) + '" y="' + (BT + 8) + '" width="1" height="14" fill="#6A2A26"/>' +
+      '<rect x="' + (BX + 150) + '" y="' + (BT + 8) + '" width="22" height="14" fill="#1A1620"/>' +
+      /* the station's sign plate, a red-and-gold cross over the bays */
+      '<path d="' + fbCross(BX + 98, BT + 14, 7) + '" fill="#D7262E" stroke="#F2C21E" stroke-width="1"/>';
+    /* the engine's nose, out of the open bay */
+    const engine = fbEngine(u, BX + 32, GY - 2, .5, true);
+    const lamp = '<rect x="214" y="104" width="2" height="' + (GY - 104) + '" fill="#1A1E2A"/><path d="M209 104 L221 104 L218 99 L212 99 Z" fill="#2A2E3A"/><rect x="211" y="104" width="8" height="2" fill="#FFE3A0"/>';
+    const defs = '<defs>' + FB_RED(u) +
+      bnLin(u + "sky", [[0, "#03050F"], [0.55, "#0E1438"], [1, "#2A2050"]]) +
+      bnRad(u + "mglow", [[0, "#E6EDFF", 0.5], [0.35, "#9FB4FF", 0.16], [1, "#9FB4FF", 0]]) +
+      bnLin(u + "brick", [[0, "#8A3A32"], [1, "#5A221E"]]) +
+      bnLin(u + "bay", [[0, "#FFE7B0"], [1, "#F2B860"]]) +
+      bnRad(u + "spill", [[0, "#FFD98A", 0.55], [1, "#FFD98A", 0]]) +
+      bnRad(u + "pool", [[0, "#FFE3A0", 0.4], [1, "#FFE3A0", 0]]) +
+      bnLin(u + "road", [[0, "#1A1C26"], [1, "#0A0B12"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.4s;animation-delay:-2s" },
+      { svg: '<circle cx="120" cy="40" r="60" fill="url(#' + u + 'mglow)"/>', box: [60, -20, 120, 120], o: [120, 40], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: '<circle cx="120" cy="40" r="15" fill="#FFFDF2"/><circle cx="116" cy="37" r="3" fill="#E2E0CF" opacity=".7"/><circle cx="125" cy="44" r="4" fill="#E2E0CF" opacity=".6"/>' },
+      { svg: fbBuildings(rnd, GY - 2, "#0C1024", "#FFD9A0", -10, 250, 18, 54, .18).body },
+      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'road)"/><rect x="-10" y="' + (GY + 14) + '" width="500" height="1.4" fill="#F2C21E" opacity=".35"/>' + station + lamp },
+      { svg: '<ellipse cx="' + (BX + 60) + '" cy="' + (GY + 8) + '" rx="54" ry="10" fill="url(#' + u + 'spill)"/><ellipse cx="215" cy="' + (GY + 4) + '" rx="22" ry="6" fill="url(#' + u + 'pool)"/>',
+        box: [BX - 10, GY - 6, 140, 28], o: [BX + 60, GY + 6], cls: "bl-breathe", style: "animation-duration:4.6s" },
+      { svg: engine },
+      { svg: fbEngineLights(BX + 32, GY - 2, .5, "#FF3B30"), box: [BX + 30, GY - 32, 20, 16], cls: "bl-blink", style: "animation-duration:1.6s" }
+    ];
+  },
+  /* NIGHT RUN - After Dark's third rung (25 hundos between 8 PM and midnight). An engine on a call at midnight, lights going, down an
+     avenue past the lit towers, the street lamps passing over it. Moving: the engine crosses, its light bar flashes red and white,
+     the towers' windows twinkle. */
+  late25(u){
+    const rnd = bnRand(4425);
+    const st = bnStarsSplit(rnd, 50, 60);
+    const RY = 150;
+    const far = fbBuildings(rnd, 120, "#141A3A", "#FFD9A0", -10, 490, 30, 80, .22);
+    const near = fbBuildings(rnd, RY - 8, "#0A0D1E", "#FFE3A8", -10, 490, 20, 56, .28);
+    let lamps = "";
+    for(let x = 20; x < 480; x += 92) lamps += '<rect x="' + x + '" y="' + (RY - 46) + '" width="1.6" height="46" fill="#1A1E2A"/><path d="M' + x + ' ' + (RY - 46) + ' q8 -2 12 2" stroke="#1A1E2A" stroke-width="1.6" fill="none"/>' +
+      '<circle cx="' + (x + 12) + '" cy="' + (RY - 43) + '" r="1.8" fill="#FFE3A0"/><ellipse cx="' + (x + 12) + '" cy="' + (RY + 6) + '" rx="16" ry="4" fill="url(#' + u + 'pool)"/>';
+    const run = x => fbEngine(u, x, RY + 2, .62, true) +
+      '<path d="M' + (x + 1) + ' ' + (RY - 10) + ' L' + (x - 70) + ' ' + (RY - 16) + ' L' + (x - 70) + ' ' + (RY + 4) + ' Z" fill="url(#' + u + 'beam)"/>' +
+      [0, 1, 2].map(k => '<rect x="' + (x + 80 + k * 14) + '" y="' + (RY - 22 + k * 6) + '" width="' + (26 - k * 6) + '" height="1" fill="#FFFFFF" opacity=".25"/>').join("");
+    const bar = x => fbEngineLights(x, RY + 2, .62, "#FF3B30");
+    const bar2 = x => '<rect x="' + bnF(x + 12 * .62) + '" y="' + bnF(RY + 2 - 45 * .62) + '" width="' + bnF(4 * .62) + '" height="' + bnF(3.4 * .62) + '" fill="#FFFFFF"/><circle cx="' + bnF(x + 13.5 * .62) + '" cy="' + bnF(RY + 2 - 43.5 * .62) + '" r="7" fill="#FFFFFF" opacity=".25"/>';
+    const defs = '<defs>' + FB_RED(u) +
+      bnLin(u + "sky", [[0, "#04050F"], [0.6, "#121638"], [1, "#2E2048"]]) +
+      bnLin(u + "road", [[0, "#1C1E28"], [1, "#08090E"]]) +
+      bnRad(u + "pool", [[0, "#FFE3A0", 0.35], [1, "#FFE3A0", 0]]) +
+      bnLin(u + "beam", [[0, "#FFF6D8", 0], [1, "#FFF6D8", 0.5]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still + '<circle cx="400" cy="30" r="10" fill="#FFFDF2"/><circle cx="405" cy="27" r="9" fill="#121638"/>' },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
+      { svg: far.body },
+      { svg: far.win, cls: "bl-tw", style: "animation-duration:5s" },
+      { svg: near.body + near.win },
+      { svg: '<rect x="-10" y="' + RY + '" width="500" height="30" fill="url(#' + u + 'road)"/>' +
+          [0, 1, 2, 3, 4, 5].map(k => '<rect x="' + (k * 86 + 10) + '" y="' + (RY + 15) + '" width="40" height="1.6" fill="#F2F2F2" opacity=".3"/>').join("") + lamps },
+      { svg: run(150) + run(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-slide", style: "animation-duration:22s",
+        kids: [
+          { svg: bar(150) + bar(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-blink", style: "animation-duration:.9s" },
+          { svg: bar2(150) + bar2(1110), box: [0, 0, 1920, 180], vb: [0, 0, 1920, 180], cls: "bl-blink", style: "animation-duration:.9s;animation-delay:-.45s" }
+        ] }
+    ];
+  },
+  /* FIVE ALARM - Right Answers' third rung (25,000 right). The biggest call there is: a block on fire at night, flames out of every
+     floor, smoke rolling up into the dark, the aerial ladder up over the street with its master stream on it, an engine pumping
+     below. Moving: the flames flicker, embers rise, the smoke climbs, the stream plays, the lights flash. */
+  correct25000(u){
+    const rnd = bnRand(25025);
+    const GY = 156;
+    /* the burning block: two buildings, windows lit orange, flames out of the roof and the windows */
+    const bld = '<rect x="250" y="56" width="120" height="' + (GY - 56) + '" fill="#160C10"/><rect x="370" y="78" width="96" height="' + (GY - 78) + '" fill="#1E1014"/>';
+    let wins = "", wflames = "";
+    for(let y = 64; y < GY - 10; y += 14) for(let x = 258; x < 362; x += 16){
+      const hot = rnd() < .55;
+      wins += '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + (hot ? "#FF8A2A" : "#2A1418") + '"/>';
+      if(hot && rnd() < .5) wflames += fcFlamePath(x + 4.5, y + 2, 5, 12 + rnd() * 8, (rnd() - .5) * 4) + " ";
+    }
+    for(let y = 86; y < GY - 10; y += 14) for(let x = 378; x < 458; x += 16){
+      const hot = rnd() < .35;
+      wins += '<rect x="' + x + '" y="' + y + '" width="9" height="9" fill="' + (hot ? "#FFA040" : "#2A1418") + '"/>';
+      if(hot && rnd() < .4) wflames += fcFlamePath(x + 4.5, y + 2, 5, 10 + rnd() * 8, (rnd() - .5) * 4) + " ";
+    }
+    const roof = fbFlames(rnd, 252, 372, 58, 18, 44, "url(#" + u + "fl)", 10) + fbFlames(rnd, 372, 468, 80, 12, 30, "url(#" + u + "fl)", 12);
+    const core = fbFlames(rnd, 260, 362, 58, 10, 24, "#FFE38A", 14);
+    const smoke = fbSmoke(rnd, 310, 30, 9, 16, "#2A2230", .55) + fbSmoke(rnd, 420, 48, 7, 14, "#2A2230", .5);
+    /* the aerial ladder from a truck on the left, up to the roofline, and its master stream */
+    const TX = 70, TY = GY - 2;
+    const truck = fbEngine(u, TX, TY, .7, true);
+    const bx = TX + 60, by = TY - 30, tx = 232, ty = 70;
+    const ladder = '<path d="M' + bx + ' ' + by + ' L' + tx + ' ' + ty + '" stroke="#C9CED6" stroke-width="4"/><path d="M' + bx + ' ' + (by + 3) + ' L' + tx + ' ' + (ty + 3) + '" stroke="#8A929E" stroke-width="1.4"/>' +
+      Array.from({ length: 12 }, (_, i) => { const t = (i + .5) / 12, x = bx + (tx - bx) * t, y = by + (ty - by) * t; return '<path d="M' + bnF(x) + ' ' + bnF(y - 2) + ' L' + bnF(x + 1.4) + ' ' + bnF(y + 2) + '" stroke="#5A606C" stroke-width=".9"/>'; }).join("") +
+      '<rect x="' + (tx - 6) + '" y="' + (ty - 6) + '" width="12" height="7" rx="1" fill="#D7262E"/>';
+    const stream = '<path d="M' + (tx + 6) + ' ' + (ty - 3) + ' Q' + (tx + 46) + ' ' + (ty - 40) + ' ' + (tx + 78) + ' ' + (ty - 6) + '" stroke="url(#' + u + 'wt)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + (tx + 6) + ' ' + (ty - 3) + ' Q' + (tx + 46) + ' ' + (ty - 40) + ' ' + (tx + 78) + ' ' + (ty - 6) + '" stroke="#FFFFFF" stroke-width="1" fill="none" opacity=".6" stroke-dasharray="3 5"/>';
+    const defs = '<defs>' + FB_RED(u) +
+      bnLin(u + "sky", [[0, "#05040C"], [0.5, "#1A0E1E"], [0.85, "#4A1A1A"], [1, "#7A2A18"]]) +
+      bnLin(u + "fl", [[0, "#FFE38A"], [0.4, "#FF9A3D"], [1, "#E5332A"]], 0, 1, 0, 0) +
+      bnRad(u + "glow", [[0, "#FF8A2A", 0.6], [0.5, "#FF5A2A", 0.22], [1, "#FF5A2A", 0]]) +
+      bnLin(u + "wt", [[0, "#DFF2FF", 0.95], [1, "#9FD4FF", 0.3]], 0, 0, 1, 0) +
+      bnLin(u + "road", [[0, "#1E1418"], [1, "#0A0608"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + bnStars(rnd, 30, 60) },
+      { svg: '<ellipse cx="350" cy="80" rx="170" ry="90" fill="url(#' + u + 'glow)"/>', box: [180, -10, 340, 180], o: [350, 80], cls: "bl-breathe", style: "animation-duration:2.6s" },
+      { svg: smoke, box: [250, -40, 230, 120], vb: [250, -40, 230, 120], cls: "bl-drift", style: "animation-duration:14s" },
+      { svg: fbBuildings(rnd, GY - 2, "#0C0810", "#FFB060", -10, 240, 20, 60, .15).body },
+      { svg: bld + wins },
+      { svg: roof + '<path d="' + wflames + '" fill="url(#' + u + 'fl)"/>', box: [240, 0, 240, 160], o: [360, 150], cls: "bl-flame", style: "animation-duration:1.4s" },
+      { svg: core, box: [240, 0, 140, 70], o: [310, 58], cls: "bl-flame", style: "animation-duration:1.1s;animation-delay:-.4s" },
+      { svg: fbEmberSheet(rnd, 240, 90, 22, ["#FFD36A", "#FF9A3D", "#FFFFFF"]), box: [240, 0, 240, 180], vb: [0, 0, 240, 180], cls: "bl-rise", style: "animation-duration:9s;opacity:.8" },
+      { svg: '<rect x="-10" y="' + GY + '" width="500" height="24" fill="url(#' + u + 'road)"/><rect x="-10" y="' + GY + '" width="500" height="1" fill="#FF8A2A" opacity=".35"/>' + ladder + truck },
+      { svg: stream, box: [tx, ty - 44, 90, 46], vb: [tx, ty - 44, 90, 46], o: [tx + 6, ty - 3], cls: "bl-shimmer", style: "animation-duration:.8s" },
+      { svg: fbEngineLights(TX, TY, .7, "#FF3B30"), box: [TX, TY - 42, 26, 22], cls: "bl-blink", style: "animation-duration:1.2s" }
+    ];
+  },
+  /* LOOKOUT - Retakes' second rung (250 missed questions answered again): the watch that keeps coming back round. A fire lookout on
+     its tower above the pines at nightfall, the cab lit, its searchlight turning over the forest, a far ridge and the first stars.
+     Moving: the beam turns (out, round at you in a flash, away), the cab's light breathes, the stars twinkle. */
+  retake250(u){
+    const rnd = bnRand(44250);
+    const st = bnStarsSplit(rnd, 60, 80);
+    const LX = 118, LY = 40;
+    const pines = (x0, x1, base, hMin, hMax, fill) => {
+      let out = "", x = x0;
+      while(x < x1){
+        const h = hMin + rnd() * (hMax - hMin), w = h * (.42 + rnd() * .1), cx = x + w / 2;
+        let d = "";
+        for(let k = 0; k < 3; k++){
+          const yb = base - h * (.08 + k * .27), yt = base - h * (.5 + k * .25), ww = w * (1 - k * .24) / 2;
+          d += "M" + bnF(cx - ww) + " " + bnF(yb) + " L" + bnF(cx) + " " + bnF(Math.max(yt, base - h)) + " L" + bnF(cx + ww) + " " + bnF(yb) + " Z ";
+        }
+        out += '<path d="' + d + '" fill="' + fill + '"/>';
+        x += w * (.5 + rnd() * .45);
+      }
+      return out;
+    };
+    /* the tower: four legs, cross-braced, a stair, the cab with its windows and roof */
+    const legs = '<path d="M' + (LX - 22) + ' 150 L' + (LX - 11) + ' 56 M' + (LX + 22) + ' 150 L' + (LX + 11) + ' 56" stroke="#1A1C28" stroke-width="2.4"/>' +
+      [0, 1, 2, 3].map(k => { const y0 = 150 - k * 23, y1 = y0 - 23, w0 = 22 - k * 2.75, w1 = w0 - 2.75;
+        return '<path d="M' + bnF(LX - w0) + ' ' + y0 + ' L' + bnF(LX + w1) + ' ' + y1 + ' M' + bnF(LX + w0) + ' ' + y0 + ' L' + bnF(LX - w1) + ' ' + y1 + ' M' + bnF(LX - w1) + ' ' + y1 + ' L' + bnF(LX + w1) + ' ' + y1 + '" stroke="#1A1C28" stroke-width="1.1"/>'; }).join("");
+    const cab = '<rect x="' + (LX - 15) + '" y="44" width="30" height="14" fill="#2A2420"/><rect x="' + (LX - 13) + '" y="46" width="26" height="8" fill="#FFD98A"/>' +
+      '<rect x="' + (LX - 4.5) + '" y="46" width="1" height="8" fill="#2A2420"/><rect x="' + (LX + 4) + '" y="46" width="1" height="8" fill="#2A2420"/>' +
+      '<path d="M' + (LX - 19) + ' 44 L' + LX + ' 34 L' + (LX + 19) + ' 44 Z" fill="#C8323A"/><rect x="' + (LX - 18) + '" y="57" width="36" height="2" fill="#1A1C28"/>' +
+      '<rect x="' + (LX - .7) + '" y="' + (LY - 12) + '" width="1.4" height="6" fill="#1A1C28"/><circle cx="' + LX + '" cy="' + (LY - 12) + '" r="2" fill="#FFE9A8"/>';
+    const BL = 300;
+    const beam = '<path d="M' + LX + ' ' + (LY - 12) + ' L' + (LX + BL) + ' ' + (LY - 30) + ' L' + (LX + BL) + ' ' + (LY + 10) + ' Z" fill="url(#' + u + 'beam)"/>';
+    const defs = '<defs>' +
+      bnLin(u + "sky", [[0, "#060A20"], [0.5, "#1A2050"], [0.82, "#4A3A6A"], [1, "#8A4A5A"]]) +
+      bnLin(u + "beam", [[0, "#FFE9A8", 0.65], [0.45, "#FFE3A0", 0.18], [1, "#FFE3A0", 0]], 0, 0, 1, 0) +
+      bnRad(u + "lamp", [[0, "#FFF6D8", 0.95], [0.35, "#FFE3A0", 0.5], [1, "#FFE3A0", 0]]) +
+      bnRad(u + "cab", [[0, "#FFD98A", 0.5], [1, "#FFD98A", 0]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still },
+      { svg: st.a, cls: "bl-tw", style: "animation-duration:3.2s" },
+      { svg: st.b, cls: "bl-tw", style: "animation-duration:4.6s;animation-delay:-2s" },
+      { svg: '<path d="M-10 128 C60 112 120 120 200 108 C280 98 360 116 490 104 L490 180 L-10 180 Z" fill="#1C2046"/>' },
+      { svg: beam, box: [LX - BL, LY - 34, BL * 2, 48], vb: [LX - BL, LY - 34, BL * 2, 48], o: [LX, LY - 12], cls: "bl-beacon", style: "animation-duration:8s" },
+      { svg: pines(-10, 490, 150, 22, 40, "#10142E") },
+      { svg: legs + cab },
+      { svg: '<circle cx="' + LX + '" cy="51" r="26" fill="url(#' + u + 'cab)"/>', box: [LX - 26, 25, 52, 52], o: [LX, 51], cls: "bl-breathe", style: "animation-duration:4s" },
+      { svg: '<circle cx="' + LX + '" cy="' + (LY - 12) + '" r="22" fill="url(#' + u + 'lamp)"/>', box: [LX - 22, LY - 34, 44, 44], o: [LX, LY - 12], cls: "bl-beaconflash", style: "opacity:.5;animation-duration:8s" },
+      { svg: pines(-20, 500, 186, 34, 64, "#070914") }
+    ];
+  },
+  /* SHIFT CHANGE - Daily Questions' second rung (30 daily questions right): a month of mornings at the station. The firehouse at
+     sunrise, both bays open, the engine washed and out on the apron, the sun coming up over the hills behind. Moving: the sun's
+     light breathes and its rays turn, the birds cross, the clouds slide. */
+  daily30(u){
+    const rnd = bnRand(44030);
+    const SX = 150, SY = 96, GY = 150;
+    let rays = "";
+    for(let i = 0; i < 14; i++){
+      const a = i * Math.PI / 7, a2 = a + .09;
+      rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
+    }
+    const hill = (y0, amp, waves, phase, fill) => {
+      let d = "M-10 180 L-10 " + y0;
+      for(let x = -10; x <= 490; x += 10) d += " L" + x + " " + bnF(y0 - amp * Math.sin((x / 480) * Math.PI * waves + phase));
+      return '<path d="' + d + ' L490 180 Z" fill="' + fill + '"/>';
+    };
+    const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
+    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    const BX = 300, BW = 168, BT = 76;
+    const bay = x => '<path d="M' + x + ' ' + GY + ' L' + x + ' 106 Q' + x + ' 96 ' + (x + 28) + ' 96 Q' + (x + 56) + ' 96 ' + (x + 56) + ' 106 L' + (x + 56) + ' ' + GY + ' Z" fill="url(#' + u + 'bayin)"/>' +
+      '<rect x="' + x + '" y="96" width="56" height="5" fill="#8A929E" opacity=".8"/>';
+    const station = '<rect x="' + BX + '" y="' + BT + '" width="' + BW + '" height="' + (GY - BT) + '" fill="url(#' + u + 'brick)"/>' +
+      '<rect x="' + (BX - 4) + '" y="' + (BT - 6) + '" width="' + (BW + 8) + '" height="7" fill="#5A2622"/>' +
+      bay(BX + 18) + bay(BX + 92) +
+      '<rect x="' + (BX + 24) + '" y="' + (BT + 6) + '" width="18" height="10" fill="#FFE3B8" opacity=".85"/><rect x="' + (BX + 126) + '" y="' + (BT + 6) + '" width="18" height="10" fill="#FFE3B8" opacity=".85"/>' +
+      '<path d="' + fbCross(BX + 84, BT + 11, 7) + '" fill="#D7262E" stroke="#F2C21E" stroke-width="1"/>';
+    const engine = fbEngine(u, 318, GY + 10, .62, false);
+    const defs = '<defs>' + FB_RED(u) +
+      bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
+      bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
+      bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
+      bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
+      bnLin(u + "h1", [[0, "#8A6A9E"], [1, "#6E5A8E"]]) +
+      bnLin(u + "h2", [[0, "#B46E86"], [1, "#7A4E78"]]) +
+      bnLin(u + "brick", [[0, "#B5544A"], [1, "#7A3028"]]) +
+      bnLin(u + "bayin", [[0, "#3A3440"], [1, "#1E1A24"]]) +
+      bnLin(u + "apron", [[0, "#8A8090"], [1, "#4A4450"]]) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
+      { svg: rays, box: [SX - 240, SY - 240, 480, 480], vb: [SX - 240, SY - 240, 480, 480], o: [SX, SY], cls: "bl-spin", style: "animation-duration:140s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
+      { svg: cloud(60, 34, 1.1) + cloud(260, 24, .8) + cloud(420, 40, 1) + cloud(540, 34, 1.1) + cloud(740, 24, .8) + cloud(900, 40, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
+      { svg: hill(112, 6, 3, .4, "url(#" + u + "h1)") },
+      { svg: hill(126, 7, 2.2, 1.6, "url(#" + u + "h2)") },
+      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'apron)"/><rect x="-10" y="' + GY + '" width="500" height="1" fill="#FFE3B8" opacity=".5"/>' + station + engine },
+      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 50, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
+    ];
+  },
   /* CERTIFIED (was Headquarters; this one is for finishing 100 full-length tests) - the marshal's office after hours. Round 2 (Madison:
      "why are their random flags? ... maybe also put some challenge coins like on the desk on a stand like 20 of them, legit sized, they
      are like a big quarter ... why are there flags in the desk?"): NO flags anywhere. The wall of framed certificates stays, each hung on
@@ -91082,7 +91767,10 @@ const IFC_BANNER_LOOK = {
   flare_genesis: ["Comet", "#5CE1FF", "#FF5CA8"], astral: ["Moon Ranger", "#9CC0FF", "#5470A8"],
   celestial: ["Comet Ranger", "#3FE9FF", "#1E8AB8"], zenith: ["Star Ranger", "#FFD36A", "#6A4AC8"],
   /* (384.114) the hall's gold and fire-engine red */
-  completionist: ["Completionist", "#FFC83D", "#E5332A"]
+  completionist: ["Completionist", "#FFC83D", "#E5332A"],
+  /* (384.156) the tracks' new rungs */
+  correct25000: ["Five Alarm", "#FF8A2A", "#9FD4FF"], late10: ["Night Watch", "#B5544A", "#FFD98A"],
+  late25: ["Night Run", "#E5332A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Shift Change", "#E5867A", "#D7262E"]
 };
 if(IFC_ART_ON){
   Object.keys(IFC_BANNER_ART).forEach(id => {
@@ -163184,6 +163872,7 @@ function unlockItemDetail(it){
   if(it.k === "banner") return bannerDetail(it.id);
   if(it.k === "fx") return hundoFxDetail(it.id);
   if(it.k === "rim") return rimDetail(it.id);
+  if(it.k === "theme") return themeDetail(it.id);   /* (384.156) a rank's theme on the Ranks track */
   return null;
 }
 /* the small picture at the start of a tier row: the character, the banner, the effect's colour, or the rim */
@@ -163204,6 +163893,8 @@ function unlockItemThumb(it){
       /* (384.136) Madison circled the Customize row's "100" square: "The example of the hundo effect here is bad". Every small
          picture of an effect (Customize's Next up, a track's row, the browser) is the effect's own still now, not a coloured "100" */
       box.appendChild(buildHundoFxStill(it.id));
+    } else if(it.k === "theme"){
+      box.appendChild(buildThemeDot(it.id));
     } else if(it.k === "rim"){
       box.style.setProperty("--rim-c", it.color || rimColorOf(it.id));
       /* (384.136) your character on the rim, as the Rims card and the unlocks browser show it - an empty ring said nothing */
@@ -163526,7 +164217,8 @@ function buildTierRow(t, x, isNext){
   if(more.length){
     const p = document.createElement("span");
     p.className = "trk-plus";
-    p.textContent = "+ " + more.map(r => r.name).join(" + ");
+    /* (384.156) a banner said as one ("+ Void banner"): a flare's banner has its character's name, so "Void + Void" said nothing */
+    p.textContent = "+ " + more.map(r => r.k === "banner" ? r.name + " banner" : r.name).join(" + ");
     tx.appendChild(p);
   }
   const goal = document.createElement("span");
@@ -163537,6 +164229,7 @@ function buildTierRow(t, x, isNext){
   let have = x.lead.have, need = x.lead.need, countText = "";
   const miss = (!x.held && x.lead.k === "rim" && x.lead.goalMet && t.tiers) ? t.tiers.slice(0, x.n - 1).filter(y => !y.held) : null;
   if(miss && miss.length){ need = x.n - 1; have = need - miss.length; countText = "Tier " + miss[0].n + " first"; }
+  else if(!x.held && x.lead.countText) countText = x.lead.countText;   /* (384.156) a rank: its level and badges */
   else if(!x.held && need > 1) countText = have.toLocaleString() + " / " + need.toLocaleString();
   const meter = document.createElement("span");
   meter.className = "trk-meter";
