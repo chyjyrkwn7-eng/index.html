@@ -6960,6 +6960,19 @@
     -webkit-mask-image:radial-gradient(circle closest-side, #000 98%, transparent 100%);
             mask-image:radial-gradient(circle closest-side, #000 98%, transparent 100%);
   }
+  /* (384.157) "THE AVATARS IN THE CIRCLE ARE TOUCHING THE OUTER CIRCLE OR THEY ARE COMING OUT SOME." At .85 a hat brim, a staff or a
+     spike still ran out to the rim (the Sheriff, the Ronin, the Jester), and where WebKit does not cut a composited drawing to the
+     round clip it showed past it. Every drawing in a board's circle now fades out inside it: full to .75 of the radius, gone by .84,
+     so there is always a band of the token's own colour between the character and the ring. The drawing (scaled .85 above) carries the
+     mask in its own box; the recorded loop (the .85 baked in) carries it at its shown size. */
+  :is(.rank-row, .person-card-art) .rank-avatar:not(.has-plate) > svg.avatarchar-svg{
+    -webkit-mask-image:linear-gradient(to bottom, #000 80%, transparent 100%), radial-gradient(circle closest-side, #000 88%, transparent 99%);
+            mask-image:linear-gradient(to bottom, #000 80%, transparent 100%), radial-gradient(circle closest-side, #000 88%, transparent 99%);
+    -webkit-mask-composite:source-in; mask-composite:intersect; }
+  :is(.rank-row, .person-card-art) .rank-avatar:not(.has-plate) > .char-flip-play{
+    -webkit-mask-image:linear-gradient(to bottom, #000 80%, transparent 100%), radial-gradient(circle closest-side, #000 75%, transparent 84%);
+            mask-image:linear-gradient(to bottom, #000 80%, transparent 100%), radial-gradient(circle closest-side, #000 75%, transparent 84%);
+    -webkit-mask-composite:source-in; mask-composite:intersect; }
   .rank-name-wrap{ display:flex; flex-direction:column; min-width:0; flex:1; }
   .rank-name{ font-weight:700; font-size:.95rem; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rank-stat{ font-size:.78rem; color:var(--soft); }
@@ -14371,6 +14384,9 @@
   /* build 382: no room under the content - the pill is in the page under it, not pinned over it (qnextPlace) */
   [data-layout="modern"] .foot > .floatbtn.qnext.qnext-flow,
   .foot > .floatbtn.qnext.qnext-flow{ position:relative; top:auto; bottom:auto; display:block; margin:var(--qnext-flow-mt, 0px) 0 0; }
+  /* (384.157) room under the answers: in the page at the pinned spot, riding with it (qnextPlace) */
+  [data-layout="modern"] .foot > .floatbtn.qnext.qnext-abs,
+  .foot > .floatbtn.qnext.qnext-abs{ position:absolute; top:var(--qnext-abs-top, 0px); bottom:auto; }
   .foot:has(> .floatbtn.qnext.qnext-flow){ display:block; }
   /* A COPY IS A PICTURE OF WHAT WAS ALREADY THERE (build 314). The slide's
      copies are fresh elements, so the answer's colour fade
@@ -38425,9 +38441,18 @@ html.is-browser{ --fade-paper: transparent; }
   }
   html[data-layout][data-theme] .picks > label.pick.pick-checked.is-pressing{ box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pick-dot) 70%, transparent) !important; }
   [data-reduce-motion="true"] .picks > label.pick > .box::after{ animation:none !important; }
-  /* the badge: small and plain - no glow round it, no filter on it */
-  html[data-layout][data-theme] .picks > label.pick .pick-badge.earned::before{ display:none; }
-  html[data-layout][data-theme] .picks > label.pick .pick-badge.earned svg{ filter:none; }
+  /* (384.157) A FOUND BADGE GLOWS ON ITS UNIT CARD. "When looking at all the units, the ones with a badge don't have any glow? Fix that
+     too." (They had been made plain, with no light at all.) Its own colour (--badge-glow, badgeThemeFor) in a soft pool behind it that
+     ends ~6px past the badge, inside the card's rim, and a close halo on the drawing (the svg or its cached picture). Still: nothing
+     here moves, so a grid of 58 costs nothing per frame. A badge still to find stays dim and unlit. */
+  html[data-layout][data-theme] .picks > label.pick .pick-badge.earned::before{
+    display:block; content:""; position:absolute; inset:-22%; z-index:0; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,
+      color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 62%, transparent) 0%,
+      color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 26%, transparent) 36%,
+      transparent 66%); }
+  html[data-layout][data-theme] .picks > label.pick .pick-badge.earned :is(svg, .pick-badge-img){
+    filter:drop-shadow(0 0 3px color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 80%, transparent)); }
   .pick-badge > .pick-badge-img{ width:100%; height:100%; display:block; position:relative; z-index:1; pointer-events:none; -webkit-user-drag:none; user-select:none; }
   .pick-badge:not(.earned) > .pick-badge-img{ opacity:.78; }
   html[data-layout][data-theme] .picks > label.pick .pick-badge:not(.earned) :is(svg, .pick-badge-img){ opacity:.45; }
@@ -42368,8 +42393,9 @@ html.is-browser{ --fade-paper: transparent; }
   .pin-spot{ background:var(--surface-2); box-shadow:0 0 0 3px var(--delta-card-fill, #1C1C1E), 0 8px 18px var(--surface-inset); color:var(--ink); }
   .pin-spot::before{ content:""; position:absolute; inset:2px; border-radius:50%; border:1.5px dashed var(--surface-border); pointer-events:none; }
   .pin-spot > svg{ width:46%; height:46%; opacity:.82; }
-  .pin-host > .pin-mark-hero{ animation:pin-in .55s cubic-bezier(.3,1.45,.55,1) .3s both; }
-  .pin-host > .pin-mark-hero.is-fresh{ animation-delay:0s; }
+  /* (384.157) "When opening profile, the pinned badge does a transition as it loads up, feels like it shouldn't." It is simply there when a
+     Profile (yours, a classmate's card or their profile) opens; it springs in only at the moment you pin it (is-fresh). */
+  .pin-host > .pin-mark-hero.is-fresh{ animation:pin-in .55s cubic-bezier(.3,1.45,.55,1) both; }
   @keyframes pin-in{ from{ opacity:0; transform:scale(.4) rotate(-14deg); } to{ opacity:1; transform:none; } }
   /* BESIDE A NAME: the name ellipsizes, the badge stays whole */
   .pin-line{ display:flex; align-items:center; min-width:0; max-width:100%; }
@@ -107654,8 +107680,14 @@ function startOrbitEmblemAnimsKnown(root){
     if(!svg || !tier || badge.querySelector(".cosmic-rank-anim") || badge.dataset.sheetPending) return;
     const g = orbitSheetGeom.get(orbitGeomKey(badge, tier));
     const sp = g && orbitAnimReady.get(orbitAnimDrawing(tier).id + "|" + g.px);
-    if(sp) attachOrbitSheet(badge, svg, sp, g);
+    if(sp) attachOrbitSheet(badge, svg, sp, orbitBoxedMark(badge) ? Object.assign({ board: true }, g) : g);
   });
+}
+/* (384.157) A FLARE PLAYED AS A BOX THAT NEVER MOVES (the canvas, 384.122's board rows): every board row, and now a classmate's card and
+   their profile too. "When clicking a profile, their small flare icon shakes a tiny bit": the card's flare was the sliding sheet, and on
+   a page-zoomed phone (85%) each step of it lands on a different fraction of a device pixel - the shiver the board rows lost in 384.122. */
+function orbitBoxedMark(badge){
+  return !!(badge && badge.closest(".screen-rankings .rank-rows, .person-card, .screen-friendprofile"));
 }
 function startOrbitEmblemAnims(root, readyOnly){
   if(!root || !orbitAnimAllowed()) return;
@@ -107705,7 +107737,7 @@ function startOrbitEmblemAnims(root, readyOnly){
       orbitSheetGeom.set(orbitGeomKey(badge, tier), g);
       /* build 375: a board flare's geometry is kept for the next board (lbMarkKnown) */
       if(badge.closest(".screen-rankings .rank-rows")) lbGeomPut(c => { c.marks[tier] = { px, cellCss: g.cellCss, filter: g.filter, opacity: g.opacity }; });
-      attachOrbitSheet(badge, svg, sp, badge.closest(".screen-rankings .rank-rows") ? Object.assign({ board: true }, g) : g, true);
+      attachOrbitSheet(badge, svg, sp, orbitBoxedMark(badge) ? Object.assign({ board: true }, g) : g, true);
     }
   })();
 }
@@ -131797,7 +131829,7 @@ function qnextPlace(btn, panel){
   }
   try{
     const foot = btn.parentElement;
-    btn.classList.remove("qnext-flow"); btn.style.removeProperty("--qnext-flow-mt");
+    btn.classList.remove("qnext-flow", "qnext-abs"); btn.style.removeProperty("--qnext-flow-mt"); btn.style.removeProperty("--qnext-abs-top");
     btn.style.setProperty("--qnext-raise", "0px");
     const lowOf = withKeys => {
       let low = 0;
@@ -131818,13 +131850,25 @@ function qnextPlace(btn, panel){
     const gap = QNEXT_GAP_REM * rem;
     const top0 = innerHeight - (parseFloat(getComputedStyle(btn).bottom) || 0) - btn.offsetHeight;
     const want = low + (window.scrollY || 0) + gap;   /* where it goes with the page at its top */
-    if(want <= top0){ btn.style.setProperty("--qnext-raise", Math.round(top0 - want) + "px"); return; }
-    /* no room: in the page, under the content (the keys line, after the stage, goes under it) */
+    /* (384.157) WHERE IT FITS IT RIDES WITH THE PAGE. "When scrolling up with the button there, it doesn't move with it": pinned to the
+       screen (position:fixed), the pill stayed put while the page under it moved - a pull past the top (iOS's stretch) slid the answers
+       down beneath it, onto option C. It is placed in the page now (position:absolute, .qnext-abs) at the very spot the pin put it -
+       3.25rem under the answers, under the keys line where there is one - so at rest nothing changes and the page does not grow, and
+       when the page moves it moves with it. */
+    if(want <= top0){
+      btn.classList.add("qnext-abs");
+      const cb = btn.offsetParent || document.body;
+      const cbTop = cb.getBoundingClientRect().top + (window.scrollY || 0) + (cb.clientTop || 0);
+      btn.style.setProperty("--qnext-abs-top", Math.round(want - cbTop) + "px");
+      return;
+    }
+    /* in the page, under the content (the keys line, after the stage, goes under it) */
     btn.classList.add("qnext-flow");
     if(!foot) return;
     const lowP = lowOf(false) || low;
     const natural = foot.getBoundingClientRect().top + (btn.offsetTop - foot.offsetTop);
     btn.style.setProperty("--qnext-flow-mt", Math.round(lowP + gap - natural) + "px");
+
   }catch(e){}
 }
 addEventListener("resize", () => {
@@ -133681,7 +133725,7 @@ function showToast(msg, tone){
    NOT compared against anything in this file, only against what each
    device has already acknowledged, so bumping it alone is correct, and is
    what re-prompts a whole class after an icon or name change. */
-const APP_BUILD = "2026-11-30-384.156";
+const APP_BUILD = "2026-11-30-384.157";
 /* (384.148) the first launch of a new build on this device is narrated as an update, however the new page arrived (see
    window.__splashAsUpdate). class26e.lastbuild is device-level (SHARED, kept through a sign-out). A device that has never recorded
    one but already holds an account was running a build from before this mark existed, so it is told too; a device with nothing
