@@ -16,7 +16,8 @@ Installed iPhone 17 Pro Max (440x956), read off the page:
  (4) NEXT QUESTION: after a short question it is in the page, 2.85-3.65rem under the answers, it moves with the page when the page moves,
      and the page is no taller than the screen for it (on a phone where it fits); on an SE (no room) it is in the page too;
  (5) UNIT CARDS: a found badge has a light behind it in its own colour that ends inside the card, and a halo; one still to find has none;
- (6) no page errors.
+ (6) no page errors; (7) the slider's gold ends at the knob's middle; (8) a sheet up hides the chat button, its slider never pans the page;
+ (9) the red Home Screen warning, once; (10) the installed iPad's top line; (11) Unlocks as tiles with their kind, Feats in sets.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-b157.py [--against OLD]      Must FAIL (1)-(5) on 384.156.
 """
 import importlib.util, io, json, math, os, sys
@@ -136,6 +137,66 @@ with sync_playwright() as pw:
     e = r["earned"]; nn = r["not"]
     chk("(5) UNIT CARDS: %d found badges, each with a light in its own colour behind it inside the card and a halo; %d still to find, unlit" % (len(e), len(nn)),
         len(e) >= 3 and all(x["pool"] and x["halo"] and x["inside"] and x["colour"] for x in e) and nn and not any(x["pool"] or x["halo"] for x in nn), r)
+    errs += pg.errs; pg.ctx.close()
+
+    # ---- (7) the slider's gold ends where the knob is; (8) a sheet up takes the chat button off; a slider in a sheet never pans the page
+    pg = G.open_dev(br, "promax", inits=[G.seed_init("academy")], dsf=1); G.clear_popups(pg)
+    r = pg.evaluate("""async ()=>{ cfg.mode='drill'; showSetup(); await new Promise(r=>setTimeout(r,1500));
+      const sel=document.querySelector('.picks > label.pick'); sel && sel.click(); await new Promise(r=>setTimeout(r,400));
+      const go=[...document.querySelectorAll('button')].find(b=>/Start/.test(b.textContent.trim()) && b.offsetParent); go && go.click(); await new Promise(r=>setTimeout(r,1200));
+      const chat=document.querySelector('.chatdock-btn'); const host=document.querySelector('.unitoptions-modal-sheet .nsl');
+      const out={ sheet: !!document.querySelector('.unitoptions-modal:not([hidden])'), chat: chat ? +getComputedStyle(chat).opacity : null, touch: host ? getComputedStyle(host).touchAction : null, pts: [] };
+      if(!host) return out; const inp=host.querySelector('input'); const mn=+inp.min, mx=+inp.max;
+      for(const f of [0,.25,.5,.75,1]){ inp.value=String(Math.round(mn+(mx-mn)*f)); inp.dispatchEvent(new Event('input',{bubbles:true})); await new Promise(r=>setTimeout(r,450));
+        const fl=host.querySelector('.nsl-fill').getBoundingClientRect(), th=host.querySelector('.nsl-thumb').getBoundingClientRect(), tr=host.querySelector('.nsl-track').getBoundingClientRect();
+        out.pts.push([+(+getComputedStyle(host).getPropertyValue('--f')).toFixed(3), Math.round(Math.max(tr.left, Math.min(fl.right, tr.right)) - tr.left), Math.round((th.left+th.right)/2 - tr.left), Math.round(tr.width)]); }
+      return out; }""")
+    pts = r.get("pts") or []
+    mid_ok = [p for p in pts if 0 < p[0] < 1]
+    chk("(7) THE SLIDER'S GOLD ENDS AT THE KNOB'S MIDDLE (within 3px between the ends), empty at 0, full at 100%%: %s" % pts,
+        len(pts) == 5 and all(abs(p[1] - p[2]) <= 3 for p in mid_ok) and pts[0][1] <= 1 and abs(pts[-1][1] - pts[-1][3]) <= 1, r)
+    chk("(8) A SHEET UP: the chat button is off the screen (opacity %s); its slider never pans the page (touch-action %s)" % (r.get("chat"), r.get("touch")),
+        r.get("sheet") and r.get("chat") == 0 and r.get("touch") == "none", r)
+    errs += pg.errs; pg.ctx.close()
+
+    # ---- (9) the Home Screen warning, once more, red, for a browser tab that closed the old reminder
+    seedX = "try{ if(!sessionStorage.getItem('__a2')){ sessionStorage.setItem('__a2','1'); localStorage.setItem('class26e.a2hs', String(Date.now() - 864e5)); localStorage.setItem('class26e.a2hs.bar', 'x' + (Date.now() - 4e8)); } }catch(e){}"
+    pg = G.open_dev(br, "promax-tab", inits=[G.seed_init("academy"), seedX], dsf=1, wait=4000)
+    pg.evaluate("()=>{ try{ showHome(); }catch(e){} }")
+    got = None
+    for _ in range(30):
+        pg.wait_for_timeout(700)
+        got = pg.evaluate("()=>({ bar: !!document.getElementById('a2hsbar'), warn: !!document.querySelector('#a2hsbar.is-warn'), sheet: document.querySelector('#a2hs-sheet') ? document.querySelector('#a2hs-sheet').dataset.from : null })")
+        if got["sheet"]: break
+    chk("(9) A BROWSER TAB THAT CLOSED THE REMINDER: the bar is back and red (%s), and the walkthrough opens once as a warning (%s)" % (got.get("warn"), got.get("sheet")),
+        got["bar"] and got["warn"] and got["sheet"] == "remind", got)
+    pg.evaluate("()=>{ document.getElementById('a2hs-sheet')?.remove(); location.reload(); }"); pg.wait_for_timeout(9000)
+    again = pg.evaluate("()=>({ bar: !!document.getElementById('a2hsbar'), sheet: !!document.getElementById('a2hs-sheet') })")
+    chk("(9) and the next launch: the red bar, no second walkthrough (%s)" % again, again["bar"] and not again["sheet"], again)
+    errs += pg.errs; pg.ctx.close()
+
+    # ---- (10) the installed iPad: its top row under the system's top blur, Nova's Skip with it
+    pg = G.open_dev(br, "ipad", inits=[G.seed_init("academy")], dsf=1); G.clear_popups(pg)
+    r = pg.evaluate("""async ()=>{ const on = document.documentElement.classList.contains('top-edge-on');
+      const pr = document.createElement('div'); pr.style.cssText='position:fixed;top:var(--top-e);left:0;width:1px;height:1px'; document.body.appendChild(pr); const line = pr.getBoundingClientRect().top; pr.remove();
+      novaTalk({ id:'nova-intro', label:'x', lines:[{text:'a'},{text:'b'}], finalLabel:'OK', onClose(){} }); await new Promise(r=>setTimeout(r,900));
+      const sk = document.querySelector('.nt-skip').getBoundingClientRect(); document.getElementById('nova-intro')?.remove();
+      return { on, line: Math.round(line), skipTop: Math.round(sk.top) }; }""")
+    chk("(10) THE INSTALLED iPAD: the top line is on (%s) %dpx down (status bar 24 + the band), Skip at %d - on or under it" % (r["on"], r["line"], r["skipTop"]),
+        r["on"] and r["line"] >= 50 and r["skipTop"] >= r["line"] - 1, r)
+    errs += pg.errs; pg.ctx.close()
+
+    # ---- (11) Unlocks: each track one card of tiles, every tile saying what kind of thing it is; the Feats in sets
+    pg = G.open_dev(br, "promax", inits=[G.seed_init("academy")], dsf=1); G.clear_popups(pg)
+    r = pg.evaluate("""async ()=>{ showUnlockTracks(); await new Promise(r=>setTimeout(r,1200)); const v = unlockTrackView();
+      const cards = [...document.querySelectorAll('.trk-card[data-track]')];
+      const per = cards.map(c => ({ tiles: c.querySelectorAll('.trk-tile').length, kinds: [...c.querySelectorAll('.trk-tile-kind')].filter(k => k.textContent.trim()).length, rows: c.querySelectorAll('.trk-tier').length }));
+      const feats = [...document.querySelectorAll('.trk-feat-set')].map(x => x.querySelectorAll('.trk-tile').length);
+      return { per, want: v.tracks.map(t => t.tiers.length), feats, nFeats: v.feats.length, h: document.documentElement.scrollHeight }; }""")
+    per = r["per"]
+    chk("(11) UNLOCKS: a card a track, a tile a tier, each tile naming its kind, one row spelled out (the next) - %s; Feats in %d sets (%s of %d)" % (
+        [(p["tiles"], p["rows"]) for p in per], len(r["feats"]), r["feats"], r["nFeats"]),
+        len(per) == len(r["want"]) and all(p["tiles"] == w and p["kinds"] == w and p["rows"] <= 1 for p, w in zip(per, r["want"])) and len(r["feats"]) >= 3 and sum(r["feats"]) == r["nFeats"], r)
     errs += pg.errs; pg.ctx.close()
     br.close()
 chk("(6) no page errors", not errs, errs[:2])

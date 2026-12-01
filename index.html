@@ -540,7 +540,10 @@
     /* (384.27) the still top edge: an installed iPhone/iPad app only (the same test as isIOSDevice() && standalone).
        (384.105) Always, there: the display test's switches that were read here (class26e.topguard, topedgeold, topedgepe, topmatch,
        topdeep, top383, topclip) are gone, and deleted from storage by the first head script, before the class redirect. */
-    if(inApp && /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream){
+    /* (384.157) and the installed iPad: iPadOS says "Macintosh" (desktop-class browsing); a touch screen says it is an iPad. Madison, on his
+       iPad: "the skip button is under the blur still" - the line below the system's top blur was never on there. */
+    var isIPadOS = /Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1;
+    if(inApp && (/iPad|iPhone|iPod/.test(navigator.userAgent) || isIPadOS) && !window.MSStream){
       document.documentElement.classList.add("top-edge-on");
     }
     if(!inApp){
@@ -1560,6 +1563,12 @@
      alignNavChat, the tab screens' titles, the test header's row and Pause). Unlike 384.54's 42pt this does not move the page:
      each top-row element is brought down to the line and no further, and Home's flow is untouched (only its chat button moves). */
   :root{ --edge-e: 0px; }
+  /* (384.157) THE INSTALLED iPAD HAS THE BAND TOO ("I've noticed on my iPad that it's still there"): iPadOS 26 softens what sits under its
+     24pt status bar the way the iPhone does under its island. The iPhone's band reaches ~33pt below its inset (95 under 62, 384.150); the
+     iPad's line is put the same depth under its own inset, held upright or on its side (its status bar is there both ways). */
+  @media (min-width:40rem){
+    html.top-edge-on{ --edge-e: calc(34px * var(--zc, 1)); }
+  }
   @media (orientation:portrait) and (max-width:39.99rem){
     /* (384.150) 36pt, was 18: Madison's Calendar at rest on 384.148 ("you didn't line up the stuff perfectly, there's still that slight
        blur at the top over the header") - the title's ink dims from where it starts (~75pt) to full white only at ~93-95pt, the chat
@@ -2657,7 +2666,8 @@
      finish the line, again for the next; Skip in the corner. */
   .nova-talk{
     position:fixed; inset:0; z-index:360; display:flex; flex-direction:column;
-    padding-top:calc(var(--sat) + .6rem);
+    /* (384.157) its top row (the progress and Skip) on the line under the system's top blur, as every other top row (--top-e) */
+    padding-top:max(calc(var(--sat) + .6rem), var(--top-e, 0px));
     padding-left:calc(env(safe-area-inset-left, 0px) + 1rem);
     padding-right:calc(env(safe-area-inset-right, 0px) + 1rem);
     color:#FFFFFF; cursor:pointer; user-select:none; -webkit-user-select:none;
@@ -2665,6 +2675,11 @@
     opacity:0; transition:opacity .38s ease;
   }
   .nova-talk.show{ opacity:1; }
+  /* (384.157) NOTHING FLOATS OVER NOVA'S SCREEN. Madison: "When the weekly summary thing came up, the skip button is under the blur still
+     ... on my iPad." The chat button's glass (fixed, top-right, z 300) sits exactly where Skip is (44x42px of it on an iPad), and WebKit
+     can composite a backdrop-filtered layer over a later full-screen layer regardless of z-index. While the talk is up, the floating glass
+     the app keeps on the screen (the chat button, the tab bar) is taken off; it comes back as the talk fades. */
+  body:has(> .nova-talk:not(.leaving)) > :is(#chatdock, #bottomtabs){ visibility:hidden !important; }
   .nova-talk.leaving{ opacity:0; transition:opacity .34s ease; pointer-events:none; }
   .nt-sky{ position:absolute; inset:0; z-index:-1; pointer-events:none;
     background:
@@ -2678,9 +2693,13 @@
   .nt-progress i{ width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,.22); transition:width .3s ease, background .3s ease; }
   .nt-progress i.is-done{ background:rgba(255,255,255,.5); }
   .nt-progress i.is-now{ width:18px; background:#FFD27A; }
-  .nt-skip{ appearance:none; border:none; background:none; color:rgba(255,255,255,.55); font:inherit; font-size:.86rem;
-    font-weight:600; letter-spacing:.02em; padding:.7rem .2rem .7rem 1rem; min-height:44px; cursor:pointer; }
-  .nt-skip:hover{ color:rgba(255,255,255,.85); }
+  /* (384.157) Skip as a button you can see: a quiet glass pill (it was 55% white words with no shape - the faintest control in the app) */
+  .nt-skip{ appearance:none; border:none; font:inherit; font-size:.9rem; font-weight:700; letter-spacing:.01em; cursor:pointer; position:relative;
+    color:rgba(255,255,255,.9); background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+    border-radius:999px; padding:0 1.05rem; min-height:36px; margin:4px 0; -webkit-tap-highlight-color:transparent; transition:transform .12s ease, background .12s ease; }
+  .nt-skip::after{ content:""; position:absolute; inset:-4px -2px; }
+  .nt-skip:active{ transform:scale(.96); background:rgba(255,255,255,.2); }
+  .nt-skip:hover{ background:rgba(255,255,255,.18); }
   .nt-stage{ flex:1 1 auto; min-height:0; position:relative; display:flex; flex-direction:column; }
   .nt-talk{ flex:0 0 auto; position:relative; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto;
     grid-template-areas:"bubble bubble" "nova hint"; align-items:end; column-gap:.5rem; }
@@ -6298,6 +6317,7 @@
          leaves every name that does fit intact - the same choice the
          badge grid already documents. */
       overflow-wrap:break-word; word-break:break-word;
+      -webkit-hyphens:auto; hyphens:auto;   /* (384.157, review) a word too long for the cell breaks with a hyphen ("Communic-ation"), not bare */
     }
     .cal-cell-sel .cal-cell-note{ color:var(--accent-ink); opacity:.85; }
     .cal-cell-today.cal-cell-sel .cal-cell-note{ color:#FFFFFF; opacity:.95; }
@@ -8074,7 +8094,7 @@
     font-size:.66rem; font-weight:800; line-height:1;
   }
   .chatdock-close{
-    margin-left:auto; width:32px; height:32px; padding:0; line-height:1;
+    margin-left:auto; width:44px; height:44px; padding:0; line-height:1;   /* (384.157) was 32px */
     background:none; border:none; color:var(--soft);
     font-size:1.3rem; cursor:pointer;
     display:grid; place-items:center;
@@ -9797,7 +9817,7 @@
     /* ONE SET OF GLASS TIMINGS for the slider and the switch (the JS twin is GLASS, beside NSW_T): measured off Madison's two
        iOS 26 recordings at 60fps - the press swells in ~6 frames and turns to glass in ~3, a switch's knob crosses (and its
        colour fades) in ~17, and the solid knob is back in ~5 as it lands, its size settling on a small spring. */
-    --glass-grow:110ms; --glass-in:50ms; --glass-out:80ms; --glass-glide:280ms;
+    --glass-grow:180ms; --glass-in:120ms; --glass-out:80ms; --glass-glide:280ms;   /* (384.157) was 110 / 50 */
     --glass-shrink:150ms; --glass-switch-shrink:240ms; --glass-back:420ms;
     --glass-ease:cubic-bezier(.25,.9,.35,1.06); --glass-glide-ease:cubic-bezier(.45,0,.2,1);   /* (384.152) the JS twin is GLASS.GLIDE */
     --glass-settle-ease:cubic-bezier(.3,1.35,.5,1); --glass-back-ease:cubic-bezier(.22,1.18,.4,1);
@@ -9815,6 +9835,12 @@
     --nsl-glass-rim:inset 0 1px .5px rgba(255,255,255,.9), inset 0 -1px 1px rgba(255,255,255,.5), inset 0 0 0 .5px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.14), 0 4px 12px rgba(0,0,0,.16);
   }
   .unitoptions-modal-sheet{ --nsl-track:rgba(255,255,255,.12); --nsl-lens-track:rgba(255,255,255,.18); }
+  /* (384.157) the rail (.nsl-run) is moved by its own width, out past the slider's end at the top of the range; its row clips it sideways
+     (a page that grew by it: 1218px on a 834px iPad at 100% volume, review finding 1), with room left round the knob's swell */
+  :has(> .nsl){ overflow-x:clip; }
+  /* (384.157) in a sheet, the browser never pans from a slider: the sheet's own swipe takes an up-or-down move (attachSheetSwipe) */
+  .unitoptions-modal-sheet .nsl{ touch-action:none; }
+  .unitoptions-modal-sheet{ overscroll-behavior:contain; }
   .nsl{
     position:relative; flex:1 1 auto; min-width:0; height:44px; container-type:inline-size;
     touch-action:pan-y; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;
@@ -9854,6 +9880,12 @@
     position:absolute; top:0; bottom:0; left:0; width:100%; border-radius:3px; background:var(--nsl-fill);
     transform:translateX(calc((var(--f) - 1) * 100%));
   }
+  /* (384.157) "WHY IS THE ORANGE LINE GOING BEHIND WHERE THE ACTUAL LINE IS?" The fill ended at f x the line (384.152), which under the knob is
+     f x its width from its left edge - and the glass magnifies that 1.5x about the knob's middle, so in the glass the gold ran on well past
+     the middle (to 3/4 of the way across at 80%) while outside it stopped under the knob's left edge: two lines. Now both end at the knob's
+     middle, as iOS's do, and only at the very ends of the range do they run out to the knob's edge (--fo), so 0% is empty and 100% is full. */
+  .nsl-fill{ transform:translateX(calc((var(--f) - 1) * 100% - var(--f) * 37px + 18.5px + var(--fo, 0px))); }
+  .nsl-lens-fill{ transform:translateX(calc(-100% + 18.5px + var(--fo, 0px))); }
   .nsl-thumb{
     position:absolute; left:0; top:50%; width:37px; height:24px; margin-top:-12px; pointer-events:none;
     transform:translateX(var(--os));
@@ -20369,6 +20401,10 @@
      screen, just tucked away" rather than an unrelated popup, and sits
      naturally right above the tab bar it was opened from. */
   .unitoptions-modal{ position:fixed; inset:0; z-index:210; }
+  /* (384.157) "The chat button looks awkward here with this pulled up": with a sheet up (Test settings, a room's settings) the chat
+     button goes - it floated over the sheet's own close - and comes back as the sheet goes, the way iOS keeps a sheet's corner clear */
+  body:has(.unitoptions-modal:not([hidden])) #chatdock .chatdock-btn{ opacity:0 !important; transform:scale(.8) !important; pointer-events:none !important;
+    transition:opacity .18s ease, transform .18s ease !important; }
   .unitoptions-modal-scrim{
     position:absolute; inset:0; background:rgba(18,22,27,.5); z-index:1;
     /* (build 382) the dim arrives with the sheet's slide, not before it */
@@ -37927,6 +37963,13 @@ html.is-browser{ --fade-paper: transparent; }
   html[data-layout] .update-banner.is-glass.is-a2hs .a2hs-bar-x svg{ width:calc(15px * var(--zc, 1)); height:calc(15px * var(--zc, 1)); display:block; }
   /* the open chat panel has the corner, as it has for every banner (body.chatdock-open .daily-alert); the bar is back when it closes */
   body.chatdock-open .update-banner.is-a2hs{ opacity:0 !important; pointer-events:none !important; }
+  /* (384.157) the reminder as a warning: red glass, a red triangle before the words */
+  html[data-layout] .update-banner.is-a2hs.is-warn{ background:linear-gradient(180deg, rgba(255,69,58,.30), rgba(160,20,14,.34)), rgba(40,8,8,.62) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,105,97,.55), 0 10px 28px -10px rgba(255,69,58,.55) !important; }
+  .a2hs-bar-warn{ flex:0 0 auto; display:grid; place-items:center; width:calc(22px * var(--zc, 1)); height:calc(22px * var(--zc, 1)); color:#FF6B61; }
+  .a2hs-bar-warn svg{ display:block; width:100%; height:100%; }
+  .a2hs-overlay.is-warn .a2hs-tag{ color:#FF6B61; }
+  .a2hs-overlay.is-warn .a2hs-intro{ padding:.7rem .85rem; border-radius:.9rem; background:rgba(255,69,58,.14); box-shadow:inset 0 0 0 1px rgba(255,105,97,.4); color:#FFD9D6; }
   html[data-layout] .update-banner.is-a2hs .a2hs-bar-main:focus-visible, html[data-layout] .update-banner.is-a2hs .a2hs-bar-x:focus-visible{ outline:2px solid rgba(255,255,255,.7); outline-offset:-2px; }
   @media (max-width:639px){
     html[data-layout] .vroom-chat-alert.is-glass{ left:max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
@@ -40976,6 +41019,55 @@ html.is-browser{ --fade-paper: transparent; }
   .trk-next-row .trk-count{ display:none; }
   .trk-tier.trk-next-row{ grid-template-columns:1.9rem 3.1rem minmax(0, 1fr); }
   .ulk-closest{ margin:0; }
+  /* (384.157, review) DESTRUCTIVE ACTIONS ARE RED: Quit test, Leave, Exit Daily Question, and the Sign out sheet's Sign out (it was the
+     light primary button - the one action on that sheet that cannot be undone looked like the safe one) */
+  html[data-layout] body .pausepanel .next.ghost.is-destructive{ color:#FF6B61 !important; box-shadow:inset 0 0 0 1.5px rgba(255,107,97,.55) !important; }
+  html[data-layout] body .next.signout-go{ background:#FF453A !important; background-image:none !important; color:#FFFFFF !important;
+    box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 6px 16px -6px rgba(255,69,58,.6) !important; }
+  /* (384.157, review) A LONG RUN'S PROGRESS IS ONE BAR, NOT ROWS OF DOTS: past 40 questions or cards the ticks lie edge to edge in one row
+     (a 109-card Fire Code deck was six rows of dots, 68px, pushing the card down; a 500-question test would be dozens) */
+  .meter:has(> .tick:nth-child(41)){ flex-wrap:nowrap; gap:0; height:6px; border-radius:3px; overflow:hidden; background:color-mix(in srgb, var(--ink) 10%, transparent); }
+  .meter:has(> .tick:nth-child(41)) > .tick{ flex:1 1 0; min-width:0; height:100%; border-radius:0; margin:0; }
+  /* (384.157) A TRACK IN ONE GLANCE: its tiers as tiles (buildTrackStrip / buildTierTile), the next one spelled out under them */
+  .trk-tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(4.5rem, 1fr)); gap:.55rem .4rem; }
+  .trk-tile{ all:unset; box-sizing:border-box; position:relative; display:flex; flex-direction:column; align-items:center; gap:.18rem; min-width:0; min-height:44px;
+    padding:.45rem .2rem .4rem; border-radius:.85rem; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s ease; }
+  .trk-tile:active{ transform:scale(.96); }
+  .trk-tile:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .trk-tile.is-next{ background:color-mix(in srgb, var(--accent) 7%, transparent); box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .trk-tile-art{ position:relative; display:grid; place-items:center; width:3.1rem; height:3.1rem; }
+  .trk-tile-art .ulk-thumb-wrap{ position:relative; display:block; width:3.1rem; height:3.1rem; }
+  .trk-tile-art .ulk-thumb, .trk-tile-art .ulk-thumb-wrap > .ulk-thumb{ width:3.1rem; height:3.1rem; }
+  .trk-tile-art .ulk-thumb-wrap > .ulk-thumb{ opacity:.5; }
+  .trk-tile-art .ulk-thumb-rim, .trk-tile-art .ulk-thumb-wrap > .ulk-thumb-rim{ width:2.6rem; height:2.6rem; margin:.25rem; }
+  .trk-tile-n{ position:absolute; left:-4px; top:-4px; z-index:2; display:grid; place-items:center; width:1.15rem; height:1.15rem; border-radius:50%;
+    font-size:.62rem; font-weight:800; line-height:1; color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 2px var(--delta-card-fill, #1C1C1E); font-variant-numeric:tabular-nums; }
+  .trk-tile.is-held .trk-tile-n{ background:var(--accent); color:var(--accent-ink, #0B0D12); }
+  .trk-tile-n svg{ display:block; width:.62rem; height:.62rem; }
+  .trk-tile.is-gold:not(.is-held) .trk-tile-n{ background:linear-gradient(135deg, #FFE7A0, #F5C84A 55%, #B8861E); color:#2A1C00; }
+  .trk-tile-name{ max-width:100%; font-size:.72rem; font-weight:700; line-height:1.2; color:var(--ink); text-align:center;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto; }
+  .trk-tile-kind{ font-size:.58rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); text-align:center; line-height:1.2; }
+  .trk-tile.is-held .trk-tile-kind{ color:color-mix(in srgb, var(--accent) 80%, var(--soft)); }
+  .trk-tile-bar{ display:block; width:78%; height:3px; margin-top:.15rem; border-radius:99px; background:color-mix(in srgb, var(--ink) 12%, transparent); overflow:hidden; }
+  .trk-tile-bar > i{ display:block; height:100%; border-radius:inherit; background:var(--accent); }
+  .trk-strip-next{ margin-top:.7rem; }
+  .trk-kind{ display:inline-block; margin-left:.45rem; padding:.08rem .38rem .1rem; border-radius:99px; vertical-align:.08em;
+    font-size:.56rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; line-height:1.3; color:var(--soft);
+    background:color-mix(in srgb, var(--ink) 9%, transparent); white-space:nowrap; }
+  /* the capitals centred in the pill (check-centering: .6px high at line-height 1.3), as .cz-group-count and the a2hs pill do */
+  @supports (text-box: trim-both cap alphabetic){
+    .trk-kind{ text-box:trim-both cap alphabetic; line-height:1; padding-block:.26em; }
+  }
+  .trk-feat-sets{ display:flex; flex-direction:column; gap:.95rem; }
+  .trk-feat-head{ display:flex; align-items:baseline; justify-content:space-between; margin:0 .15rem .45rem; font-size:.8rem; font-weight:800; color:var(--ink); }
+  .trk-feat-count{ font-size:.7rem; font-weight:700; color:var(--soft); font-variant-numeric:tabular-nums; }
+  @media (min-width:40rem){
+    .trk-tiles{ grid-template-columns:repeat(auto-fill, minmax(5.4rem, 1fr)); gap:.7rem .6rem; }
+    .trk-tile-art, .trk-tile-art .ulk-thumb-wrap, .trk-tile-art .ulk-thumb, .trk-tile-art .ulk-thumb-wrap > .ulk-thumb{ width:3.7rem; height:3.7rem; }
+    .trk-tile-name{ font-size:.8rem; }
+    .trk-tile-kind{ font-size:.62rem; }
+  }
   .trk-rim-state{ font-size:.68rem; font-weight:700; color:var(--soft); }
   .trk-rim.is-worn .trk-rim-state{ color:var(--accent); }
   html[data-layout] body #stage .screen-unlocks .trk-rims{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 6.2rem), 1fr)); }
@@ -41954,11 +42046,9 @@ html.is-browser{ --fade-paper: transparent; }
     .qcalc.is-open{ transition:opacity .2s ease, transform .34s cubic-bezier(.2,.95,.25,1.08); }
   }
   /* the theme's own three colours, a lit edge along the top */
-  .qcalc::before{
-    content:""; position:absolute; top:-1px; left:16%; right:16%; height:2px; border-radius:2px; pointer-events:none;
-    background:linear-gradient(90deg, transparent, var(--theme-c1) 18%, var(--theme-c2) 50%, var(--theme-c3) 82%, transparent);
-    opacity:.9;
-  }
+  /* (384.157) "the top border of the calculator has like a rainbow thing? Fix that." The theme's three colours along its top edge are gone:
+     it is the pop-up glass every sheet wears, rim and all */
+  .qcalc::before{ content:none; }
   @media (min-width:640px){ .qcalc{ left:auto; right:24px; width:21rem; margin:0; transform-origin:90% 100%; } }
   .qcalc-screen{
     display:flex; align-items:center; gap:.25rem; min-height:4.1rem; margin-bottom:.5rem; padding:.25rem .85rem .25rem .25rem;
@@ -89760,58 +89850,75 @@ const IFC_BANNER_ART = {
       { svg: '<ellipse cx="' + FX + '" cy="' + (FY - 30) + '" rx="62" ry="60" fill="url(#' + u + 'pool)"/>', box: [FX - 62, FY - 90, 124, 120], o: [FX, FY - 68], cls: "bl-breathe", style: "animation-duration:5s" }
     ];
   },
-  /* FIRE MARSHAL - Right Answers' third rung (25,000 right): the top of the count, the office's own badge. The agency's gold star in its
-     ring on navy velvet, under one spotlight, a laurel either side. Moving: a glint crosses the badge, the spotlight breathes, gold
-     dust rises through it, sparkles catch on the star's points. */
+  /* MASTER KEY - Right Answers' third rung in Fire Code (25,000 right). (384.157) Madison: "I don't like the new 'fire marshal' banner at all.
+     Change that." The fire department's key box on a building's brick wall at night - what the code puts on a building so the fire
+     service can get in - its door swung open and the master key glowing on its hook inside, under a wall light. Moving: the box's light
+     and rays breathe, a glint crosses the key, gold dust rises, sparks catch on it, the wall light's cone breathes. */
   correct25000(u){
-    const rnd = bnRand(25125);
-    const CX = 240, CY = 66, R = 46;
-    let folds = "";
-    for(let x = 0; x < 480; x += 24) folds += '<rect x="' + x + '" y="0" width="12" height="180" fill="#000" opacity=".12"/>';
-    const leaf = (x, y, a, s) => '<ellipse cx="' + bnF(x) + '" cy="' + bnF(y) + '" rx="' + bnF(6 * s) + '" ry="' + bnF(2.4 * s) + '" fill="url(#' + u + 'gold)" transform="rotate(' + bnF(a) + ' ' + bnF(x) + ' ' + bnF(y) + ')"/>';
-    /* a laurel branch either side: from the bottom of the badge up round its side, leaves in pairs along it, pointing up it */
-    let laurel = "";
-    const RR = R + 12, D2R = Math.PI / 180;
-    [-1, 1].forEach(f => {
-      /* the left branch runs from 100deg (just left of the bottom) round to 215deg; the right is its mirror */
-      const at = th => { const t = f < 0 ? th : 180 - th; return [CX + RR * Math.cos(t * D2R), CY + RR * Math.sin(t * D2R), f < 0 ? th + 90 : 90 - th]; };
-      let d = "";
-      for(let th = 100; th <= 215; th += 5){ const [x, y] = at(th); d += (d ? " L" : "M") + bnF(x) + " " + bnF(y); }
-      laurel += '<path d="' + d + '" stroke="#B8862A" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
-      for(let i = 0; i < 9; i++){
-        const th = 104 + i * 13, [x, y, dir] = at(th), sc = 1.1 - i * .05;
-        const out = (f < 0 ? th : 180 - th) * D2R;                 /* the outward normal */
-        const ox = Math.cos(out) * 4, oy = Math.sin(out) * 4;
-        laurel += leaf(x + ox, y + oy, dir - f * -28, sc) + leaf(x - ox, y - oy, dir + f * -28, sc * .9);
-      }
-    });
-    const badge = '<circle cx="' + CX + '" cy="' + (CY + 3) + '" r="' + (R + 2) + '" fill="#000" opacity=".35"/>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + u + 'gold)"/>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 4) + '" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 9) + '" fill="url(#' + u + 'enamel)"/>' +
-      '<path d="' + fbStarPath(CX, CY, R - 12, .42) + '" fill="url(#' + u + 'gold)" stroke="#7A5A1A" stroke-width=".8"/>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="9" fill="#D7262E" stroke="#7A5A1A" stroke-width=".8"/>' +
-      '<path d="' + fcFlamePath(CX, CY + 5, 4.2, 10, 0) + '" fill="#FFD36A"/>' +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const a = k * Math.PI / 6; return '<circle cx="' + bnF(CX + Math.cos(a) * (R - 6.5)) + '" cy="' + bnF(CY + Math.sin(a) * (R - 6.5)) + '" r="1.1" fill="#FFF1C2"/>'; }).join("");
-    const sparks = [];
-    for(let k = 0; k < 5; k++){ const a = -Math.PI / 2 + k * 2 * Math.PI / 5; sparks.push(fcmSpark(bnF(CX + Math.cos(a) * (R - 12)) * 1, bnF(CY + Math.sin(a) * (R - 12)) * 1, 5, "#FFFFFF", 3.2, k * .6)); }
-    const defs = '<defs>' +
-      bnLin(u + "vel", [[0, "#0E1A3A"], [0.6, "#0A1228"], [1, "#050A18"]]) +
-      bnLin(u + "gold", [[0, "#FFF0B0"], [0.35, "#F2C94C"], [0.7, "#C8902A"], [1, "#8A5E14"]], 0, 0, 1, 1) +
-      bnRad(u + "enamel", [[0, "#2A4AA8"], [1, "#122A6A"]]) +
-      bnLin(u + "spot", [[0, "#FFF6D8", 0.4], [1, "#FFF6D8", 0]]) +
-      bnRad(u + "halo", [[0, "#FFE9A8", 0.45], [1, "#FFE9A8", 0]]) +
-      '</defs>';
-    return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'vel)"/>' + folds },
-      { svg: '<path d="M210 -10 L270 -10 L360 180 L120 180 Z" fill="url(#' + u + 'spot)"/>', box: [120, -10, 240, 190], o: [240, 0], cls: "bl-breathe", style: "animation-duration:6s" },
-      { svg: '<circle cx="' + CX + '" cy="' + CY + '" r="84" fill="url(#' + u + 'halo)"/>', box: [CX - 84, CY - 84, 168, 168], o: [CX, CY], cls: "bl-breathe", style: "animation-duration:4.4s" },
-      { svg: fbEmberSheet(rnd, 200, 90, 16, ["#FFE08A", "#FFF6D8"]), box: [140, 0, 200, 180], vb: [0, 0, 200, 180], cls: "bl-rise", style: "animation-duration:14s;opacity:.7" },
-      { svg: laurel + badge },
-      fcmGlint(u, "gl", [CX - R, CY - R, R * 2, R * 2], "#FFFFFF", .55, 4.5, 0, 50),
-      ...sparks
-    ];
-  },
+  const rnd = bnRand(25257);
+  const BX = 226, BY = 52, BW = 62, BH = 76;          /* the key box on the wall */
+  /* the brick wall */
+  let bricks = "";
+  for(let r = 0, y = 0; y < 180; r++, y += 14){
+    for(let x = (r % 2 ? -22 : 0); x < 480; x += 44){
+      const t = .75 + rnd() * .35;
+      bricks += '<rect x="' + bnF(x + 1) + '" y="' + bnF(y + 1) + '" width="42" height="12" rx="1.2" fill="#4A1E16" opacity="' + bnF(t) + '"/>';
+    }
+  }
+  /* the open door of the box, swung out to the right on its hinge */
+  const DX = BX + BW;
+  const door = '<path d="M' + DX + ' ' + (BY + 2) + ' L' + (DX + 34) + ' ' + (BY + 12) + ' L' + (DX + 34) + ' ' + (BY + BH - 10) + ' L' + DX + ' ' + (BY + BH - 2) + ' Z" fill="url(#' + u + 'door)" stroke="#0A0B0E" stroke-width="1.2"/>' +
+    '<path d="M' + (DX + 6) + ' ' + (BY + 12) + ' L' + (DX + 28) + ' ' + (BY + 18) + ' L' + (DX + 28) + ' ' + (BY + BH - 16) + ' L' + (DX + 6) + ' ' + (BY + BH - 12) + ' Z" fill="none" stroke="#5A5E66" stroke-width="1" opacity=".6"/>' +
+    '<circle cx="' + (DX + 24) + '" cy="' + (BY + BH / 2 + 2) + '" r="3.4" fill="#1A1C22" stroke="#8A8E96" stroke-width="1"/>' +
+    '<rect x="' + (DX - 3) + '" y="' + (BY + 10) + '" width="4" height="9" rx="1" fill="#6A6E76"/><rect x="' + (DX - 3) + '" y="' + (BY + BH - 20) + '" width="4" height="9" rx="1" fill="#6A6E76"/>';
+  /* the box: heavy steel, its plate, the lit inside */
+  const box = '<rect x="' + (BX - 4) + '" y="' + (BY + 4) + '" width="' + (BW + 8) + '" height="' + (BH + 4) + '" rx="4" fill="#000" opacity=".45"/>' +
+    '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="3" fill="url(#' + u + 'steel)" stroke="#0A0B0E" stroke-width="1.4"/>' +
+    '<rect x="' + (BX + 7) + '" y="' + (BY + 8) + '" width="' + (BW - 14) + '" height="' + (BH - 16) + '" rx="2" fill="url(#' + u + 'inside)"/>' +
+    '<rect x="' + (BX + 7) + '" y="' + (BY + 8) + '" width="' + (BW - 14) + '" height="' + (BH - 16) + '" rx="2" fill="none" stroke="#0A0B0E" stroke-width="1"/>' +
+    /* the hook and the key on it */
+    '<rect x="' + (BX + BW / 2 - 6) + '" y="' + (BY + 13) + '" width="12" height="3" rx="1" fill="#6A5A2A"/>' +
+    '<path d="M' + (BX + BW / 2) + ' ' + (BY + 16) + ' L' + (BX + BW / 2) + ' ' + (BY + 22) + '" stroke="#8A7A3A" stroke-width="1.6"/>';
+  const KX = BX + BW / 2, KY = BY + 30;
+  const key = '<circle cx="' + KX + '" cy="' + KY + '" r="8" fill="none" stroke="url(#' + u + 'gold)" stroke-width="4"/>' +
+    '<circle cx="' + KX + '" cy="' + KY + '" r="2.4" fill="url(#' + u + 'inside)"/>' +
+    '<rect x="' + (KX - 2) + '" y="' + (KY + 7) + '" width="4" height="26" rx="1.4" fill="url(#' + u + 'gold)"/>' +
+    '<path d="M' + (KX + 2) + ' ' + (KY + 23) + ' h6 v3 h-3 v2 h3 v3 h-6 Z" fill="url(#' + u + 'gold)"/>' +
+    '<path d="M' + (KX - 6) + ' ' + (KY - 4) + ' Q' + KX + ' ' + (KY - 9) + ' ' + (KX + 6) + ' ' + (KY - 4) + '" fill="none" stroke="#FFF6D0" stroke-width="1.2" opacity=".8" stroke-linecap="round"/>';
+  /* the plate over it */
+  const plate = '<rect x="' + (BX + 4) + '" y="' + (BY - 22) + '" width="' + (BW - 8) + '" height="14" rx="2" fill="#B0181C" stroke="#5A0A0C" stroke-width="1"/>' +
+    fbText("FIRE DEPT", BX + BW / 2, BY - 15, 6.4, "#FFFFFF", 1.1);
+  /* the wall light above, on its arm */
+  const LX = 120, LY = 34;
+  const lamp = '<rect x="' + (LX - 3) + '" y="' + (LY - 14) + '" width="6" height="10" rx="1.5" fill="#1A1C22"/>' +
+    '<path d="M' + (LX - 14) + ' ' + LY + ' L' + (LX + 14) + ' ' + LY + ' L' + (LX + 9) + ' ' + (LY - 6) + ' L' + (LX - 9) + ' ' + (LY - 6) + ' Z" fill="#22252C"/>' +
+    '<ellipse cx="' + LX + '" cy="' + (LY + 1) + '" rx="12" ry="2.4" fill="#FFE8B0"/>';
+  const rays = [];
+  for(let i = 0; i < 9; i++){ const a = -Math.PI * .92 + i * Math.PI * .23, r1 = 30, r2 = 132;
+    rays.push('M' + bnF(KX + Math.cos(a - .05) * r1) + ' ' + bnF(KY + 10 + Math.sin(a - .05) * r1) + ' L' + bnF(KX + Math.cos(a) * r2) + ' ' + bnF(KY + 10 + Math.sin(a) * r2) + ' L' + bnF(KX + Math.cos(a + .05) * r1) + ' ' + bnF(KY + 10 + Math.sin(a + .05) * r1) + ' Z'); }
+  const defs = '<defs>' +
+    bnLin(u + "wall", [[0, "#2A0E0A"], [0.6, "#1C0806"], [1, "#0E0403"]]) +
+    bnLin(u + "steel", [[0, "#4A4E56"], [0.5, "#2A2D34"], [1, "#16181D"]], 0, 0, 1, 1) +
+    bnLin(u + "door", [[0, "#3A3E46"], [1, "#16181D"]], 0, 0, 1, 0) +
+    bnRad(u + "inside", [[0, "#FFE9A8"], [0.55, "#E8A83A"], [1, "#6A3A0A"]]) +
+    bnLin(u + "gold", [[0, "#FFF4C0"], [0.4, "#F2C94C"], [0.75, "#C8902A"], [1, "#8A5E14"]], 0, 0, 1, 1) +
+    bnRad(u + "pool", [[0, "#FFD27A", 0.5], [1, "#FFD27A", 0]]) +
+    bnLin(u + "cone", [[0, "#FFE8B0", 0.32], [1, "#FFE8B0", 0]]) +
+    bnLin(u + "walk", [[0, "#1A0C08"], [1, "#050202"]]) +
+    '</defs>';
+  return [
+    { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'wall)"/>' + bricks + '<rect x="0" y="150" width="480" height="30" fill="url(#' + u + 'walk)"/>' },
+    { svg: '<path d="M' + (LX - 12) + ' ' + (LY + 2) + ' L' + (LX + 12) + ' ' + (LY + 2) + ' L' + (LX + 70) + ' 160 L' + (LX - 70) + ' 160 Z" fill="url(#' + u + 'cone)"/>', box: [LX - 70, LY, 140, 160 - LY], o: [LX, LY], cls: "bl-breathe", style: "animation-duration:6s" },
+    { svg: '<ellipse cx="' + KX + '" cy="' + (KY + 10) + '" rx="120" ry="96" fill="url(#' + u + 'pool)"/>', box: [KX - 120, KY - 86, 240, 192], o: [KX, KY + 10], cls: "bl-breathe", style: "animation-duration:4.4s" },
+    { svg: '<g fill="#FFE2A0" opacity=".22">' + rays.map(d => '<path d="' + d + '"/>').join("") + '</g>', box: [KX - 132, KY - 122, 264, 264], o: [KX, KY + 10], cls: "bl-breathe", style: "animation-duration:3.2s" },
+    { svg: lamp + plate + box + door },
+    { svg: key },
+    fcmGlint(u, "gl", [KX - 10, KY - 10, 20, 46], "#FFFFFF", .7, 3.6, 0, 0),
+    { svg: fbEmberSheet(rnd, 160, 90, 14, ["#FFE08A", "#FFF6D8"]), box: [KX - 80, 0, 160, 180], vb: [0, 0, 160, 180], cls: "bl-rise", style: "animation-duration:12s;opacity:.75" },
+    fcmSpark(KX + 7, KY - 6, 4.5, "#FFFFFF", 3, 0),
+    fcmSpark(KX - 3, KY + 30, 3.5, "#FFFFFF", 3, 1.4)
+  ];
+},
   /* LOOKOUT - Retakes' second rung (250 missed questions answered again): the watch that keeps coming back round. A fire lookout on
      its tower above the pines at nightfall, the cab lit, its searchlight turning over the forest, a far ridge and the first stars.
      Moving: the beam turns (out, round at you in a flash, away), the cab's light breathes, the stars twinkle. */
@@ -91926,7 +92033,7 @@ const IFC_BANNER_LOOK = {
   tests500: ["Inspection Team", "#E8742E", "#3D6FC0"], hundos100: ["Squared Away", "#F2B84A", "#3D5A9E"],
   hundos250: ["Grand Finale", "#FFD36A", "#7FB8FF"], vr50: ["Mutual Aid", "#4FB8FF", "#FF3B30"],
   study50: ["Code Book", "#D9A45A", "#4D68DB"], study60: ["On Call", "#E8402E", "#2ECC71"],
-  correct5000: ["Downpour", "#6FA8D8", "#FF8A3D"], correct10000: ["Fire Investigator", "#F2C21E", "#FF7A2E"],
+  correct5000: ["Downpour", "#6FA8D8", "#FF8A3D"], correct10000: ["Origin & Cause", "#F2C21E", "#FF7A2E"],   /* (384.157) "The fire investigator banner name is not the move" - the investigators' own term */
   level80: ["Top Floor", "#FFB04A", "#4A6AD8"], early10: ["After Hours", "#3FD0C0", "#F2C14E"],
   exam100: ["Clean Sweep", "#3CD9A0", "#FF5A4A"], flare_void: ["Nebula", "#F97316", "#EF4444"],
   /* (384 r9) the secret flare banners carry their characters' names: "rename banner names to match" - Pulsar's character is
@@ -91939,7 +92046,7 @@ const IFC_BANNER_LOOK = {
   completionist: ["Completionist", "#FFC83D", "#E5332A"],
   /* (384.156) the tracks' new rungs */
   /* (Madison: "we don't use fire trucks at our office ... Don't do that" - none of them is a truck) */
-  correct25000: ["Fire Marshal", "#F2C94C", "#2A4AA8"], late10: ["Smoke Alarm", "#3BFF8A", "#5468C8"],
+  correct25000: ["Master Key", "#F2C94C", "#B0181C"], late10: ["Smoke Alarm", "#3BFF8A", "#5468C8"],
   late25: ["High-Rise", "#D9A43A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#E5867A", "#D7262E"]
 };
 if(IFC_ART_ON){
@@ -100220,7 +100327,9 @@ __bm("L70613");
    soft landing - holds as glass while the green fills, and shrinks back. Ours set off as the finger lifted, still swelling, on a
    curve that put ~75% of the travel in its first third: across in ~60ms and then sitting there as glass - a jump, not a slide. Now a
    tap's glide waits for the swell (nswSettle), on GLIDE below; the colour rides the same curve. The CSS twin is --glass-glide-ease. */
-const GLASS = { grow: 110, in: 50, out: 80, glide: 280, shrink: 240,
+/* (384.157) the swell slower and the glass fading in over most of it, so the glass is seen rising out of the knob before it slides
+   (was grow 110 / in 50: the white went in 3 frames and the glass was simply there) */
+const GLASS = { grow: 180, in: 120, out: 80, glide: 280, shrink: 240,
   EASE: "cubic-bezier(.25,.9,.35,1.06)", GLIDE: "cubic-bezier(.45,0,.2,1)", SETTLE: "cubic-bezier(.3,1.35,.5,1)" };
 const NSW_T = { pop: GLASS.grow, shrink: GLASS.shrink, glide: GLASS.glide, fin: GLASS.in, fout: GLASS.out, LX: 1.5, LY: 1.22, MAG: .82,
   POP: GLASS.EASE, GLIDE: GLASS.GLIDE, SETTLE: GLASS.SETTLE };
@@ -102041,6 +102150,21 @@ function scheduleHomeScreenSheet(firstDelay, kind){
    (518 CSS px on a 440pt screen) it is the size it is at 100%. */
 var A2HS_BAR_KEY = "class26e.a2hs.bar";
 var a2hsBarGone = false, a2hsBarTimer = 0, a2hsBarFreeAt = 0, a2hsBarShownOnce = false;
+/* (384.157) A WARNING, ONCE MORE, FOR EVERYONE STILL IN A BROWSER TAB. Madison: "When this update comes out, can you put a reminder on the
+   screen to add to your screen or something? So people are using the app correctly? Maybe a warning so people actually do it so maybe
+   it could be in red?" For this round (A2HS_ROUND): a bar someone closed with its X comes back once (one that ended because Nova was
+   added never does), it is red, and the walkthrough opens once, headed as a warning. The installed app never sees any of it. */
+var A2HS_ROUND = "157";
+var A2HS_REMIND_KEY = "class26e.a2hs.remind";
+function a2hsRemindGet(){ try{ return localStorage.getItem(A2HS_REMIND_KEY) || ""; }catch(e){ return ""; } }
+function a2hsRemindSet(v){ try{ localStorage.setItem(A2HS_REMIND_KEY, v); }catch(e){} }
+function a2hsReviveOnce(){
+  if(isStandaloneApp() || a2hsDeviceGuess() === "computer") return;
+  const r = a2hsRemindGet();
+  if(r === A2HS_ROUND || r === A2HS_ROUND + "s") return;
+  a2hsRemindSet(A2HS_ROUND);
+  if(/^x\d*$/.test(a2hsBarStored())){ try{ localStorage.removeItem(A2HS_BAR_KEY); }catch(e){} a2hsBarGone = false; }
+}
 function a2hsBarStored(){ try{ return localStorage.getItem(A2HS_BAR_KEY) || ""; }catch(e){ return ""; } }
 function a2hsBarEnded(){ return a2hsBarGone || /^[xd]\d*$/.test(a2hsBarStored()); }
 function a2hsBarEnd(how){
@@ -102054,6 +102178,7 @@ function a2hsBarOnHome(){
 }
 /* is it for this person at all (everything that is a fact about them, not about what is on screen now) */
 function a2hsBarWanted(){
+  try{ a2hsReviveOnce(); }catch(e){}
   if(a2hsBarEnded()) return false;
   if(isStandaloneApp()){ a2hsBarEnd("added"); return false; }
   if(a2hsDeviceGuess() === "computer") return false;
@@ -102098,19 +102223,21 @@ function syncA2hsBar(){
 }
 function showA2hsBar(){
   const bar = document.createElement("div");
-  bar.className = "update-banner is-glass is-a2hs";
+  bar.className = "update-banner is-glass is-a2hs is-warn";
   bar.id = "a2hsbar";
   bar.setAttribute("role", "region");
   bar.setAttribute("aria-label", "Add Nova to your Home Screen");
-  bar.style.setProperty("--banner-color", NOTICE_KINDS.home.color);
+  bar.style.setProperty("--banner-color", "#FF453A");
   const main = document.createElement("button");
   main.type = "button"; main.className = "a2hs-bar-main";
   main.setAttribute("aria-label", "Show how to add Nova to your Home Screen");
   const text = document.createElement("span"); text.className = "a2hs-bar-text";
-  text.textContent = "Add Nova to your Home Screen to open it as an app.";
+  text.textContent = "Nova is open in a browser tab. Add it to your Home Screen.";
+  const warn = document.createElement("span"); warn.className = "a2hs-bar-warn"; warn.setAttribute("aria-hidden", "true");
+  warn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3.6 22 20.4H2Z" fill="currentColor"/><path d="M12 9.6v5.2" stroke="#2A0705" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#2A0705"/></svg>';
   const pill = document.createElement("span"); pill.className = "a2hs-bar-pill"; pill.setAttribute("aria-hidden", "true");
   pill.textContent = "Add";
-  main.append(text, pill);
+  main.append(warn, text, pill);
   /* (384.27) THE WHITE BUTTON OPENS THE SHARE MENU (iPhone and iPad): the same as the install page's and the sheet's. It is called from
      this tap, with the canonical address; Add to Home Screen is a row in the menu (Apple has no call that adds it in one tap, so the
      pill says "Share"). Cancelled, failed or missing, the guide opens, as it always did. */
@@ -102138,6 +102265,17 @@ function showA2hsBar(){
   bar.style.transition = "";
   bar.classList.add("show");
   a2hsBarShownOnce = true;
+  /* (384.157) the walkthrough, once this round, as a warning: a beat after the bar, on a quiet Home */
+  if(a2hsRemindGet() !== A2HS_ROUND + "s"){
+    const tryRemind = (n) => {
+      if(!bar.isConnected || a2hsRemindGet() === A2HS_ROUND + "s") return;
+      let busy = true; try{ busy = a2hsBusy() || a2hsHolds(); }catch(e){}
+      if(busy){ if(n < 40) setTimeout(() => tryRemind(n + 1), 1500); return; }
+      a2hsRemindSet(A2HS_ROUND + "s");
+      try{ showHomeScreenSheet({ from: "remind" }); }catch(e){}
+    };
+    setTimeout(() => tryRemind(0), 1400);
+  }
   /* a banner already up goes below it */
   try{ resettleTopBanners(); }catch(e){}
 }
@@ -102164,16 +102302,19 @@ window.addEventListener("appinstalled", () => { try{ a2hsBarEnd("added"); }catch
 
 function showHomeScreenSheet(opts){
   opts = opts || {};
-  const signup = opts.from === "signup", tip = opts.from === "tip", fromBar = opts.from === "bar", first = opts.from === "installfirst";
+  const signup = opts.from === "signup", tip = opts.from === "tip", fromBar = opts.from === "bar", first = opts.from === "installfirst", remind = opts.from === "remind";
   const old = document.getElementById("a2hs-sheet");
   if(old) old.remove();
   if(signup || tip){ try{ localStorage.setItem(A2HS_KEY, String(Date.now())); }catch(e){} }
+  /* (384.157) the walkthrough seen in any form this round is this round's reminder: it does not come again as the warning */
+  if(!isStandaloneApp()){ try{ a2hsRemindSet(A2HS_ROUND + "s"); }catch(e){} }
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; };
   const ua = navigator.userAgent || "";
   const standalone = isStandaloneApp();
   const overlay = mk("div", "invite-overlay a2hs-overlay");
   overlay.id = "a2hs-sheet";
-  overlay.dataset.from = signup ? "signup" : tip ? "tip" : fromBar ? "bar" : first ? "installfirst" : "settings";
+  overlay.dataset.from = signup ? "signup" : tip ? "tip" : fromBar ? "bar" : first ? "installfirst" : remind ? "remind" : "settings";
+  if(remind) overlay.classList.add("is-warn");
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "a2hs-title");
@@ -102182,8 +102323,9 @@ function showHomeScreenSheet(opts){
   const title = mk("h2", "a2hs-title", "Add Nova to your Home Screen");
   title.id = "a2hs-title";
   /* (384 r19) the intro says what this is and where it is open; what the person gains is its own short list under it */
-  body.append(mk("p", "a2hs-tag", tip ? "Quick tip" : "Home Screen"), title,
+  body.append(mk("p", "a2hs-tag", remind ? "Action needed" : tip ? "Quick tip" : "Home Screen"), title,
     mk("p", "a2hs-intro", first ? "Add Nova first. Then open it from the new icon on your Home Screen to get started."
+      : remind ? "Nova is open in a browser tab. It is built to run from your Home Screen, and a browser can clear what a tab keeps on this device."
       : tip || fromBar ? "Nova is designed as an app for your phone, and right now it is open in a browser tab."
       : "Nova is designed as an app for your phone. It also works as a website on a computer."));
   if(standalone) body.appendChild(mk("p", "a2hs-already", "Nova is already open from the Home Screen on this device."));
@@ -104197,6 +104339,7 @@ function confirmExitTest(){
   const leaveBtn = document.createElement("button");
   leaveBtn.type = "button"; leaveBtn.className = "next ghost";
   leaveBtn.textContent = isDailyExit ? "Exit Daily Question" : inRace ? "Leave" : "Quit test";
+  leaveBtn.classList.add("is-destructive");   /* (384.157) review: the way out of a run reads as one (red), not as a second plain button */
   leaveBtn.id = "quit-confirm";
   leaveBtn.addEventListener("click", () => {
     cancelPauseTiming();
@@ -122348,7 +122491,9 @@ function showIntroPopup(o){
     rows.style.zoom = ""; card.classList.remove("is-titles");
     const cs = getComputedStyle(el);
     const room = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const need = () => { const over = card.offsetHeight - room, rh = rows.offsetHeight;
+    /* (384.157) the card's whole content, not its box: a box capped at the room (max-height:100%) measured no overflow, so on an SE
+       nothing shrank and Got it sat below the screen */
+    const need = () => { const over = Math.max(card.offsetHeight, card.scrollHeight) - room, rh = rows.offsetHeight;
       return (over > 0 && room > 0 && rh > 0) ? Math.floor((rh - over) / rh * 1000) / 1000 : 1; };
     /* only the rows: the heading and Got it (a 44px+ target) keep their size.
        Below ~3/4 the sentences are too small to read; there (a 4-inch phone)
@@ -126294,7 +126439,13 @@ function novaSlider(slider){
   st.paint = () => {
     host.classList.toggle("is-disabled", !!slider.disabled);
     const f = st.dragF != null ? st.dragF : valueF();
-    if(f !== st.lastF){ st.lastF = f; host.style.setProperty("--f", f.toFixed(4)); }
+    if(f !== st.lastF){
+      st.lastF = f; host.style.setProperty("--f", f.toFixed(4));
+      /* (384.157) where the fill ends, from the knob's middle: 0 through most of the range, out to the knob's edge at the ends
+         (half the 37px knob x the 6th power of how far from the middle), so the line meets the ends at 0 and 100% */
+      const t = 2 * f - 1;
+      host.style.setProperty("--fo", (18.5 * Math.sign(t) * Math.pow(Math.abs(t), 6)).toFixed(2) + "px");
+    }
   };
   const stretch = os => {
     if(os === st.lastOs) return;
@@ -126644,6 +126795,18 @@ function showSliderTopNote(sect, btn, title, sub){
    the fill and the punch start that frame (no delay in the CSS any more).
    (Superseded in 327z10: the fill is live, the punch stays on the release.) */
 function syncTopButton(btn, atTop){
+  /* (384.157) "The all button kinda glitches when you move the slider off all ... Ensure the max button isn't like that". A finger resting
+     at the top crosses it back and forth (42, 43, 42 of 43 in a few frames), and every crossing restarted the fill or snapped back to the
+     tick: a flicker. Under a finger the look changes once the value has stayed on one side 160ms; let go, at once (holdOff paints). */
+  if(btn._held && btn.classList.contains("on") !== !!atTop){
+    clearTimeout(btn._deferT);
+    btn._deferT = setTimeout(() => { btn._deferT = 0; syncTopButtonNow(btn, atTop); }, 160);
+    return;
+  }
+  clearTimeout(btn._deferT); btn._deferT = 0;
+  syncTopButtonNow(btn, atTop);
+}
+function syncTopButtonNow(btn, atTop){
   /* LIVE UNDER THE FINGER, THE PUNCH ON THE RELEASE (build 327z10): "if you
      slide this to the left so it's off, the buttons aren't changing
      properly, it's not a fast smooth thing." Since 314 a held slider kept
@@ -132443,7 +132606,10 @@ function qDragPrepare(){
     try{
       const pv = buildQuestionPreviewPanel(panel, pos + 1);
       if(pv){
-        pair = blurPair(pv, rect);
+        /* (384.157) "when you swipe the page shoots up to the top": scrolled down (a Fire Code question with its code open), the
+           preview was hung at the CURRENT question's place - its top off the screen - and the real question landed at the page's top,
+           a screen lower than the preview showed it. The preview is hung where the question will be once the page is back at its top. */
+        pair = blurPair(pv, { top: rect.top + (window.scrollY || 0), left: rect.left, width: rect.width });
         pair.wrap.style.visibility = "hidden";
         pair.wrap.style.transform = "translateX(" + push + "px)";
         pair.mix(0, qSoftAlpha(0));
@@ -163682,7 +163848,10 @@ function attachSheetSwipe(sheet, onDismiss){
     const p = sheet.parentElement;
     return p ? p.querySelector(":scope > .unitoptions-modal-scrim") : null;
   };
-  const skip = t => !!(t && t.closest && t.closest('input:not(.nova-hsw), textarea, select, [role="slider"], .sliderwrap'));
+  /* (384.157) a drawn slider (.nsl) is not skipped: its sideways touch is its own (pointer capture, the "scroll" mode below), and an
+     up-or-down one moves the sheet - it was skipped, its pan-y gave the move to the browser, and with nothing in the sheet to scroll
+     the page BEHIND the sheet scrolled (Madison's recording: the units list moving under the open Test settings) */
+  const skip = t => !!(t && t.closest && !t.closest('.nsl') && t.closest('input:not(.nova-hsw), textarea, select, [role="slider"], .sliderwrap'));
   /* the nearest thing between the finger and the sheet that scrolls up and down */
   const scrollerOf = t => {
     for(let el = t && t.nodeType === 1 ? t : t && t.parentElement; el && el !== sheet; el = el.parentElement){
@@ -164477,6 +164646,9 @@ function buildTierRow(t, x, isNext){
   const nm = document.createElement("span");
   nm.className = "trk-name";
   nm.textContent = x.lead.name;
+  /* (384.157) WHAT KIND OF THING IT IS, without opening it: "you can't tell if it's a banner, or effect, or whatever until you click it" */
+  const kw = ulkKindWord(x.lead);
+  if(kw){ const kd = document.createElement("span"); kd.className = "trk-kind"; kd.textContent = kw; nm.appendChild(kd); }
   tx.appendChild(nm);
   /* (384.136) a tier's other rewards on a line of their own (it was "Midnight Skyline + Study Ti...", cut off) */
   const more = x.rewards.slice(1);
@@ -164524,6 +164696,104 @@ function buildTierRow(t, x, isNext){
   const clearNew = x.held && ULK_NEW_KIND[x.lead.k] ? attachNewDot(row, ULK_NEW_KIND[x.lead.k], x.lead.id) : () => {};
   row.addEventListener("click", () => { clearNew(); const o = unlockItemDetail(x.lead); if(o) showUnlockDetail(o); });
   return row;
+}
+/* (384.157) WHAT A REWARD IS, IN A WORD, on every tile and row of Unlocks */
+function ulkKindWord(it){
+  return it ? ({ char: "Character", banner: "Banner", theme: "Theme", fx: "Hundo effect", rim: "Rim" })[it.k] || "" : "";
+}
+/* (384.157) ONE TIER AS A SMALL TILE: its picture (padlocked until it is yours), its number or a tick, its name and what kind of
+   thing it is; a tap opens its card, as a row did */
+function buildTierTile(t, x, isNext, opts){
+  opts = opts || {};
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "trk-tile" + (x.held ? " is-held" : "") + (isNext ? " is-next" : "") + (x.goldTier ? " is-gold" : "");
+  b.dataset.track = t.key; if(x.n) b.dataset.tier = String(x.n);
+  const art = document.createElement("span");
+  art.className = "trk-tile-art";
+  art.appendChild(ulkTierThumb(x.lead));
+  if(x.n){
+    const n = document.createElement("span");
+    n.className = "trk-tile-n"; n.setAttribute("aria-hidden", "true");
+    if(x.held) n.innerHTML = ULK_TICK; else n.textContent = String(x.n);
+    art.appendChild(n);
+  } else if(x.held){
+    const n = document.createElement("span");
+    n.className = "trk-tile-n"; n.setAttribute("aria-hidden", "true"); n.innerHTML = ULK_TICK;
+    art.appendChild(n);
+  }
+  const nm = document.createElement("span");
+  nm.className = "trk-tile-name"; nm.textContent = x.lead.name;
+  const kd = document.createElement("span");
+  kd.className = "trk-tile-kind"; kd.textContent = ulkKindWord(x.lead);
+  b.append(art, nm, kd);
+  if(opts.bar && !x.held && x.lead.need > 1){
+    const bar = document.createElement("span");
+    bar.className = "trk-tile-bar"; bar.setAttribute("aria-hidden", "true");
+    const f = document.createElement("i");
+    f.style.width = Math.round(Math.max(0, Math.min(1, (x.lead.have || 0) / x.lead.need)) * 1000) / 10 + "%";
+    bar.appendChild(f); b.appendChild(bar);
+  }
+  b.setAttribute("aria-label", (x.n ? t.title + ", " + (x.goldTier ? "gold tier" : "tier " + x.n) + ": " : "") + x.lead.name + ", " + ulkKindWord(x.lead) + ". " +
+    (x.lead.label || "") + ". " + (x.held ? "Held." : "Locked."));
+  const clearNew = x.held && ULK_NEW_KIND[x.lead.k] ? attachNewDot(b, ULK_NEW_KIND[x.lead.k], x.lead.id) : () => {};
+  b.addEventListener("click", () => { clearNew(); const o = unlockItemDetail(x.lead); if(o) showUnlockDetail(o); });
+  return b;
+}
+/* (384.157) A TRACK IN ONE GLANCE. Madison: "Now that there are so many different tiers, it's a lot of scrolling down to see them all.
+   How do we do that better?" Every tier of a track is a small tile on one or two rows (held ticked, the next one ringed), and only the
+   NEXT tier is spelled out underneath - its rule, its bar, what comes with it. Ten tracks were ~50 full-width rows; now they are ten
+   short cards. Every tile still opens its card. */
+function buildTrackStrip(t){
+  const note = t.next ? (t.next.goldTier ? "Next: the gold tier" : "Next: tier " + t.next.n + " of " + t.total) : "Every tier is yours";
+  const box = buildCustomizeGroup("trk-" + t.key, t.title, note, t.held, t.total, "trk-tiles");
+  box.card.classList.add("trk-card", "trk-strip");
+  box.card.dataset.track = t.key;
+  t.tiers.forEach(x => box.grid.appendChild(buildTierTile(t, x, t.next === x)));
+  if(t.next){
+    const row = buildTierRow(t, t.next, true);
+    row.classList.add("trk-strip-next");
+    box.card.appendChild(row);
+  }
+  return box.card;
+}
+/* (384.157) THE FEATS IN SETS. Madison: "grouping a set of them would be cool." The one-offs (13 in the academy, 11 in Fire Code) by
+   what they ask: keeping at it, a test, other people, a milestone. Anything this list does not name lands in the last set. */
+var ULK_FEAT_SETS = [
+  ["streaks", "Streaks", ["valkyrie", "timekeeper", "marksman"]],
+  ["tests", "Tests", ["astronaut", "exam100", "ronin"]],
+  ["together", "Together", ["zeus", "poseidon", "hive", "vr50", "tests500"]],
+  ["milestones", "Milestones", ["level80", "fullcase"]]
+];
+function buildFeatSets(feats){
+  const have = feats.filter(i => i.held).length;
+  const box = buildCustomizeGroup("trk-feats", "Feats", "One-offs, outside the tracks", have, feats.length, "trk-feat-sets");
+  box.card.classList.add("trk-card", "trk-feats-card");
+  const placed = new Set();
+  const sets = ULK_FEAT_SETS.map(([key, title, ids]) => {
+    const items = feats.filter(f => ids.indexOf(f.id) >= 0);
+    items.forEach(f => placed.add(f));
+    return [key, title, items];
+  });
+  const rest = feats.filter(f => !placed.has(f));
+  if(rest.length) sets[sets.length - 1][2].push(...rest);
+  sets.forEach(([key, title, items]) => {
+    if(!items.length) return;
+    const sec = document.createElement("div");
+    sec.className = "trk-feat-set"; sec.dataset.set = key;
+    const h = document.createElement("p");
+    h.className = "trk-feat-head";
+    const hn = document.createElement("span"); hn.textContent = title;
+    const hc = document.createElement("span"); hc.className = "trk-feat-count";
+    hc.textContent = items.filter(i => i.held).length + " of " + items.length;
+    h.append(hn, hc);
+    const grid = document.createElement("div");
+    grid.className = "trk-tiles";
+    items.forEach(it => grid.appendChild(buildTierTile({ key: "feat", title: "Feats" }, { n: 0, goldTier: false, rewards: [it], lead: it, held: !!it.held }, false, { bar: true })));
+    sec.append(h, grid);
+    box.grid.appendChild(sec);
+  });
+  return box.card;
 }
 /* a track as a ladder: its name and count, a strip of pips (one a tier; held lit, the gold tier gold), then its tiers in order */
 function buildTrackCard(t){
@@ -164591,8 +164861,8 @@ function ulkAllBody(view){
   const frag = document.createDocumentFragment();
   const sect = document.createElement("div");
   sect.className = "sect trk-sect";
-  view.tracks.forEach(t => sect.appendChild(buildTrackCard(t)));
-  if(view.feats.length) sect.appendChild(buildItemListCard("trk-feats", "Feats", "One-offs, outside the tracks", view.feats));
+  view.tracks.forEach(t => sect.appendChild(buildTrackStrip(t)));
+  if(view.feats.length) sect.appendChild(buildFeatSets(view.feats));
   const caps = [];   /* (384.136) the Mastery rim is gone: the class's ultimate is the capstone */
   try{
     const top = AVATAR_CHARACTERS.find(c => c.id === ULTIMATE_TOP && !c.retired);
