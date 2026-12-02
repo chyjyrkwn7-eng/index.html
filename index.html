@@ -35684,6 +35684,9 @@ html.is-browser.safari-bars-over :is(.gs-bar, .cosmic-welcome > .cosmic-welcome-
   html[data-layout] body .screen-calendar-tab > .cal-count-card{ grid-column:1; grid-row:3 / 5; align-self:stretch; margin:1rem 0 0 !important;
     display:flex; flex-direction:column; }
   html[data-layout] body .screen-calendar-tab > .cal-count-card > .cal-count-track{ flex:1 1 auto; align-items:center; }
+  /* (384.157, review finding 9) a card whose heading rides above it (Stats' look, r5: top -1.95rem) keeps that room here too: at 1rem
+     "Countdowns" sat 14px over the Next test card on an iPad on its side */
+  html[data-theme="dark"][data-layout="modern"] body:not(.sky-home) #stage .screen-calendar-tab > .cal-count-card:has(> .cal-card-head){ margin-top:2.9rem !important; }
   /* round 31: "the countdown for graduation one, the box is much bigger than
      that one thing. Make sure all the stuff within the box is sized
      bigger/better to fit it best" - each page's contents a third larger and
@@ -41019,6 +41022,20 @@ html.is-browser{ --fade-paper: transparent; }
   .trk-next-row .trk-count{ display:none; }
   .trk-tier.trk-next-row{ grid-template-columns:1.9rem 3.1rem minmax(0, 1fr); }
   .ulk-closest{ margin:0; }
+  /* (384.157, review finding 12) TAP TARGETS UNDER 44px: the sync "i" (18px) keeps its look with a 44px target round it; Account's Change
+     (38px), the flashcard star (42px) and the iPad's Pause (40px tall) are 44 */
+  .infoicon{ position:relative; }
+  .infoicon::after{ content:""; position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%, -50%); }
+  html[data-layout] body .profile-edit-btn{ min-height:44px; }
+  html[data-layout] body .flagbtn.qflag.fc-star{ min-width:44px; min-height:44px; }
+  @media (min-width:40rem){ html[data-layout] body #pausebtn{ min-height:44px; } }
+  /* (384.157, review finding 8) one size for the round top buttons on an iPad: the Settings pages' and the units screen's back (44px)
+     matched to the other back buttons and the chat button (52px) */
+  @media (min-width:40rem){
+    html[data-layout] body #stage .settings-nav-back{ width:52px; height:52px; }
+    html[data-layout] body #stage .settings-nav-back svg{ width:22px; height:22px; }
+    html[data-layout] body #stage .settings-nav-title{ padding-left:60px; padding-right:60px; }
+  }
   /* (384.157, review) DESTRUCTIVE ACTIONS ARE RED: Quit test, Leave, Exit Daily Question, and the Sign out sheet's Sign out (it was the
      light primary button - the one action on that sheet that cannot be undone looked like the safe one) */
   html[data-layout] body .pausepanel .next.ghost.is-destructive{ color:#FF6B61 !important; box-shadow:inset 0 0 0 1.5px rgba(255,107,97,.55) !important; }
@@ -41040,6 +41057,7 @@ html.is-browser{ --fade-paper: transparent; }
   .trk-tile-art .ulk-thumb, .trk-tile-art .ulk-thumb-wrap > .ulk-thumb{ width:3.1rem; height:3.1rem; }
   .trk-tile-art .ulk-thumb-wrap > .ulk-thumb{ opacity:.5; }
   .trk-tile-art .ulk-thumb-rim, .trk-tile-art .ulk-thumb-wrap > .ulk-thumb-rim{ width:2.6rem; height:2.6rem; margin:.25rem; }
+  .trk-thumb.is-pending{ background:radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--char-glow, #8FA4BE) 28%, transparent), transparent 70%); }
   .trk-tile-n{ position:absolute; left:-4px; top:-4px; z-index:2; display:grid; place-items:center; width:1.15rem; height:1.15rem; border-radius:50%;
     font-size:.62rem; font-weight:800; line-height:1; color:var(--ink); background:var(--surface-2); box-shadow:0 0 0 2px var(--delta-card-fill, #1C1C1E); font-variant-numeric:tabular-nums; }
   .trk-tile.is-held .trk-tile-n{ background:var(--accent); color:var(--accent-ink, #0B0D12); }
@@ -164317,8 +164335,13 @@ function unlockItemThumb(it){
   try{
     if(it.k === "char"){
       box.style.setProperty("--char-glow", avatarGlowColor(it.id));
-      const svg = charStillReady(it.id) ? charStillSVG(it.id) : buildAvatarCharSVGSafe(it.id);
-      box.appendChild(svg);
+      /* (384.157) ALWAYS THE STILL (two elements, not ~350): Unlocks drew 30 live drawings - 8,500 elements, ~1.3-3s to its second frame at
+         4x CPU (review finding 11). The still is made once and kept (CHAR_STILLS), and Customize warms them in the quiet (ulkStillWarm). */
+      let svg = null;
+      /* not made yet while Unlocks is being built: a placeholder now, the still a frame or two after the screen is up (ulkFillStills) */
+      if(ulkStillQueue && !charStillReady(it.id)){ box.classList.add("is-pending"); ulkStillQueue.push([box, it.id]); return box; }
+      try{ svg = charStillSVG(it.id); }catch(e){ svg = null; }
+      box.appendChild(svg || buildAvatarCharSVGSafe(it.id));
     } else if(it.k === "banner"){
       const still = bannerRowStillURL(it.id);
       if(still) box.style.backgroundImage = 'url("' + still + '")';
@@ -164697,6 +164720,48 @@ function buildTierRow(t, x, isNext){
   row.addEventListener("click", () => { clearNew(); const o = unlockItemDetail(x.lead); if(o) showUnlockDetail(o); });
   return row;
 }
+/* (384.157) the characters Unlocks shows, made into stills in the quiet while Profile or Customize is up, so Unlocks opens on stills
+   already made; any not made by then are placeholders that fill a few a frame once the screen is up (ulkFillStills) */
+var ulkStillBusy = false, ulkStillQueue = null;
+function ulkFillStills(q){
+  if(!q || !q.length) return;
+  const next = () => {
+    const t0 = performance.now();
+    while(q.length && performance.now() - t0 < 8){
+      const [box, id] = q.shift();
+      if(!box.isConnected) continue;
+      try{ box.appendChild(charStillSVG(id)); }catch(e){ try{ box.appendChild(buildAvatarCharSVGSafe(id)); }catch(e2){} }
+      box.classList.remove("is-pending");
+    }
+    if(q.length) requestAnimationFrame(next);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(next));
+}
+function ulkStillWarm(){
+  if(ulkStillBusy || typeof quietIdle !== "function") return;
+  let items = [];
+  try{
+    const v = unlockTrackView();
+    v.tracks.forEach(t => t.tiers.forEach(x => x.rewards.forEach(r => items.push(r))));
+    v.feats.forEach(f => items.push(f));
+  }catch(e){ return; }
+  /* characters' stills and banners' pictures, each once (both caches keep them) */
+  const seen = new Set();
+  items = items.filter(r => (r.k === "char" || r.k === "banner") && !seen.has(r.k + r.id) && seen.add(r.k + r.id)
+    && !(r.k === "char" ? charStillReady(r.id) : Object.prototype.hasOwnProperty.call(bannerRowStillCache, r.id)));
+  if(!items.length) return;
+  ulkStillBusy = true;
+  /* as many as fit in each quiet slice (a slice's own time left, at most 10ms), not one a slice */
+  const step = dl => {
+    const t0 = performance.now(), budget = dl && dl.timeRemaining ? Math.max(3, Math.min(10, dl.timeRemaining())) : 6;
+    while(items.length && performance.now() - t0 < budget){
+      const r = items.shift();
+      try{ if(r.k === "char") charStill(r.id); else bannerRowStillURL(r.id); }catch(e){}
+    }
+    if(items.length) quietIdle(step, 1500); else ulkStillBusy = false;
+  };
+  quietIdle(step, 1500);
+}
 /* (384.157) WHAT A REWARD IS, IN A WORD, on every tile and row of Unlocks */
 function ulkKindWord(it){
   return it ? ({ char: "Character", banner: "Banner", theme: "Theme", fx: "Hundo effect", rim: "Rim" })[it.k] || "" : "";
@@ -164894,7 +164959,10 @@ function showUnlockTracks(filter){
   body.className = "ulk-body";
   const fill = () => {
     if(body.__ulkIO){ try{ body.__ulkIO.disconnect(); }catch(e){} }
-    const built = current === "all" ? ulkAllBody(view) : ulkTypeBody(current, view);
+    ulkStillQueue = current === "all" ? [] : null;
+    let built;
+    try{ built = current === "all" ? ulkAllBody(view) : ulkTypeBody(current, view); }
+    finally{ const q = ulkStillQueue; ulkStillQueue = null; if(q && q.length) ulkFillStills(q); }
     body.replaceChildren(built.frag);
     body.dataset.filter = current;
     ulkWatch(body, built.lazy);
@@ -164985,6 +165053,7 @@ function showCustomize(section){
     panel.appendChild(sub);
     /* (384.120) the three closest unlocks first, and the way into the tracks */
     try{ panel.appendChild(buildNextUpCard()); }catch(e){}
+    try{ ulkStillWarm(); }catch(e){}
     /* (build 383) your name lives in Settings > Account > Name now */
     panel.appendChild(buildCustomizeSummary());
   } else {
@@ -169355,6 +169424,7 @@ function pfrCustomizeFill(btn){
 }
 
 function showProfile(defaultTab, opts){
+  try{ ulkStillWarm(); }catch(e){}   /* (384.157) Profile -> Customize -> Unlocks: their pictures made in the quiet on the way */
   /* (384 profilerows2) drawn again in place: the rows do not replay */
   try{ pfrReplay = !document.querySelector("#stage .screen-profile"); }catch(e){ pfrReplay = true; }
   pfrGen++;
