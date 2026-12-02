@@ -92,7 +92,9 @@ with sync_playwright() as pw:
     never = {}
     for label, dev, kw in (("installed", "iphone", {"installed": True, "init": init(300)}), ("computer", "desktop", {"init": init(300)}),
                            ("answered nothing", "iphone", {"init": init(0)}),
-                           ("shown before", "iphone", {"init": init(300, "localStorage.setItem('class26e.a2hs', String(Date.now() - 864e5));")})):
+                           # (384.157) 'shown before' has also had this round's one-time red warning (class26e.a2hs.remind) - that warning is
+                           # check-b384-b157 (9)'s; here, the Quick tip never comes twice
+                           ("shown before", "iphone", {"init": init(300, "localStorage.setItem('class26e.a2hs', String(Date.now() - 864e5)); localStorage.setItem('class26e.a2hs.remind', '157s');")})):
         ctx, pg = G["open_page"](br, dev, seed={"progress": {CODE: acct(0 if label == "answered nothing" else 300)}}, **kw)
         h = on_home(pg); r = wait_sheet(pg, 18)
         never[label] = {"home": h, "sheet": r and r["from"]}
