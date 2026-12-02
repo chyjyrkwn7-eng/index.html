@@ -135,8 +135,8 @@ with sync_playwright() as pw:
       const not = [...document.querySelectorAll('.picks > label.pick .pick-badge:not(.earned)')].slice(0, 4).map(read);
       return { earned, not }; }""")
     e = r["earned"]; nn = r["not"]
-    chk("(5) UNIT CARDS: %d found badges, each with a light in its own colour behind it inside the card and a halo; %d still to find, unlit" % (len(e), len(nn)),
-        len(e) >= 3 and all(x["pool"] and x["halo"] and x["inside"] and x["colour"] for x in e) and nn and not any(x["pool"] or x["halo"] for x in nn), r)
+    chk("(5) UNIT CARDS: %d found badges, each with a light in its own colour behind it inside the card (no filter: check-b382-units (4)); %d still to find, unlit" % (len(e), len(nn)),
+        len(e) >= 3 and all(x["pool"] and x["inside"] and x["colour"] for x in e) and nn and not any(x["pool"] or x["halo"] for x in nn), r)
     errs += pg.errs; pg.ctx.close()
 
     # ---- (7) the slider's gold ends where the knob is; (8) a sheet up takes the chat button off; a slider in a sheet never pans the page

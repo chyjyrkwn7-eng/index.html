@@ -28393,6 +28393,7 @@
     position:relative;
   }
   .pick-badge svg{ width:100%; height:100%; display:block; position:relative; z-index:1; }
+  .pick-badge.is-pending{ border-radius:50%; background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.07), rgba(255,255,255,.02) 60%, transparent 72%); }
   /* THE GLOW KEPT OFF THE CARD'S EDGE (327z15 round 31): "the glow is too
      close to the border ... less glow or another glow". It reached 28% past
      the badge - past the card's rim, sitting 11px in. Now a soft pool that
@@ -38489,7 +38490,7 @@ html.is-browser{ --fade-paper: transparent; }
   [data-reduce-motion="true"] .picks > label.pick > .box::after{ animation:none !important; }
   /* (384.157) A FOUND BADGE GLOWS ON ITS UNIT CARD. "When looking at all the units, the ones with a badge don't have any glow? Fix that
      too." (They had been made plain, with no light at all.) Its own colour (--badge-glow, badgeThemeFor) in a soft pool behind it that
-     ends ~6px past the badge, inside the card's rim, and a close halo on the drawing (the svg or its cached picture). Still: nothing
+     ends ~6px past the badge, inside the card's rim. Still: nothing
      here moves, so a grid of 58 costs nothing per frame. A badge still to find stays dim and unlit. */
   html[data-layout][data-theme] .picks > label.pick .pick-badge.earned::before{
     display:block; content:""; position:absolute; inset:-22%; z-index:0; border-radius:50%; pointer-events:none;
@@ -38497,8 +38498,7 @@ html.is-browser{ --fade-paper: transparent; }
       color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 62%, transparent) 0%,
       color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 26%, transparent) 36%,
       transparent 66%); }
-  html[data-layout][data-theme] .picks > label.pick .pick-badge.earned :is(svg, .pick-badge-img){
-    filter:drop-shadow(0 0 3px color-mix(in srgb, var(--badge-glow, var(--theme-c1)) 80%, transparent)); }
+  /* (no filter on the picture: check-b382-units (4) - a filter on 24-58 card pictures is a repaint on every tick; the pool is the light) */
   .pick-badge > .pick-badge-img{ width:100%; height:100%; display:block; position:relative; z-index:1; pointer-events:none; -webkit-user-drag:none; user-select:none; }
   .pick-badge:not(.earned) > .pick-badge-img{ opacity:.78; }
   html[data-layout][data-theme] .picks > label.pick .pick-badge:not(.earned) :is(svg, .pick-badge-img){ opacity:.45; }
@@ -41022,6 +41022,10 @@ html.is-browser{ --fade-paper: transparent; }
   .trk-next-row .trk-count{ display:none; }
   .trk-tier.trk-next-row{ grid-template-columns:1.9rem 3.1rem minmax(0, 1fr); }
   .ulk-closest{ margin:0; }
+  /* (384.157) THE ANSWER CHOICES IN THE APP'S FACE. Madison: "Answer choices, I'm not sure if they should match. Whatever looks better" -
+     side by side (a drill question, Pro Max) the system sans read cleaner and matched the question over them and the A-D letters beside
+     them; the serif (Georgia) was the last place it was used for running text. The words are unchanged. */
+  html[data-layout] body .choice, html[data-layout] body .choice *{ font-family:inherit; }
   /* (384.157, review finding 12) TAP TARGETS UNDER 44px: the sync "i" (18px) keeps its look with a 44px target round it; Account's Change
      (38px), the flashcard star (42px) and the iPad's Pause (40px tall) are 44 */
   .infoicon{ position:relative; }
@@ -83932,7 +83936,8 @@ let badgeStrikeFinishing = 0;
 function badgeStrikeFinish(im){
   BADGE_STRIKE_DRAFTS.add(im);
   if(badgeStrikeFinishing) return;
-  const ric = f => quietIdle(f, 700);
+  /* (384.157) never inside a screen's arrival: the finish is a 300ms+ render at 4x and came ~0.5s after the units screen did */
+  const ric = f => quietIdle(() => { const w = (typeof settleUntil === "number" ? settleUntil : 0) - Date.now() + 600; if(w > 0) setTimeout(() => ric(f), w); else f(); }, 2500);
   const step = () => {
     badgeStrikeFinishing = 0;
     const im = BADGE_STRIKE_DRAFTS.values().next().value;
@@ -125274,6 +125279,53 @@ function showModeSelect(){
    that changes - found, dirtier, cleaned, its finished render arriving - is made again.
    Anywhere this cannot work (no Blob URLs) the card takes the live SVG as before. */
 const CARD_BADGE_IMG = new Map();
+/* (384.157) is this card's picture already made (CARD_BADGE_IMG): the units screen puts it in at once if so, else a placeholder the
+   picture fills after the screen has arrived (unitsFillBadges) */
+function cardBadgeReady(name, earned){
+  try{
+    let dirt = 0;
+    if(earned === true){ try{ dirt = badgeDirtStage(name) | 0; }catch(e){} }
+    let key = name + "|" + String(earned) + "|" + dirt + "|" + badgeDpr() + "|" + Math.round(badgeDefaultPx()) + "|noslot";
+    if(earned === true){
+      const W = badgeRenderW(badgeDefaultPx() * badgeDpr(), name);
+      const e = badgeStrikeEntryCached(name, false, W, true, dirt);
+      if(!e) return false;
+      key += "|" + (e.draft ? "d" : "f") + e.W;
+    }
+    return !!CARD_BADGE_IMG.get(key);
+  }catch(e){ return false; }
+}
+/* a strike already rendered, or null - never renders (badgeStrikeEntry renders when it has none) */
+function badgeStrikeEntryCached(unitName, grey, W, draft, dirt){
+  const dz = grey ? 0 : Math.max(0, Math.min(BADGE_DIRT_MAX, dirt | 0));
+  const key = String(unitName) + (grey ? "|g" : "|c") + (dz ? "|d" + dz : "");
+  const list = BADGE_STRIKE_CACHE[key];
+  if(!list) return null;
+  const exact = !!chapterObjShape(unitName);
+  let best = null;
+  list.forEach(e => { if((exact ? e.W === W : e.W >= W && e.W <= W * 1.08) && (draft || !e.draft) && (!best || (best.draft && !e.draft) || (best.draft === e.draft && e.W < best.W))) best = e; });
+  return best;
+}
+var unitsBadgeQueue = null;
+function unitsFillBadges(q){
+  if(!q || !q.length) return;
+  /* in the page's order (top first: the cards are laid out in it, so nothing is measured), a few a quiet slice (a picture can take a
+     while the first time: input goes first) */
+  const run = dl => {
+    const t0 = performance.now();
+    do {
+      const [mark, name, earned] = q.shift();
+      if(!mark.isConnected) continue;
+      try{ mark.style.setProperty("--badge-glow", badgeThemeFor(name).g); }catch(e){}
+      try{ mark.replaceChildren(cardBadgeSVG(name, earned)); }catch(e){}
+      mark.classList.remove("is-pending");
+    } while(q.length && performance.now() - t0 < 4 && dl && dl.timeRemaining && dl.timeRemaining() > 8);
+    if(q.length) next();
+  };
+  const next = () => { if(typeof quietIdle === "function") quietIdle(run, 250); else setTimeout(run, 16); };
+  /* after the screen's own arrival (the handoff's fade, HANDOFF_IN_MS) and a beat: nothing is drawn in the frames it moves in */
+  setTimeout(next, (typeof HANDOFF_IN_MS === "number" ? HANDOFF_IN_MS : 150) + 140);
+}
 function cardBadgeSVG(name, earned){
   let dirt = 0;
   if(earned === true){ try{ dirt = badgeDirtStage(name) | 0; }catch(e){} }
@@ -125375,8 +125427,16 @@ function appendUnitProgress(row, name){
      glow off that badge matches the color of the badge." It was the
      theme's triad, so every earned badge on the screen gave off the same
      gold light whatever it was made of. */
-  try{ badgeMark.style.setProperty("--badge-glow", badgeThemeFor(name).g); }catch(e){}
-  badgeMark.appendChild(cardBadgeSVG(name, earned));
+  if(unitsBadgeQueue && !cardBadgeReady(name, earned)){
+    /* (384.157) "the transition ... after selecting your mode and going to the unit selection screen is laggy": the cards' pictures were
+       drawn in the frames the screen arrived in (~150ms of a 318ms build at 4x, 325 of 547 in Fire Code's 58 units) - now a faint
+       disc in their place, and the pictures fill a few a frame once it has arrived (unitsFillBadges) */
+    badgeMark.classList.add("is-pending");
+    unitsBadgeQueue.push([badgeMark, name, earned]);
+  } else {
+    try{ badgeMark.style.setProperty("--badge-glow", badgeThemeFor(name).g); }catch(e){}
+    badgeMark.appendChild(cardBadgeSVG(name, earned));
+  }
   badgeMark.title = earned ? badgeTitle(name) + " found" : badgeTitle(name) + " not found yet";
   /* Blank, and kept only because the grid reserves a cell for it - the
      count rides on the bar instead ("the way it shows 0/35 is bad ...
@@ -127062,7 +127122,14 @@ function ifcFinderFirst(units){
   const i = f ? units.indexOf(f) : -1;
   return i > 0 ? [units[i]].concat(units.slice(0, i), units.slice(i + 1)) : units;
 }
+/* (384.157) the units screen is built with its card pictures that are not made yet left as placeholders, filled after it has arrived */
 function showSetup(){
+  const outer = unitsBadgeQueue === null;
+  if(outer) unitsBadgeQueue = [];
+  try{ return showSetupBuild.apply(this, arguments); }
+  finally{ if(outer){ const q = unitsBadgeQueue; unitsBadgeQueue = null; if(q && q.length) unitsFillBadges(q); } }
+}
+function showSetupBuild(){
   /* Arriving with no units picked (from the mode menu, which clears them)
      is a new test: defaults. Arriving WITH units picked (a screen that sets
      cfg.units itself, e.g. a single question's practice) keeps what is set.

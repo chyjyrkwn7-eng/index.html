@@ -44676,3 +44676,23 @@ Madison (Dec 1): "grouping a set of them would be cool" / "it's a lot of scrolli
 13. FIRE CODE ART: "Fire Investigator" is "Origin & Cause"; correct25000 is MASTER KEY (the fire department key box on a brick wall at night, its door open, the master key glowing on its hook; "Master Key", #F2C94C / #B0181C). The Exit character: two options drawn for Madison (A the emergency-light combo with its lamp heads as eyes, B the sign refined with LED eyes) - scratchpad exit-opts.js; not in the app until he picks.
 14. CODE DROP-DOWN IN TESTS: check-b384-lagaudio section 2 (PDFJS_DIR set) ALL PASS in Chromium (one layout per move, nothing under it jumps, Next glides). The likely WebKit cost is the clip-path sweep (not composited there); not changed blind - asked for a recording.
 GATE: check-b384-b157 (1)-(11) ALL PASS; --against f6df4f0 FAILS (1)-(5), (7)-(11) (the SE leg of (4) passes on both, a guard).
+15. (Dec 2) UNLOCKS OPENS ON STILLS: unlockItemThumb draws a character tile from charStillSVG (two elements, not ~350); stills (and banner
+    row stills) are made in the quiet while Profile or Customize is up (ulkStillWarm: a few a slice, not one); any not made when
+    Unlocks is built is a placeholder (.trk-thumb.is-pending, the character's glow) filled a few a frame once the screen is up
+    (ulkFillStills). 4x CPU: 8,500 -> 1,150 elements; the build 175-1289ms -> 73-120ms; to its second frame 1.3-3.0s -> 0.4-1.1s.
+16. (Dec 2) THE iPAD CALENDAR ON ITS SIDE: the Countdowns card keeps 2.9rem above it in the two-column layout (its heading rides above the
+    card; 1rem put it 14px over the Next test card). TAP TARGETS: .infoicon a 44px target round its 18px dot; Account's Change, the
+    flashcard star and the iPad's Pause 44px. iPad: .settings-nav-back 52px like the other back buttons and the chat button.
+17. (Dec 2) MODE -> UNITS, SMOOTHER. Madison: "The transition on the screen after selecting your mode and going to the unit selection
+    screen is laggy. Ensure after you select a mode it's extremely smooth". Profiled at 4x: showSetup was 318ms (academy) / 547ms (Fire
+    Code, 58 units) - the cards' pictures (cardBadgeSVG 156 / 325ms) and glow colours (badgeThemeFor 75 / 132ms) made in the build - and
+    a strike's finish (renderBadgeStrike, ~360ms) landed ~0.5s after the screen arrived. Now: showSetup wraps showSetupBuild with
+    unitsBadgeQueue; a card whose picture is not made yet (cardBadgeReady: CARD_BADGE_IMG by the same key, the strike looked up with
+    badgeStrikeEntryCached, which never renders) gets a faint disc (.pick-badge.is-pending) and its picture and glow are filled in page
+    order a few a quiet slice after the arrival (unitsFillBadges, HANDOFF_IN_MS + 140ms); badgeStrikeFinish waits for settleUntil + 600ms
+    (quietIdle 2500). showSetup 78ms / 151ms. Tried and reverted: content-visibility on the cards below the screen (no measurable gain;
+    the rest is the browser styling the new screen against the stylesheet).
+18. (Dec 2) ANSWER CHOICES IN THE APP'S FACE: Madison "Whatever looks better" - side by side the system sans read cleaner and matched the
+    question and the letters; html[data-layout] body .choice (and everything in it) inherits the page's face (was Georgia).
+    The Exit character stays as it is (Madison: "Keep the exit character how it is").
+    Unit cards: the found badge's glow is its pool of light only (no filter on the picture: check-b382-units (4)); that gate's (2), (6), (7) fail the same on 384.156.
