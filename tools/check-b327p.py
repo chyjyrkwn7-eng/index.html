@@ -32,6 +32,7 @@ E. A START-UP STING. app.start exists, renders, and the sound engine plays it
 
 Every section fails on e83f307 and passes on this build.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

@@ -30,6 +30,7 @@ rounded box ended (a hard-edged lit disc).
 
     python3 tools/check-b384-classcards.py [--against OLD/index.html]   (must FAIL on the build before)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 CP = os.path.join(HERE, "check-positions.py")

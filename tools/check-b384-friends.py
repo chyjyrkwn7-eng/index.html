@@ -14,6 +14,7 @@ owner's account (TEST-3846, a fake code) and made-up classmates:
      Fire Code is in the academy's thread; a friend added here...
  (C) ...shows in Fire Code on a second device whose own copy of the academy is older (read from the academy's account).
 Run:  python3 tools/check-b384-friends.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

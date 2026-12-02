@@ -1,3 +1,4 @@
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT="/home/user/index.html"

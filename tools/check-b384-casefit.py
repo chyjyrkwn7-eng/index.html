@@ -11,6 +11,7 @@ stroke width), and reads the gap from every point of the slot's rim to the neare
   (3) no page errors
 Run:  python3 tools/check-b384-casefit.py [--against REV|FILE] [--class ifc|academy|both]
       --against 21a1a45 (before art8) FAILS (1) and (2) on every Fire Code badge. Needs numpy, scipy, Pillow."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, io, json, base64, subprocess, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def arg(n, d=None): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d

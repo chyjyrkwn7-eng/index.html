@@ -4,6 +4,7 @@ The sheets come off while the app is away and only went back on for the window s
 they were made at: an iPad turned while away (Split View, Stage Manager) came back with
 every bubble on its still drawing until Home was built again.
 Run:  python3 tools/check-b380-flares.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

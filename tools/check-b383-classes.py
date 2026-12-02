@@ -17,6 +17,7 @@ With check-b383-ifcsync's in-memory Firestore and owner account (TEST-3830, a fa
  (Fire Code's activity never reaching the academy's saved copy or cloud account is check-b383-ifcsync's (1)/(4) and
   check-b328-classes' "the academy's copy, untouched".)
 Run:  python3 tools/check-b383-classes.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

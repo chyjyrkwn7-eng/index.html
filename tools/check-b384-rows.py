@@ -9,6 +9,7 @@ and tablet sizes and 3x: for each row, the tile's and the chevron's ink against 
 (its capitals' top to its baseline, the middle of what the eye reads) against the chevron's.
 Allowed: 1.0px (a quarter of a point is rounding; two is a lean).
   python3 tools/check-b384-rows.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

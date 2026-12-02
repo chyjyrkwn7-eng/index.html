@@ -18,6 +18,7 @@ Settings > Leaderboard & Privacy, for an account in both classes, in each class'
 Labels are read off the page; shapes are asserted.
 
   python3 tools/check-b384-privacy.py [--against OLD/index.html]      (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGV = list(sys.argv)

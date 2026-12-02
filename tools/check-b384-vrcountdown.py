@@ -35,6 +35,7 @@ Read off the page (shape, not label strings), on an installed iPhone 17 Pro Max 
  H. no page errors.
   python3 tools/check-b384-vrcountdown.py [--against OLD/index.html] [--only A,B,...]   (384.107 must FAIL)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, re, importlib.util, statistics, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("trl", os.path.join(HERE, "b384_toprow_lib.py")); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)

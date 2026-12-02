@@ -35,6 +35,7 @@ moves and stands proud of the track) and the swell, not their absence. check-b38
   python3 tools/check-b384-toptabs.py --against /tmp/prev-index.html   # the build before: must FAIL
   python3 tools/check-b384-toptabs.py --only profile     # switchers whose name matches
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b384_seg_lib as L

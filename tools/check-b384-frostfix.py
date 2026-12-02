@@ -23,6 +23,7 @@ overrides): its person card over the Leaderboard, opened by the app's own openPe
       and buttons are >= 44px tall;
   (5) no page errors.
   python3 tools/check-b384-frostfix.py [--against OLD/index.html] [--shots DIR] [--quick]   (must FAIL on origin/claude/b384-testhistory)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, re, statistics, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_pop_lib as L

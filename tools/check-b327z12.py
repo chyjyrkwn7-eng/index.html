@@ -39,6 +39,7 @@
      "when it's complete don't make it a checkmark" - answered, it is still
      the "?" (no tick drawn).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

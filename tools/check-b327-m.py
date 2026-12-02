@@ -24,6 +24,7 @@ one. It's too much I think."
 
 Every section fails on e5d3143 (narrated What's New, a separate goodbye).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

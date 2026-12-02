@@ -39,6 +39,7 @@ timed passes; an iPad 834x1194) on a county (Amendments) card in Fire Code, and 
  (12) no page errors.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149 package> TMPDIR=/dev/shm python3 tools/check-b384-flashcode.py [--against FILE|--ref REF]
         [--only phone,ipad,rm,academy] [--shot DIR] [--report]      (--against the base must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

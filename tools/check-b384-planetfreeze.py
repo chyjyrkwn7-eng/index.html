@@ -34,6 +34,7 @@ Counted on the page (nothing typed as a label, no frame-time threshold except wh
 Phone = iPhone 17 Pro Max installed 440x956 at 3x, academy, all seven bubbles on their moving sheets. Chromium has no iOS compositor: what it
 shows is what the page asks of the animations and when it asks; whether the glass is smoother with Home running is the phone's to say.
 Against the 384.34 file (the live copy) (1), (2), (3), (4) and (6) FAIL; (5) holds on both (it guards what must not change)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, statistics, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 head = open(os.path.join(HERE, "check-b384-resume.py")).read().split("def scenario(")[0]

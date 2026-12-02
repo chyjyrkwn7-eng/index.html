@@ -28,6 +28,7 @@ doesn't match up with our results screen anymore".
      (under Safari's bars), and the root's own colour is the paper.
   E. In a browser tab a reload comes back on the tab that was open.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os
 import sys
 

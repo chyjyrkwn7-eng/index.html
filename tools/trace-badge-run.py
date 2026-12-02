@@ -21,6 +21,7 @@ As a module: `from importlib ... trace-badge-run` and use page(), run(), report(
 --seed-json takes a progress document (an account's real state, with no code in it) to play on top of; the unit played is then a unit it
 already holds a badge for, taken back to one hundo short.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, functools, http.server, socket, threading, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -29,6 +29,7 @@ The book never goes into the repo (the repo is public): its path is given when t
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b384-cropfit.py [--against REV|FILE]
       [--only 1,3,...]   (--against f9694e7, the start of this work: (1), (3), (4), (5), (7) and (8) FAIL; (2), (6), (9) pass on both)
       --against takes a commit (its index.html AND its ifc/ifc-viewer.js are served) or an index.html file."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, mimetypes, time, statistics
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

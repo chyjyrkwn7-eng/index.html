@@ -8,6 +8,7 @@ Consular Notifications." Read off the page (Chicago time, CST):
      Code of Criminal Procedure and Bill of Rights and Consular Notification (each a unit that exists);
  (3) the Fire Code class has no test calendar: nothing is posted there.
 Run:  python3 tools/check-b384-test9.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

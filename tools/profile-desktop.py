@@ -19,6 +19,7 @@ What it found on 384.19 (1366x768, this sandbox; docs/notes-archive.md, "384.20"
 60+ of place / hswFits / backToTopRoom were fixed in 384.19), and what a computer pays for is the FIRST visit of each screen with art - the
 flip-book sheets of the characters and flares are recorded then (nothing is saved yet): 59-77% of the main thread for minutes, frames at half rate.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, time, json, statistics, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 _args = sys.argv[:]

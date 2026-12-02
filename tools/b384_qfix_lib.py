@@ -4,6 +4,7 @@ read what the app itself makes of them (every question's key, wording, choices, 
 Used by tools/check-b384-qfix.py and, to dump main's keys, by hand:
     python3 tools/b384_qfix_lib.py dump OUT.json [--html FILE] [--bank FILE] [--class ifc|academy]
 The fixture is the one the other Fire Code gates use (check-b383-ifcsync's prefix: an in-memory Firestore, a seeded finished account)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 

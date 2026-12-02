@@ -28,6 +28,7 @@ count while stats still hold a miss and the key is in the bank). Nothing is gran
      (kept from both) (the reset's line is read in the source, not run: it reloads the page);
  (G) THE ACADEMY (384.46 changed it; its own gate is check-b384-masked.py): 640 retakes on 1 miss no longer hold the Masked One, only its Hardcore units do.
 Run:  python3 tools/check-b384-smokediver2.py [--against OLD/index.html]     (--against 384.38 must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-fcchallenges.py"), encoding="utf-8").read().split("\nwith sync_playwright() as pw:")[0]

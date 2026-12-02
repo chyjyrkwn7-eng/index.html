@@ -11,6 +11,7 @@ junk, so readers are measured on what an older or a hostile client could publish
     cloud, url = start(src)                       # the app and the cloud from one origin
     ctx, pg, errs = device(br, url, "A", cls="academy"|"ifc", w=440, h=956)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_cloud_lib as C

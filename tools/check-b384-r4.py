@@ -22,6 +22,7 @@
  (C) the Settings icons on their tiles' middles: on whole CSS pixels, and no lean (measured at 3x against the tile as drawn, sideways; the layout centre vertically).
  (E) no page errors.
 Run:  python3 tools/check-b384-r4.py            (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py"))

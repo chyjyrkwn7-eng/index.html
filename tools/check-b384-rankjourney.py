@@ -47,6 +47,7 @@ click it, ensure that isn't laggy and it's smooth because it did seem a bit non 
 
 Fails on 384.48 (origin/main) in B, C, D, E, F, G; A guards what has to stay.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, math, os, re, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 

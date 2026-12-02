@@ -2,6 +2,7 @@
 visit (each held the visit's list: ~35MB a visit - the white screen and splash after a few dozen visits, e.g. in the speed test);
 (b) the recorders' and the flip-book watcher's sets do not keep tiles that have left the page, after a few seconds.
 Run:  python3 tools/check-b366.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

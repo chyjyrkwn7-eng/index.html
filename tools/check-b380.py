@@ -43,6 +43,7 @@ the word in dark, so the word reads the whole way through;
 (9) a board's flares are put on the loop clock about once each (a flare replaced when its row's art comes in counts again), not again at
 every art-queue step or at the row observer's first report.
 Run:  python3 tools/check-b380.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

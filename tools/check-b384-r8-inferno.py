@@ -5,6 +5,7 @@ Both classes: (1) Inferno's eye group (its almonds, by their fill box) is within
 and Tempest's; (2) its glow ring is no wider than .6 units (it was 1.1, which read as a bigger eye); (the rest of Inferno is held by check-b384-r5-chars leg 7,
 which lets only the rulers' eye groups change); (4) no errors.
   python3 tools/check-b384-r8-inferno.py [--against OLD/index.html] [--dump]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

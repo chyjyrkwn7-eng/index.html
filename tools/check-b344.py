@@ -1,6 +1,7 @@
 """Build 344: the daily question, the class button and its list wear one Liquid Glass recipe; the tab bar keeps what a phone
 does on a tap (frame gaps and build time), and a bug report carries it.
 Run:  python3 tools/check-b344.py"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 H = ROOT + "/tools"

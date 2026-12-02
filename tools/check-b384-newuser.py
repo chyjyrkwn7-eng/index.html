@@ -18,6 +18,7 @@
            (4) the cover is up the whole time (the switch itself is untouched).
  (5) no page errors, either section.
 Run:  python3 tools/check-b384-newuser.py [bar switch] [--against OLD/index.html]   (--against 1cb2318's index.html FAILS (2), (3a) and (3))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".html")]

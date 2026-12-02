@@ -28,6 +28,7 @@ Everything is read off the page, in Fire Code, for the app and bank on origin/ma
 (7) no page errors.
 (1)-(6) FAIL on main: run it there with  --against <main's index.html>  and  OLD_BANK=<main's ifc/bank.js>.
   python3 tools/check-b384-moveperm.py [--against OLD/index.html]   (BASE = the merge-base with origin/main by default)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, ast, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 def _base():   # the commit this branch was cut from (origin/main moves as other branches merge; the keys to hold are the ones THIS bank started from)

@@ -21,6 +21,7 @@ and, read off the .rank-avatar spans' data-char (avatarSpanFor sets it), in BOTH
 Academy: each is drawn as their academy character, as before. Fire Code: as their Fire Code character; one that is not known is the
 class's starter (classDefaultCharacter), never the academy's re-skinned.
 Run:  python3 tools/check-b384-faces.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

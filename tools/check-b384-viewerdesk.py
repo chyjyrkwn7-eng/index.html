@@ -25,6 +25,7 @@ citation (IFC 1004.5 and IFC 1013):
      (834x1194 and 1194x834) has no overflow, a centred page whole in its height.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> [IFC_BOOK=<the owner's 2021 IFC PDF>] python3 tools/check-b384-viewerdesk.py [--against OLD/index.html] [--quick]
       [--shoot DIR [--tag NAME]]   (--against the build before this (af5725d) must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

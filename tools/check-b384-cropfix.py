@@ -38,6 +38,7 @@ Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF
       (ch63-702 ...: the sentence above the table; chExhB-801: the amendment's own heading), (b) on the 20 Table 1004.5 pictures and the county rows,
       (c) on the county rows, (d) on the Table 1004.5 rows and the county rows, (e) on the 1004.5 windows and the 105.5.22 / chExhB-801 splices.
 OUT_JSON=<file> writes every picture's readings. The book never goes into the repo (it is public)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 _argv = sys.argv[:]

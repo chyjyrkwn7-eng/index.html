@@ -18,6 +18,7 @@ Run in BOTH classes (Fire Code and the academy), read off the page:
 (7) the hundo rungs: Fire Code 0, 25, 50, 75, 100; the academy 0 then rising, topping out at 200 (every rung below the next);
 (8) no page errors.
 Run:  python3 tools/check-b384-batch.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

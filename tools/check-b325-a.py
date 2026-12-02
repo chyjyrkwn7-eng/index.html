@@ -47,6 +47,7 @@ Madison's list (Oct 18), one section each:
               drawing every other place uses is that same centred one.
 
 Every section fails on 6fc16b7 (/tmp/claude-0/wbase325) - run --against."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

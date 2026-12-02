@@ -21,6 +21,7 @@ and on screens where it must not happen:
  (6) no page errors.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-swipeback.py [--only sound,ranks,...] [--against OLD/index.html]
 Must FAIL (1)-(4) on 384.152 (no swipe back)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "check-b384-sliders.py")

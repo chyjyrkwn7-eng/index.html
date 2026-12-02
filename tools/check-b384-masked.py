@@ -27,6 +27,7 @@ Worked out when read; the old counter is never read. The Hardcore door (10 units
  (E) NOTHING ELSE CHANGES: an academy account rich in other rewards: every challenge, rank and secret character other than the Masked One reads
      the same held / locked with and without retake evidence; no unlock pop-up, queue entry or mark appears for anyone as a result.
 Run:  python3 tools/check-b384-masked.py [--against OLD/index.html]     (--against origin/main 384.45 must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-smokediver2.py"), encoding="utf-8").read().split("\nwith sync_playwright() as pw:")[0]

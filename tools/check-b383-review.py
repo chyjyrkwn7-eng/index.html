@@ -13,6 +13,7 @@ Phone 440x956:
 (6) the list left another way (a tab) takes its Pause with it;
 (7) a Drill's Quit test still lands on Home.
 Run:  python3 tools/check-b383-review.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

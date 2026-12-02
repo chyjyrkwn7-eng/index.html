@@ -7,6 +7,7 @@ was; (5) a Leaderboard that has been left is let go (six quick visits, then 7s: 
 once), the next board - and the first board after a relaunch, once the loops have been read back - is built with every row's loop
 playing and its flare's loop on, in the same task that mounts it: no bare discs, no empty rings, nothing drawn later.
 Run:  python3 tools/check-b375.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

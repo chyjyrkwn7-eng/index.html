@@ -12,6 +12,7 @@ In a browser (the iPhone/iPad rule, measured on a phone, is check-b382's), on an
 (4) the fields kept their height (44px on the unit screen);
 (5) no page errors.
   python3 tools/check-b384-searchink.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b381-class.py")).read().split("\nwith sync_playwright() as pw:")[0]

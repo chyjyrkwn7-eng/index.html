@@ -9,6 +9,7 @@ small phone in Safari) picking a class brings Continue into view.
 
   python3 tools/check-b384-classstep.py [--against OLD/index.html]   (must FAIL on the build before)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

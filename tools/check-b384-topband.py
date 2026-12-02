@@ -8,6 +8,7 @@ select, Friends, Calendar, the units picker and a Drill: no fixed / sticky / abs
 is below 0) computes a backdrop-filter - except the Home planet's own flares (the orbit is not an edge control) - and the chat button, the back
 buttons and Pause are still there, visible, with a background that is not transparent (they still read as buttons).
 Run:  python3 tools/check-b384-topband.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, io, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = io.open(os.path.join(ROOT, "tools/check-positions.py")).read().rsplit("\nmain()", 1)[0]

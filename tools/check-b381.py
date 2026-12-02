@@ -3,6 +3,7 @@ Madison: "I don't like the leaderboards icon with the star in the middle"; "The 
 centered for leaderboard search"; "The tapping of the bottom tab is really really good now, however the
 sliding is now the problem, it's okay but not perfect like the tapping."
 Run:  python3 tools/check-b381.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

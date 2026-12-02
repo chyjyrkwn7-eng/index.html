@@ -21,6 +21,7 @@ the A decision, now superseded.)
   K3  the class list (the button opened, with both classes enrolled) shows the other class in its full-colour mark;
   K4  nothing is left of the choice: ?classbtn=c (and ?classbtn=a) in the address set no data-classbtn and change no pixel.
 Run:  python3 tools/check-b384-classbtn.py [--against REV|DIR]   (--against 384.133 final, the lit ring, must FAIL K1, K1b, K2)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, io, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("glitches", os.path.join(HERE, "check-b384-glitches.py"))

@@ -16,6 +16,7 @@ iPhone 17 Pro Max (440x956, 2x), with the page at zoom 1, 0.85 and 1.15 (html { 
  (4) no page errors.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-slidezoom.py [--only volume,howmany,minutes,vroom] [--against OLD/index.html]
 Must FAIL (1) at 0.85 and 1.15 on 384.152."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "check-b384-sliders.py")

@@ -31,6 +31,7 @@ with it. See "Going live" in CLAUDE.md, where that is now stated twice.
     python3 tools/gen-startup-images.py --check   # verify; exit 1 if stale or
                                                   # if any launch/ file is gone
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import base64
 import io

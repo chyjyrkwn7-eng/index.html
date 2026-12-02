@@ -22,6 +22,7 @@ IFC_POINTER_PATCH included) and the app's own painters (V.paint, V.paintPages).
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b384-qpics.py [--against REV|FILE] [--base REV] [--only 1,2,3,4]
       (--against origin/main: (1)-(3) FAIL on every id this build fixes; (4) is not run.)
 The book never goes into the repo (it is public): its path is given when the gate is run."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 _argv = sys.argv[:]

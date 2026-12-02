@@ -2,6 +2,7 @@
 device's safe-area insets substituted in), a used account in either class, standalone, no Firebase (the CDN is blocked here).
   open_page(br, cls, W, H, insets=(t,r,b,l), body=None, dpr=1)  ->  ctx, pg, errs      cls: 'ifc' (Fire Code) or 'academy'
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, threading
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

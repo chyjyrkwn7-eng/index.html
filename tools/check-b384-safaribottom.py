@@ -24,6 +24,7 @@ background colour. Per device and screen:
             distance from the viewport's bottom is the same, and no handler writes layout per scroll event (counted).
 Run:  python3 tools/check-b384-safaribottom.py [seam scroll bar] [--root DIR] [--shots DIR]
       --root /tmp/old (a tree with the build before: git archive af5725d index.html version.json share launch | tar -x -C /tmp/old) must FAIL."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, sys, threading, time
 from playwright.sync_api import sync_playwright
 from PIL import Image

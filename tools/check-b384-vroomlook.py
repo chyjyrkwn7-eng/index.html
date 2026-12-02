@@ -7,6 +7,7 @@ for all parts of the virtual room - the lobby, results, leaderboard, cutscenes".
   - the lobby's game name and headings, and every results/wait title, are the app's one face (not the serif), in sentence case
   - your score card, the XP card and the match boards have no rim
   python3 tools/check-b384-vroomlook.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

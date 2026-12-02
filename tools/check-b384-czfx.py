@@ -8,6 +8,7 @@ Read off the page, iPhone 17 Pro Max (440x956), the academy and Fire Code, the e
 (3) with Reduce motion the row shows the effect's still and runs nothing;
 (4) no page errors.
 Run:  python3 tools/check-b384-czfx.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

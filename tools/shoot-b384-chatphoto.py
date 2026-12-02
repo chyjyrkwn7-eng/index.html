@@ -4,6 +4,7 @@
 Per device (iPhone 17 Pro Max 440x956 installed, iPad Pro 11" 834x1194), a friend's chat holding four pictures:
   <p>-chat.png (the chat), <p>-enlarged.png (after a real touch on the first picture), <p>-small.png (a 120x90 picture enlarged),
   <p>-tap.mp4 (screen recording in real time: tap, enlarged, tap to close)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cp", os.path.join(HERE, "check-b384-chatphoto.py"))

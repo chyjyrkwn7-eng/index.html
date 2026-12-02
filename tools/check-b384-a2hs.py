@@ -52,6 +52,7 @@ Get Started -> Welcome -> I'm new here -> the class -> GENERATING PROFILE -> Nov
   ONLY=iphone,clip python3 tools/check-b384-a2hs.py
   A2_SHOTS=/some/folder python3 tools/check-b384-a2hs.py      (a picture of each sheet)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 

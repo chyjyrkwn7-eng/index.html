@@ -23,6 +23,7 @@ Every badge surface is drawn on the build under test and on a reference build, i
 --ifc-ref REV|FILE). Default: both.
 Run:  python3 tools/check-b384-badges2.py [--class academy|ifc|both] [--against REV|FILE] [--shots DIR]
       --against origin/main must PASS the academy (main against itself); --against a68976a must FAIL it (the 24 redrawn pins)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import hashlib, io, json, os, re, subprocess, sys, functools, http.server, socket, threading, glob, warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

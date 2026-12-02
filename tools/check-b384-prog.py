@@ -25,6 +25,7 @@ Every number is read off the page (the class's own tables and functions), never 
      without the flag cannot lift the floor back (mergeSameAccount); and earning Bronze's level again owes its rank-up (the moment
      comes back). The academy's page runs none of it.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, functools, http.server, socket, threading, tempfile, shutil
 from playwright.sync_api import sync_playwright
 

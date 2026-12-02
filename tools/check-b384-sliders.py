@@ -21,6 +21,7 @@ on an installed iPhone 17 Pro Max (440x956, 2x, touch through CDP), read off the
  I  a touch that moves upright first changes nothing (the value stays, the thumb is not left pressed).
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-sliders.py [--only volume,howmany,minutes,vroom] [--against OLD/index.html]
 Must FAIL on 384.133 (a native range input: a round white knob, a blue fill, no glass)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

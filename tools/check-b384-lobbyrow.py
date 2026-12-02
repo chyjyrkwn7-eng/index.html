@@ -10,6 +10,7 @@ viewport and an iPad:
      ellipsis but the status is still at the right edge;
  (4) a crowded room keeps its tight rows (not the grid) and nothing scrolls sideways; no page errors.
 Run:  python3 tools/check-b384-lobbyrow.py   (--against OLD/index.html must FAIL: 384.20's name column is as wide as its own words)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

@@ -28,6 +28,7 @@ produced by JavaScript, so only running the files can know them), so the page ne
 It refuses (exit 2) a part file that assigns a key twice or that assigns something that is not CHAPTER_ICON["<exact unit name>"] /
 CHAPTER_OBJ["<exact unit name>"], a key that is not one of Fire Code's 58 units (read from tools/chapter-icons/units.json) or, for an object, one of the academy's 24 (tools/chapter-objects/academy-units.json, 384.121), an object
 with a path the measurer cannot walk, and an object part file that has top-level code the page cannot run."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import glob, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B, E = "/* @@CHAPTER_ICON_BEGIN */", "/* @@CHAPTER_ICON_END */"

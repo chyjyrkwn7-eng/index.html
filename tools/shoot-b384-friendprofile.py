@@ -3,6 +3,7 @@ scrolled to the badge case and the collection, and the no-activity state (a row 
 iPad Pro 11" 834x1194 (2x), saved to OUT (default scratchpad/friendprofile).
 
   python3 tools/shoot-b384-friendprofile.py [OUT_DIR]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("fpgate", os.path.join(HERE, "check-b384-friendprofile.py"))

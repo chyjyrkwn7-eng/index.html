@@ -11,6 +11,7 @@ layout decision that varies by device: they are "is this fix in effect",
 and the SE is in the list because it is the one width where the two stat
 plates and the two code groups have no slack to hide a mistake in.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, os, re, shutil, socket, tempfile, threading, json
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -9,6 +9,7 @@ may live in the repo. It is written out as it is (every field: the viewer reads 
 `window.IFC_BANK = {...}`, and is loaded only in the Fire Code class (the head script) and
 while someone enrols. NEVER put the IFC PDF, or any picture cut from it, in this folder.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

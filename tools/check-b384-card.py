@@ -10,6 +10,7 @@ the line beside the level, so the card's fourth box goes; and your own profile s
 (4) closing: Close fades the card (is-leaving), then removes it; and the dim is a layer of its own faded by opacity;
 (5) your own profile, ranked: the rank line (the flare and the name, in its colour) is the card's own, above "Level N · N badges".
   python3 tools/check-b384-card.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

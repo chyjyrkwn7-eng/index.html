@@ -6,6 +6,7 @@ Drives the host's own end-of-match test (tugCheckOver / battleCheckOver) with a 
 at 1 minute and at 6 minutes in, with NO test hook, and records whether the room was marked over. A forfeit (a side with nobody left)
 must still end it at once. Also: a tug room set to 5 questions still plays 50.
   python3 tools/check-b384-matchlength.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

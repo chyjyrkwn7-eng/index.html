@@ -28,6 +28,7 @@ Read off the page:
 Run:  python3 tools/check-b384-getstarted.py [route clips show buttons leave]
       --against OLD/index.html  (the old tree: its landing/ beside it is served - e.g. git archive 91a1d96 index.html landing
       version.json | tar -x -C /tmp/old; then --against /tmp/old/index.html) must FAIL."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

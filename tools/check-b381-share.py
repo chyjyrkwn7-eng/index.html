@@ -2,6 +2,7 @@
 Madison: "Sharing the link doesn't give it the nova look and the description needs to be updated ...
 Why isn't the picture there? Also when bookmarking the app the old icon is there".
 Run:  python3 tools/check-b381-share.py   (--against: run it on a checkout of the old build)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import http.server, os, re, socketserver, sys, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright

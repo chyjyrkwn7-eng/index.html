@@ -9,6 +9,7 @@ Read off the page (the academy):
     so everyone's history on them carries over; and the bank's size and every other answer are unchanged;
 (4) the answer screen for #55 answered "Revoked" marks it right, with no note under it; no page errors.
 Run:  python3 tools/check-b384-consent.py   (--against: copy the old index.html over first, as check-b382-board)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = open(HERE + "/check-b382-board.py").read()

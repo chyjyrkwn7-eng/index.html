@@ -45,6 +45,7 @@ Asserted by SHAPE and by numbers read off the page (never label strings), in bot
   python3 tools/check-b384-unlocks.py [--against OLD/index.html] [--baseline OLD/index.html] [--only A,B] [--real DUMP.json]
 --against must FAIL (none of this exists there). --real points at a local, uncommitted read of the live accounts (never in the
 repo) to run (B) on every real account as well; without it (B) runs on the real-shaped fixtures here."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

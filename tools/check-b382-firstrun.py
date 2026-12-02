@@ -18,6 +18,7 @@ Every step: no page error or console error (blocked network aside), no sideways 
 visible button at least 44px each way, text fields at least 16px.
 
 Run:  python3 tools/check-b382-firstrun.py      (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, sys, time, functools, http.server, threading, socket
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

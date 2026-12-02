@@ -39,6 +39,7 @@ their labels; the right answers are the bank's own choice text; what was picked 
 
   python3 tools/check-b384-reviewtest.py [--against REV|FILE] [--only A,B,...]
 --against origin/main must FAIL (no review button anywhere, so A-F fail); this build ALL PASS."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, json, mimetypes, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 args = sys.argv[1:]

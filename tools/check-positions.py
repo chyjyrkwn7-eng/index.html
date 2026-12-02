@@ -19,6 +19,7 @@ It reports, per device and per launch mode:
 Written after a session whose screenshots were only ever taken at 440x956
 and 834x1194 shipped three defects a 66/66 sweep had passed.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

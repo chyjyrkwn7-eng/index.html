@@ -9,6 +9,7 @@ Writes, in OUTDIR:
 It loads the page as the Fire Code class (the same fixture check-b384-ifcchars uses) and builds each character with
 buildAvatarCharSVG, so it is the app's own drawing, not a copy.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

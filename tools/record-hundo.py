@@ -35,6 +35,7 @@ f-<fx>-NN.jpg, one frame a second. Needs ffmpeg from imageio_ffmpeg.
   and the effect only comes after that, so a clip that started as the grade
   landed ran out before the effect began. f-<fx>-NN.jpg is NN seconds into
   the effect; "fx at frame" is the clip frame it started on."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, sys, os, json
 IFC = "--ifc" in sys.argv
 if IFC: sys.argv.remove("--ifc")

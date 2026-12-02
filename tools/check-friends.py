@@ -15,6 +15,7 @@ each one the other's row and watching what each one writes.
 It fails on build 137 and every build before it, where none of this
 exists. Device-independent - none of it is layout - so it runs once.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools
 import http.server
 import io

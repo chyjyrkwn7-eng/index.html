@@ -3,6 +3,7 @@ Madison (two recordings): "Tapping the search button while looking at units, the
 "the screens are automatically scrolling down". The field's lift was computed from its box mid-transition; the drag-select's
 auto-scroll stopped only on a pointerup its list heard, which an iPhone does not send when a native switch took the touch.
 Run:  python3 tools/check-b382-input.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

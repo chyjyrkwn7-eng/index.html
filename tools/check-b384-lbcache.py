@@ -12,6 +12,7 @@ the SERVER is kept in localStorage (class26e.lbcache.<academy|ifc>) and seeds th
  (6) the live answer still replaces the kept rows (a later answer with different people replaces them, nobody from the old copy is left over);
  (7) no page errors.
 Run:  python3 tools/check-b384-lbcache.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

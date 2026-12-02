@@ -4,6 +4,7 @@ Madison, the Fire Code Sync page circled ("The same code as your Police Academy 
 With an account that has a sync code, in the academy and in Fire Code: the note under the code (.sync-note-plain) names neither "Police Academy",
 "Fire Code" nor "26E", says it is the account's code, and is the same line in both classes.
 Run:  python3 tools/check-b384-syncnote.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

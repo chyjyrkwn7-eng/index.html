@@ -16,6 +16,7 @@ With an iPhone user agent, touch, 440x956 at 3x and the CPU slowed 4x:
     accent's wash with your place in the accent - the ring stays on the podium - and the column labels are grey sentence case, not
     spaced capitals; check-b382-ios.py measures the rest of the look.)
 Run:  python3 tools/check-b382-board.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

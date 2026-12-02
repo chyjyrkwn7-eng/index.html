@@ -19,6 +19,7 @@ Read off the page (the real sheet, both classes, Drill / Mock / Review, the defa
      been scrolled (that pull scrolls);
  (8) a phone on its side keeps Begin on screen and a body of at least 90px; (9) no page errors.
 Run:  python3 tools/check-b384-startsheet.py [--only SUBSTR] [--shoot DIR] [--against OLD/index.html]   (must FAIL on 384.16)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

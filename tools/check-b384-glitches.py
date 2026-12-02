@@ -37,6 +37,7 @@ Chrome's user agent, a mouse, no touch). Both classes (the Police Academy and Fi
   python3 tools/check-b384-glitches.py --against 34765be     (a git revision or a folder holding another build's index.html)
 Checks marked [fix] are what this build changed and FAIL on 34765be (and on the live 42bbffa); [guard] checks hold on both.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
 from playwright.sync_api import sync_playwright
 
@@ -50,7 +51,7 @@ if "--against" in args:
         ROOT = os.path.abspath(target)
     else:
         ROOT = tempfile.mkdtemp(prefix="glitch384-")
-        tar = subprocess.run(["git", "-C", REPO, "archive", "--format=tar", target, "index.html", "ifc", "launch", "version.json", "share"],
+        tar = subprocess.run(["git", "-C", REPO, "archive", "--format=tar", target, "index.html", "ifc", "launch", "version.json", "share"] + (["app.js"] if subprocess.run(["git", "-C", REPO, "cat-file", "-e", target + ":app.js"], capture_output=True).returncode == 0 else []),
                              check=True, capture_output=True).stdout
         subprocess.run(["tar", "-x", "-C", ROOT], input=tar, check=True)
 SECTIONS = args or ["fields", "zoom", "place", "copy", "signout", "save"]

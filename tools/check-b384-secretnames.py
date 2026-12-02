@@ -8,6 +8,7 @@ AVATAR_DISPLAY_NAME, which Fire Code rewrites with its own.
 
   python3 tools/check-b384-secretnames.py [--against OLD/index.html]   (must FAIL on the build before)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

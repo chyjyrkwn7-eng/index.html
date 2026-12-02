@@ -24,6 +24,7 @@ always inside the idle margin (a whole screen), so all of them are alive at ever
   python3 tools/check-b384-bannerscroll.py [--against OLD/index.html] [--cpu 4]
 Fails on 384.19: (2) on every config (tiles frozen in the first frame(s) after a jump). (1) and (3) hold on both.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

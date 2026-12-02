@@ -23,6 +23,7 @@ git), on the same screens, in Chromium (docs/notes-archive.md "384.77"):
                  (until 384.95: the display test listed them, and C took both strips away and rewrote the tags as 383);
  (7) no page errors.
 Run:  python3 tools/check-b384-top383.py [--against FILE]   (main 384.70 must FAIL (1), (2); main 384.77 must FAIL (4); main 384.95 must FAIL (6))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, io, re, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

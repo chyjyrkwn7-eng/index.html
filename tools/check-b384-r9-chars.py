@@ -50,6 +50,7 @@
   python3 tools/check-b384-r9-chars.py [--against OLD/index.html]      (B's differs, C to K FAIL on cd82880)
   python3 tools/check-b384-r9-chars.py --write-prev                     (re-reads cd82880 / ea31d43 / 478a689 from git into the .prev.json)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, subprocess, colorsys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

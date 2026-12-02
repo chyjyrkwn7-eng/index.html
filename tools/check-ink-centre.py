@@ -18,6 +18,7 @@ Chromium here draws Inter, not the iPhone's San Francisco, so the numbers
 are this font's; what the fix uses (text-box: trim-both cap alphabetic)
 works from each font's own capital height and baseline, so it centres the
 letters in either. Exits non-zero on a failure."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops

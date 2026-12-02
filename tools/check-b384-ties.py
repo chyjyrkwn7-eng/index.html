@@ -4,6 +4,7 @@
 Six classmates on 360 XP were 1st to 6th by the alphabet. This opens the real This Week, Overall and Hundos boards on a fixture
 with ties and with zeros and reads the place printed on each row.
   python3 tools/check-b384-ties.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

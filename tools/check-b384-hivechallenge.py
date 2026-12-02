@@ -11,6 +11,7 @@ listener, showTugResult, showBattleResult) with room documents in the fake Fires
  (5) the counter is a persisted field: defaulted to 0 when missing and kept through applyLoadedData; no page errors;
  (6) it merges as a progress counter: the larger of one account's copies (mergeSameAccount), the sum when an account is folded in.
 Run:  python3 tools/check-b384-hivechallenge.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

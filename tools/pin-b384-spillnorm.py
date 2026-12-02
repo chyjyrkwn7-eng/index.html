@@ -5,6 +5,7 @@ pins its characters to, in Fire Code:
 Only the key "spillNorm" is added or replaced; nothing else in a file is touched. Each reference build's APP_BUILD is set to this tree's version.json build so the
 page does not reload mid-read.
   python3 tools/pin-b384-spillnorm.py"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

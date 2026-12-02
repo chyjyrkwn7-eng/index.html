@@ -27,6 +27,7 @@ daily XP and the ladder are read off the page (CHECKIN_XP, the sheet's ladder), 
  (8) FIRE CODE has its own: its store and its cloud document get the day, the academy's store does not; its Profile has the row;
  (9) no page errors.
 Run:  python3 tools/check-b384-streak.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import datetime, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

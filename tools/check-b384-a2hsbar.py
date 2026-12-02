@@ -27,6 +27,7 @@ Read off the page, an existing account (signed up, has answered questions, the H
 (11) the key is class26e.a2hs.bar, in localStorage only (nothing of it on the account's store); no page errors.
 Run:  python3 tools/check-b384-a2hsbar.py   (--against OLD/index.html must FAIL)
       ONLY=where,stay python3 tools/check-b384-a2hsbar.py      A2B_SHOTS=/some/folder  (a picture of each)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py")).read(); _src = _src[:_src.index("\nwith sync_playwright() as pw:")]

@@ -6,6 +6,7 @@ where I meant it to". Neither asks "is this specific fix actually in effect
 here", which is the question after a batch of device-reported bugs. Every
 check below is a measurement, not a code read.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, io, os, re, socket, sys, threading
 from PIL import Image
 from playwright.sync_api import sync_playwright

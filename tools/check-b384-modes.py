@@ -15,6 +15,7 @@ Read off the page, both classes:
     light is the fixed sky behind, so nothing glows and moves with the scroll ("is there like a glow on this screen and it
     moves with the scroll but it's not on some of the other screens?").
 Run:  python3 tools/check-b384-modes.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

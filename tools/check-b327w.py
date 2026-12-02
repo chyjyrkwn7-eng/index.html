@@ -35,6 +35,7 @@ git 61d9620), and:
 
 Fails on 61d9620 (--against it); passes on this build.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, os, re, socket, subprocess, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 

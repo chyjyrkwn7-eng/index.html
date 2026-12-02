@@ -11,6 +11,7 @@ that differs fails until it is either fixed or added there with a reason.
 
   python3 tools/check-loops.py [path/to/index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import re, sys
 SRC = sys.argv[1] if len(sys.argv) > 1 else __file__.rsplit("/tools/", 1)[0] + "/index.html"
 KNOWN = {

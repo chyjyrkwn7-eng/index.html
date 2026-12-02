@@ -4,6 +4,7 @@ CDP screencast at the device's own pixels, H.264 (yuv420p, faststart) at 30fps, 
 Each one is forced with the app's own hook (cameoForce) or, for cheer and oops, planned and set off by a real touch on an answer
 (cameoAnswered, the path a test takes); the swipe to the next question is a real touch drag.
 Run:  python3 tools/record-b384-cameo.py OUTDIR [kind ...]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, functools, http.server, json, os, re, shutil, socket, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

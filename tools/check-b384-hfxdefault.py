@@ -12,6 +12,7 @@ On a REAL results screen (a full-chapter / full-unit drill at 100%, summarize() 
      number's fill and the bar is near the green, near the red, or a pale light (his "odd colors ... the transition of them isn't
      adding up": it went green > khaki > red).
 Run:  python3 tools/check-b384-hfxdefault.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import lib_realrun as R

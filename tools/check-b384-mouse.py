@@ -18,6 +18,7 @@ only), the page under a 4x CPU throttle where timed. (Chromium here is not a Win
     starts a run; an answer clicked, Enter for the next question, a number key answering and Space for the next; the leaderboard's
     three boards; the chat button opens and closes the dock; the daily question button and the class button answer a click.
 Run:  python3 tools/check-b384-mouse.py [--against REV|path/to/index.html]   (--against af5725d must FAIL (3)(4)(6))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 _args = sys.argv[:]

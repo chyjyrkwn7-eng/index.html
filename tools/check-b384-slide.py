@@ -24,6 +24,7 @@ As an iPhone (its user agent, real CDP touches, 440x956 at 3x), check-b382-slide
      a whole number of cells, the window the same box on the screen as the bubble's cell (126 device px at 3x, centred on the bubble),
      and it shows the clock's frame.
 Run:  python3 tools/check-b384-slide.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, math, statistics, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, "check-b382-slide.py")).read().split("\nwith sync_playwright() as pw:")[0]

@@ -31,6 +31,7 @@
                                                                        pinned to it and FAIL on a tampered build)
   python3 tools/check-b384-r7-eyes.py --dump --against 6057892.html  (writes check-b384-r7-eyes.prev.json)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, colorsys, io, warnings
 # SUPERSEDED IN 384 r8 (check-b384-r8-eyes.py): "The other 4 look the same though". r7's one-family legs (the four in glareEye, one
 # iris family, Inferno the "same eye" as theirs) describe exactly what was asked against; Forge, Lunar, Solar and Tempest now draw

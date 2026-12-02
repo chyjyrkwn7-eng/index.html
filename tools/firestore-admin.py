@@ -34,6 +34,7 @@ Usage
 nobody is behind any more and leaves every live row alone. `purge`
 wipes whole collections and is the blunt instrument.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 
 import json
 import base64

@@ -22,6 +22,7 @@ Fire Code, installed iPhone 17 Pro Max 440x956 (and iPad Pro 11" 834x1194 for pl
  (G) every key is a <button> >= 44x44 with its text or icon; (H) no page errors.
   python3 tools/check-b384-calc.py [--against OLD/index.html]      (384.107 must FAIL (A)-(G))
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

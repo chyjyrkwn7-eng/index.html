@@ -24,6 +24,7 @@ Sections (S1, S4 need nothing; S2, S3, S5 need the owner's own copy, which never
   S5  a write that does not stick is not reported kept.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b384-bookonce.py
       (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 srcf = os.path.join(HERE, "check-b383-signup.py")

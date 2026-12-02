@@ -18,6 +18,7 @@ Installed iPhone 17 Pro Max (440x956), real touches (CDP), the academy's board (
      moves, make that better"; (10) let go short, it is back on its segment; (11) committed, it is on the new one, nothing left on it.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-lbpeek.py [--against OLD/index.html]      Must FAIL (2) on 384.155.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("glitches", os.path.join(HERE, "check-b384-glitches.py"))

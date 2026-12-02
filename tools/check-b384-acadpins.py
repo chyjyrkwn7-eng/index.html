@@ -17,6 +17,7 @@ academy class and read off the page:
      finish, perf, joins, back and its words, no twins, ids) is ALL PASS (skipped with --against);
  (7) no page errors.
 Run:  python3 tools/check-b384-acadpins.py            (--against OLD/index.html must FAIL; --base FILE is the build compared in (2))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 against = sys.argv[sys.argv.index("--against") + 1] if "--against" in sys.argv else None

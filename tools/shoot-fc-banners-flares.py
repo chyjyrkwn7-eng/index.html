@@ -5,6 +5,7 @@
 
 Writes OUTDIR/sheet.png (the banners one under another, each its own name) and OUTDIR/one/<id>.png (one banner each, 480x180 scaled to --w).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

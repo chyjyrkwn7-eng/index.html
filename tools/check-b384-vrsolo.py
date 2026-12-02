@@ -6,6 +6,7 @@ iPhone 17 Pro Max and an iPad Pro 11": (1) the player's own score is on it (the 
 card is there under it, the same width; (3) the two sit in the middle of the screen (room above within 60px of room below);
 (4) a pass is green, a fail red; (5) no page errors.
   python3 tools/check-b384-vrsolo.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

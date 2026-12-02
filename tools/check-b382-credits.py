@@ -23,6 +23,7 @@ can add Logan Preston" / "made by M. Davis and then the word nova in a nice cool
 (7) No sideways scroll, nothing past the edge, on the menu and the pages at 440x956, 518x1125, 375x667, iPad 834x1194
     and a laptop; academy and Fire Code.
 Run:  python3 tools/check-b382-credits.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

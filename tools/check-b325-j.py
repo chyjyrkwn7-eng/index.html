@@ -32,6 +32,7 @@ Every check FAILS on 618ee2b and passes here:
   python3 tools/check-b325-j.py
   python3 tools/check-b325-j.py --against /tmp/claude-0/w325final/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

@@ -10,6 +10,7 @@ the second: Settings lists each class.) So:
     Code's as it is in its own copy (Shown, or Hidden once it is hidden there);
 (3) in the academy, enrolled in one: no class list, the hint is as it was.
   python3 tools/check-b384-lbclasses.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

@@ -18,6 +18,7 @@ slot (flareFound) and the test's own results would have played it. Finishing a t
 (G) no page errors.
 
 Run:  python3 tools/check-b384-flareresults.py   (--against OLD/index.html must FAIL (A, F); ONLY=A,B runs those)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, functools, http.server, socket, threading, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

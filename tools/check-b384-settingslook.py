@@ -27,6 +27,7 @@ installed iPhone 17 Pro Max at 100% (440 CSS px on 440pt) and at his ~85% page z
  (8) no page errors.
 (1)-(5) and (7) are read at both zooms; (6) at both.
   python3 tools/check-b384-settingslook.py [--against OLD/index.html]   (must FAIL on 384.95)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys, json, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

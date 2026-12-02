@@ -5,6 +5,7 @@ smooth". The slide crossed the panel's whole width in a fixed time, so a wide
 panel moved about twice as many px per frame. The push (side by side, build 311)
 stays; a wide one takes longer. Read off the slide's own keyframes.
 Run:  python3 tools/check-b380-slide.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

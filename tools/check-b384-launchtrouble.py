@@ -9,6 +9,7 @@ or its splash is still up. Read off the page (real time, so ~1.5 minutes):
  (3) Try again fetches the page afresh (cache bypassed: the request carries the reload cache mode) and reloads it;
  (4) when the app does come up late (a launch that was only slow), the page takes itself away.
 Run:  python3 tools/check-b384-launchtrouble.py   (--against OLD/index.html must FAIL: 384.21 has no such page)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

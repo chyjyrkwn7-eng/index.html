@@ -27,6 +27,7 @@ the app and bank on origin/main (BASE) and for this build:
 (1)-(5) FAIL on main: run it there with  --against <main's index.html>  and  OLD_BANK=<main's ifc/bank.js>.
 Adding a move later: one line in MOVES here, and UNIT_MOVES / IFC_SRC_GAPS / IFC_MOVED_KEYS (see tools/gen-ifc-bank.py).
   python3 tools/check-b384-moveq.py [--against OLD/index.html]   (BASE = the merge-base with origin/main by default)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 # (384.47) main now HOLDS the five moves, so the commit to compare with is the last one before them: 6c1d14a (main 384.44, five questions still where

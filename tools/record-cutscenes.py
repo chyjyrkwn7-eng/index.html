@@ -31,6 +31,7 @@ Three things here were each learned by getting them wrong:
     python3 tools/record-cutscenes.py --only supernova
     python3 tools/record-cutscenes.py --out /some/dir
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 
 import base64
 import functools

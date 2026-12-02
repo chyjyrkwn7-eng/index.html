@@ -19,6 +19,7 @@ tile (.settings-row-icon, [data-tile]) is read:
 (5) the screens were really reached: 4+ tiles outside the menu in each class, 8+ menu tiles; no page errors.
 Shape, not strings: the menu's mask, sheen, glyph and stroke are read off the menu on the page, never typed here.
   python3 tools/check-b384-rowtiles.py [--against OLD/index.html]   (must FAIL on cd34de2: 34px squares, a purple Test history)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

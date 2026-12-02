@@ -4,6 +4,7 @@
 Run:  python3 tools/gen-cameo-rig.py [index.html]   (then check-js and check-b384-cameo.py --only S,J).
 The cameo rig: every limb segment's static angle or keyframes, per kind.
 Angles are CSS rotate() (clockwise; 0 = hanging straight down). Arm poses are given as glove targets and solved (two-bone IK)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import math, sys
 UA, FA = .17, .16          # joint lengths (em of the figure)
 SH = (.2, .93)             # the typical left shoulder pivot (CAMEO_SHOULDER; the right is mirrored about .5)

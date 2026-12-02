@@ -46,6 +46,7 @@ Every section fails on 5869856 (build 325) - run --against. The effect
 sections run on the page's own clock (record-hundo's: every animation
 paused and seeked, every timer on it), so a loaded machine cannot blur
 them."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import re

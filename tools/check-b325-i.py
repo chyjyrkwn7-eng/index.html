@@ -40,6 +40,7 @@ Traps this harness had to get past, each of which invented a defect:
 
 Exits non-zero on any failure. Frames go to $B325I_OUT (if set).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import math

@@ -1,5 +1,6 @@
 """Shared harness for the 384.55 rank-up journey gate and its recorders: a served copy of index.html (any file), a seeded
 existing account just short of a rank, the page's stepped clock (tools/record-sound.py's CLOCK) and the journey's driver."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, glob, http.server, json, os, re, socket, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

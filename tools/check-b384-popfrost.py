@@ -7,6 +7,7 @@ iPhone 17 Pro Max: (1) the person card opened on Home, the Leaderboard, Profile 
 is the solid card colour (no blur); (3) the big XP label sits at least 6px under its number, the small ones at least 4px, and the level line 8px+ under the rank ("The words level and badges right under the rank is too close together too");
 (4) no page errors.
   python3 tools/check-b384-popfrost.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

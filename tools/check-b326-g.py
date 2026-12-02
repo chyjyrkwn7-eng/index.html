@@ -20,6 +20,7 @@ Every section fails on build 325 (5869856):
   python3 tools/check-b326-g.py --against /path/to/325/index.html
   ONLY=recap|sky|home|cal python3 tools/check-b326-g.py
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

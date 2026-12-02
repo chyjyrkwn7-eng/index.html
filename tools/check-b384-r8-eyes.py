@@ -34,6 +34,7 @@
                                                                        D and E are pinned to it and FAIL on a tampered build)
   python3 tools/check-b384-r8-eyes.py --dump --against cd34de2.html  (writes check-b384-r8-eyes.prev.json)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, io, warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 HERE = os.path.dirname(os.path.abspath(__file__))

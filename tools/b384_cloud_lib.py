@@ -10,6 +10,7 @@ its own copy) and given the two things a friends check needs:
     cloud, srv, url = make_cloud(seed, index_html_bytes, root)
     ctx.add_init_script(init_script(url, "A")); ctx.add_init_script(CLIENT)   # then goto(url + "/index.html")
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import copy, http.server, json, os, socket, sys, threading, time
 # ------------------------------------------------------------------ the shared cloud
 now_ms = lambda: int(time.time() * 1000)

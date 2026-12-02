@@ -16,6 +16,7 @@ own pushed page (showAppearance({page:'sound'})) in the same run, never typed in
     Settings' card and centred like it, the back button where Settings' is.
 Academy and Fire Code.
 Run:  python3 tools/check-b382-ioslook.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

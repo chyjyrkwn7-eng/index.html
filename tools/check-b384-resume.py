@@ -39,6 +39,7 @@ Code's), both of which have the planet system, with all seven bubbles on their m
   python3 tools/check-b384-resume.py [--quick] [--only academy|ifc|phone|tablet|rm] [--against REV|DIR|index.html] [--cpu 4]
 
 On origin/main (384.26) it fails (1), (2), (3), (6), (10); (4), (5), (7), (8), (9) pass there (they hold the new behaviour to what it must keep)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

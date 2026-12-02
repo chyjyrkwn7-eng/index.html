@@ -28,6 +28,7 @@
   python3 tools/check-b327z15-fb.py
   python3 tools/check-b327z15-fb.py --against /path/to/old-index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools
 import http.server
 import io

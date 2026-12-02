@@ -8,6 +8,7 @@ Read off the page (iPhone 17 Pro Max and iPad Pro 11"), every academy effect tha
 (2) the copy's run of glyphs lies on the real one: left, top and width each within 0.25px;
 (3) at least three effects light the number on each device (so the check measured something), and no page errors.
 Run:  python3 tools/check-b384-litnum.py   (--against: copy the old index.html over first, as check-b382-board)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = open(HERE + "/check-b382-board.py").read()

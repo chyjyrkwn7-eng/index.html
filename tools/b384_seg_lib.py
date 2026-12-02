@@ -6,6 +6,7 @@ dpr 1 and 2), opens each of the five switchers, and drives it by a real finger (
   open_page(br, dev, cls, url)   -> ctx, page, errors
   SWITCHERS                      -> name, how to open it, selector, segment selector, classes, swipes, has a track
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 def arg(n, d=None): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d

@@ -1,6 +1,7 @@
 """Build 374: Profile's character, rank emblem and reward art are in the screen the moment it is mounted again (build 372's fade-in is gone - "the fade in is
 absolutely not it"). Right after showProfile (before any frame) they are all there, fully opaque, no inline opacity or transition.
 Run:  python3 tools/check-b374.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

@@ -39,6 +39,7 @@ button. What is held here is the SHAPE of that, not its words:
 Drives summarize() directly with a real unit's questions, the way
 check-behaviour's badge routes do, so it is fast and deterministic.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 # build 382: a results row (Continue / Re-run / Main menu, the review's two) takes no press until it has risen and settled

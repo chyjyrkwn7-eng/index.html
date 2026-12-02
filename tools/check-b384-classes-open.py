@@ -61,6 +61,7 @@ documents across reloads (check-b384-a2hs's harness). The IFC book's check is st
   python3 tools/check-b384-classes-open.py --against /path/to/old-index.html     (must FAIL)
   ONLY=ifconly,banner python3 tools/check-b384-classes-open.py
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import hashlib, json, os, re, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py"), encoding="utf-8").read().split('\nprint("check-b384-a2hs against"')[0]

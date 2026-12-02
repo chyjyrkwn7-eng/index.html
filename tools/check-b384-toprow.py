@@ -34,6 +34,7 @@ screen with a top row (onboarding from a fresh install; the rest on a used accou
   python3 tools/check-b384-toprow.py [--against FILE] [--base FILE] [--devices promax,zoom85,se,ipadP,ipadL,safari] [--classes academy,ifc]
                                      [--only REGEX] [--no-transitions] [--no-base] [--shots DIR]      (384.94 must FAIL (1)-(3), (6))
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, subprocess, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

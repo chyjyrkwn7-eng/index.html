@@ -31,6 +31,7 @@ machine's load. On top of it, here:
     device's own stores. The names typed are made-up ones. Chromium has no safe areas, blur-behind, haptics or soft keyboard:
     insets are 0 (as every recorder here), the rest is what Chromium draws.
 A log beside the MP4 (OUT.log.json): the marks (what was on screen when), every sound played, the page errors."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, os, re, socket, subprocess, sys, tempfile, threading, time, wave, functools, http.server, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 

@@ -27,6 +27,7 @@ Played in Chromium in the Fire Code class (class26e.activeclass = "ifc") and rea
  (7) no page errors in either class.
 Run:  python3 tools/check-b384-ifcbadges.py   (--against OLD/index.html must FAIL; ONLY=1,3 runs those sections; --dump prints
 the academy's hash)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, functools, http.server, socket, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"
