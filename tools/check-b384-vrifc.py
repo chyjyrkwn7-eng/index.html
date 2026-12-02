@@ -27,6 +27,7 @@ the classmates are made up too.
  (7) no sync code in any `vrooms` document;
  (8) no page errors; and the cost: room-document reads and writes for a match, Fire Code room against academy room.
 Run:  python3 tools/check-b384-vrifc.py      (--against OLD/index.html must FAIL; it still runs (5) and prints its cost)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import copy, http.server, json, os, socket, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

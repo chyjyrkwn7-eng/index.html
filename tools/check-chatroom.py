@@ -14,6 +14,7 @@ check-vroom already uses: one localStorage-backed store both tabs read
 and write, with listeners that fire across them. Every step is the
 app's own path - the dock's own buttons, clicked.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

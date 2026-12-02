@@ -14,6 +14,7 @@ control carries a native haptic switch, as on his phone).
     bar under it (faded by 3.5s, taking no room); + still zooms and Done still closes.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149 package> python3 tools/check-b382-test.py
       (npm's registry tarball: registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-5.4.149.tgz; --against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDFJS = os.environ.get("PDFJS_DIR", "") + "/"

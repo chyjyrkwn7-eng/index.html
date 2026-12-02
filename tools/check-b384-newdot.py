@@ -28,6 +28,7 @@ a rank not yet shown, a class not yet looked at), on an iPhone 17 Pro Max (440x9
   python3 tools/check-b384-newdot.py [--against REV] [--ref REV]
 --against REV checks REV's index.html instead of the working tree (it FAILS on 384.92, where the dot is a fixed yellow).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import colorsys, io, json, os, re, subprocess, sys
 import numpy as np
 from PIL import Image

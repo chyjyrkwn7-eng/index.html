@@ -16,8 +16,20 @@ file short - only rules every session must know go here.
 
 ## Repo and deployment
 
-- `index.html` is the whole app (markup, one `<style>`, all JS). No build
-  step, no bundler, no npm. Firebase loads via plain `<script>` tags.
+- `index.html` is the markup and the one `<style>`; **`app.js` is all the
+  app's code** (384.158: a script file is compiled once and kept by the
+  phone, inline code was recompiled on every launch and class switch).
+  `index.html` declares `const APP_BUILD` and loads `app.js?v=<APP_BUILD>`.
+  No build step, no bundler, no npm. Firebase loads via plain `<script>` tags.
+- Comparing against another build: from 384.158 a build is index.html +
+  app.js. `python3 tools/oldbuild.py REV DIR` writes one whole (its
+  index.html with the code inlined) for any tool's `--against`; a tool that
+  only does `git show REV:index.html` gets a page with no code for 384.158+.
+- Tools: every tool that reads index.html starts with `import appsrc`
+  (`tools/appsrc.py`): a text read of index.html returns it with app.js
+  inline (as before the split), so patches and searches still land; writing
+  that page back splits it again. A new tool that reads index.html needs the
+  same line. Edit the app's code in `app.js`.
 - `launch/` (iOS startup images) and `version.json` deploy with it.
 - `tools/` - gates and recorders (Python + Playwright). `retired/` - removed
   features kept restorable (read `retired/README.md`).
@@ -33,9 +45,10 @@ file short - only rules every session must know go here.
 
 ## Shipping a change
 
-- `APP_BUILD` in `index.html` and `build` in `version.json` are bumped
-  together, to the same value, every deploy. Bump only one and either
-  nobody is told or the update banner never clears.
+- `APP_BUILD` in `index.html`, the `app.js?v=` beside it and `build` in
+  `version.json` are bumped together, to the same value, every deploy. Bump
+  only one and either nobody is told, the update banner never clears, or
+  phones keep the old code (`check-js.py` fails on any mismatch).
 - `version.json` `force` defaults true (updates are pushed); `frameId` is
   the re-add notice (`""` turns it off); `safariSound: false` turns sound
   and haptics off in iPhone Safari tabs with no build.
@@ -119,7 +132,7 @@ cut, `ifc/harris-county-amendments.pdf`). The owner re-sends them each session; 
 ## Verifying (empirically, every time)
 
 Run gates one at a time (they are timing-sensitive under load):
-- `python3 tools/check-js.py index.html` - syntax. Then load the page and
+- `python3 tools/check-js.py index.html` - syntax (index.html's blocks and app.js). Then load the page and
   read the console (a missing function parses fine).
 - `python3 tools/sweep-layout.py` (`--quick` while iterating) - every
   device, both orientations, installed and in a browser.

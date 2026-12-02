@@ -56,6 +56,7 @@ In the Fire Code class:
   python3 tools/check-b384-fcbanners.py [--against OLD/index.html]    (must FAIL on bb7eb94, and on c8143d5 for the round 3b lines)
   python3 tools/check-b384-fcbanners.py --dump    prints the hashes (run it against the build before to refresh PREV)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

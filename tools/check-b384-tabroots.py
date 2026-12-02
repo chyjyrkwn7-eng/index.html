@@ -25,6 +25,7 @@ On a phone (an iPhone 17 Pro Max installed, 440x956) and a laptop (1536x864, a m
 Run:  python3 tools/check-b384-tabroots.py [--quick] [--only STARTING-SCREEN-SUBSTRING] [academy|ifc] [--against REV|DIR|path/to/index.html]  [device ...]   (devices: promax laptop se)
       --against HEAD~1 / the build before r15 must FAIL (1)/(4) from the units screen, from Profile, Calendar, the rank screens.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)

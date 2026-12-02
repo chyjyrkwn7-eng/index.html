@@ -2,6 +2,7 @@
 solid while the glass is up, C no blend or mask on the glass, D a lighter bar blur, E B and C and no rim shadow, F no glass - naming the one on in a
 banner, and takes them all off at the end.
 Run:  python3 tools/check-b367.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

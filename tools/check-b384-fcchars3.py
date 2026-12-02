@@ -21,6 +21,7 @@
   G. Undercover (round 9): a person in shades, a coiled earpiece wire, a turned-up collar, no hat; The Irons: two tools crossed over a shield
 Every check fails on the build before:  python3 tools/check-b384-fcchars3.py --against OLD/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

@@ -12,6 +12,7 @@ Pro Max-width phone whose sheet is capped (it scrolls) and one tall enough that 
 (4) the knob's swell (picked up) and settle (put down), read off the lens's own animations, are each a smidge shorter than
     build 381's 260ms / 360ms - between 65% and 85% of them - on the same curves.
 Run:  python3 tools/check-b382-toggles.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

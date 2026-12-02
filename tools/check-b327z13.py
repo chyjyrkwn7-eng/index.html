@@ -41,6 +41,7 @@ Real touch input on an iPhone 17 Pro Max (440x956 @3), installed:
   Z. A board's characters move while their sheets are made: of a fresh
      board's rows on screen, at least six are moving within three seconds.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

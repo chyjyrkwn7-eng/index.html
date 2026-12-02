@@ -26,6 +26,7 @@ Madison's words (Oct 21):
      it still reaches the box's floor at its old moment.
 
 Every section fails on e83f307."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import re

@@ -9,6 +9,7 @@ Read off the page, iPhone 17 Pro Max, the academy's five effects and Fire Code's
 (2) Fire Code: the same (it was clean for the Thermal Camera's reticle; now for every piece);
 (3) everything it put up is gone after the fade, and no page errors.
 Run:  python3 tools/check-b384-fxstop.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

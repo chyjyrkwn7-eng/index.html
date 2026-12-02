@@ -9,6 +9,7 @@ Up to build 383 the Hive was "Answer 500 questions in a single day" (dayAnswered
  (5) a brand-new account is born moved (hiveMoved384 true), so the old route never opens for it;
  (6) no page errors.
 Run:  python3 tools/check-b384-hivekept.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

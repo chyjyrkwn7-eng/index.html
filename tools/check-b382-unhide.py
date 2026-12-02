@@ -18,6 +18,7 @@ On a near-fresh account, in the Police Academy class and in Fire Code (NOVA_CLAS
      greyed and not pickable; the older sign-up screen (showWelcomeCharacterPrompt) does the same.
 Screenshots go to $SHOTS (default: no screenshots).
 Run:  python3 tools/check-b382-unhide.py   (--against: copy the old index.html over first, then restore)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

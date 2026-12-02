@@ -13,6 +13,7 @@ Read off the page:
 (4) the card is inside the screen on an iPhone SE (375x667), the Pro Max and an iPad Pro 11", nothing scrolls;
 (5) Settings' version history leads with Version 10; no page errors.
 Run:  python3 tools/check-b384-whatsnew10.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py")).read(); _src = _src[:_src.index("\nwith sync_playwright() as pw:")]

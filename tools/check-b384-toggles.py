@@ -23,6 +23,7 @@ sheet), an installed iPhone 17 Pro Max (440x956, 2x, CDP touches), read off the 
  T10 no page errors.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-toggles.py [--against OLD/index.html]   (must FAIL on 384.133: 64x30 / 39x26,
 a 190ms swell, the colour on a linear ramp, the solid knob back half-way along the glide, a 250ms colour vs a 300ms knob)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-sliders.py")).read().split("\nwith sync_playwright() as pw:")[0]

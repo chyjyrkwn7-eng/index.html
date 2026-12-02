@@ -36,6 +36,7 @@ Run:  [PDFJS_DIR=<pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF>] pytho
       --against REV: REV's index.html and ifc/bank.js are "this build". Against origin/claude/b384-occload (1), (2), (5) and (6) FAIL (the low-volume
       and all other rows have no question); (3) and (4) hold on both by design. --shots DIR saves each drill (answered, code open) as a PNG.
 The book never goes into the repo (it is public): its path is given when the gate is run."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

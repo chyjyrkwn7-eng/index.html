@@ -5,6 +5,7 @@ card seen), in either class, on an installed iPhone 17 Pro Max at its real pixel
 served copy) unless asked otherwise. TAP drives a real touch through CDP (touchStart, a held finger, touchEnd), so a press is what a
 finger does: :active, pointer events, the click synthesised from the touch. TIMING watches a tap from the page: the Event Timing entry
 of its click (startTime, processing, the next paint) and every animation frame after it, with what is on the screen in each."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

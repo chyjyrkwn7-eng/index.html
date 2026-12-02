@@ -1,6 +1,7 @@
 """Build 364: a tap 200-600ms after another waits a build's own cost (50-120ms) for its screen, not the spam hold (280ms); taps under
 200ms apart still collapse (check-b356).
 Run:  python3 tools/check-b364.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

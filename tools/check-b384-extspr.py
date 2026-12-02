@@ -25,6 +25,7 @@ Both
       the tile's box alone plays and lights its 100%, nothing fully shown when the layer goes, both scores render heard and
       unclipped (peak between .02 and 1, offline, no limiter), and no page errors.
 Run:  python3 tools/check-b384-extspr.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, socket, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -44696,3 +44696,36 @@ GATE: check-b384-b157 (1)-(11) ALL PASS; --against f6df4f0 FAILS (1)-(5), (7)-(1
     question and the letters; html[data-layout] body .choice (and everything in it) inherits the page's face (was Georgia).
     The Exit character stays as it is (Madison: "Keep the exit character how it is").
     Unit cards: the found badge's glow is its pool of light only (no filter on the picture: check-b382-units (4)); that gate's (2), (6), (7) fail the same on 384.156.
+
+## 384.158 (branch claude/b384-158, cut from 384.157 5322147; NOT on main, waiting for Madison's go - after 384.157)
+Madison: "go ahead and do that. Sounds like that needs to be happen. Do it great." (the class switch: a reload of a 12.8MB page whose 9.4MB of
+code was inline, parsed and compiled again on every launch and every switch)
+- THE SPLIT (scratchpad split158.py, run once): the app's one big <script> (136,770 lines) is app.js; index.html (3.46MB: markup, the
+  stylesheet, the small head scripts) declares `const APP_BUILD = "..."` in its own little <script> (moved out of the code, the one
+  place it is bumped with version.json) and loads `<script src="app.js?v=<APP_BUILD>"></script>` where the code was - a plain tag, so
+  the preload scanner fetches it while the page above it is parsed, and parser-blocking exactly as the inline block was (every
+  `let`/`const` the code declares is the same global lexical scope; the boot order is unchanged). A new build is a new address, so no
+  phone runs a stale copy; the same build is the same address, so the browser keeps its compiled code (WebKit and V8 both cache
+  bytecode for script files, never for inline code).
+- THE INSETS: the code's 14 env(safe-area-inset-*) (its probes) read var(--sai-top/right/bottom/left), set from env() in index.html's
+  stylesheet beside --sat - so the tools that emulate a device's insets by rewriting env() in index.html still reach them.
+- TOOLS: check-js.py also checks app.js and that index.html loads app.js?v=<APP_BUILD> (= version.json); check-b384-glitches and
+  check-b384-reducemotion archive app.js with a build that has one; tools/oldbuild.py REV DIR writes any build whole (its index.html with
+  the code inlined, so the page stands on its own wherever a tool serves it). A tool that only does `git show REV:index.html` gets a page
+  with no code for 384.158 and later - it fails loudly (no Home, page errors); point it at oldbuild.py. CLAUDE.md updated.
+- MEASURED (Chromium, 4x CPU, the browser's cache kept between launches): a repeat launch to DOMContentLoaded 1.28s against 2.44s with
+  the code inline (48% sooner); a phone's Safari keeps script bytecode the same way, so the class switch (a reload) gains the same.
+- GATE: tools/check-b384-b158.py (1) the files, (2) it runs in each class, (3) the code's inset probes read the device's insets,
+  (4) a repeat launch >= 25% sooner than 384.157's - ALL PASS; --against 5322147 FAILS (1), (3), (4), (2) passes on both (a guard).
+- (384.158, same build) THE TOOLS AND THE SPLIT: 453 of the 546 tools read index.html; many patch a line of the code (check-sync's
+  Firestore stand-in on `let fbDb = null;`, hooks, the insets) and serve the patched text, or search the code's text. Against the
+  split page those patches silently missed (check-sync: "__fake is not defined"). tools/appsrc.py, imported at the top of every
+  tool that reads index.html (450 of them, one line each, scratchpad addshim.py), wraps open(): a TEXT read of an index.html with
+  app.js beside it returns the page with the app.js tag replaced by the code, inline between two markers - the page as it was;
+  writing such a page back to that index.html splits it again (code to app.js, the tag back), so gen-reactions / gen-app-icon /
+  patch scripts work unchanged; a page written anywhere else stays whole. BINARY reads are the file as it is (http.server serves
+  index.html from a real file - a BytesIO had no fileno and the server sent an empty response - and a page served from disk loads
+  app.js beside it, as a phone does). Excluded: check-js.py, check-b384-b158.py, oldbuild.py (they look at the files as they are).
+  check-tours: the unit-select tour's source is showSetupBuild since 384.157's wrapper (a stale name, not an app fault).
+  Gates run on 384.158: check-js, b384-b158 (46% sooner), check-sync, classstep, b382-input, lbpeek, b384-unlocks, b384-b157,
+  check-results, check-tours, check-fixes, sweep-layout --quick (20/20), check-centering --quick (0 off centre) - all pass.

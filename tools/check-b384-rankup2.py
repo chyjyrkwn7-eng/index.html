@@ -32,6 +32,7 @@ and drawn under the dark while two planet systems and the cutscene's depth layer
 Fails on 384.94 (origin/main) in A1 (it reloads under Nova's words after the journey), A2, A3, B1, B3, B4, C1 and C3 - and in B2 and
 C2, where the old journey ends on Profile, not Home.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 

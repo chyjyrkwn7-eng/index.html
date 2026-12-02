@@ -26,6 +26,7 @@ Every check here fails on build 325 (5869856):
 ONLY_FN=check_story,check_day,... runs just those sections.
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import datetime
 import importlib.util
 import os

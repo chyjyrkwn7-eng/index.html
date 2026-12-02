@@ -13,6 +13,7 @@ Taps are real hit-tested taps, never element.click(), which ignores
 pointer-events and hit testing - the Join button on another banner
 measured fine and was unpressable for exactly that reason.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys
 import functools, http.server, io, os, re, socket, threading, json
 from playwright.sync_api import sync_playwright

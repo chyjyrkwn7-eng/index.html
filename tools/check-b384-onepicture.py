@@ -38,6 +38,7 @@ Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF
       FAIL; (2) passes on both.
 OUT_JSON=<file> writes every citation's measurements; --shots DIR saves each card (as the phone shows it) and each whole page (and a
 close crop of its highlight) - book pages: keep them out of the repo, like the book."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, mimetypes, time, base64, statistics
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

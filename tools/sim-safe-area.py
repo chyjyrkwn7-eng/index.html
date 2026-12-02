@@ -13,6 +13,7 @@ Defaults are an iPhone with a notch and a home indicator, portrait. Pass
 --bottom/--top/--left/--right to model another device or orientation (an iPad
 in landscape, for instance, has a bottom inset but no top one).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import io
 import os

@@ -13,6 +13,7 @@ On an installed iPhone 17 Pro Max, the owner's class button, enrolled in Fire Co
     restyles a whole screen on any change;
 (5) no page errors.
   python3 tools/check-b384-classdim.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b381-class.py")).read().split("\nwith sync_playwright() as pw:")[0]

@@ -32,6 +32,7 @@ Asserted by shape (nothing here names a label, a build or a typed address):
 
   python3 tools/check-b384-installfirst.py [--against OLD/index.html]     (must FAIL on 384.22: there is no install page)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_flow_lib as L

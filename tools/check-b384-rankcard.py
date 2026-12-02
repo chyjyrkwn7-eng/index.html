@@ -24,6 +24,7 @@ no blur, no gradient of its own; a state's colour lives only in small marks (the
 
 Every check was written against a build where it fails: `--against origin/claude/b384-rankjourney` (384.55) must FAIL (B).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b384_rankjourney_lib import *

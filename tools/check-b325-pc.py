@@ -15,6 +15,7 @@ Run `--against /tmp/claude-0/wbase325/index.html` (6fc16b7): 9 of 13 fail there.
 pass hold what must STAY (124-256 before 8 PM, the whole unit, one question per
 src, no version-only daily question) rather than show the change.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, datetime, subprocess, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

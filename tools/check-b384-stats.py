@@ -20,6 +20,7 @@ iPhone 17 Pro Max (440x956), dark; the iPad Pro 11" (834x1194) where it says so.
     tile, its name at 18px+ and a chevron; the case's row within 10px of Customize's width; each still opens its screen;
 (6) no page errors.
 Run:  python3 tools/check-b384-stats.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

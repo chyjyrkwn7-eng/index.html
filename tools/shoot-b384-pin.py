@@ -6,6 +6,7 @@
 Per class (academy, ifc): Profile with the pin; Profile with nothing pinned (the spot); the badge's own page with Pin to profile; the
 Leaderboard with several classmates' pins; the person card; a friend's profile; somebody's pin opened (read-only); a Virtual Room.
 Names are made up. Nothing is written anywhere but OUTDIR."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_pin_lib as P

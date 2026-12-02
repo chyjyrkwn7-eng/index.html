@@ -2,6 +2,7 @@
 """Build 327 unlock audit: a Virtual Room match recorded live is not
 backfilled again, and "this card was shown" is merged across devices.
 Usage: check-b327-n.py [--against OTHER.html]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, asyncio
 from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

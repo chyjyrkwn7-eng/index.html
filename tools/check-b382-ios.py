@@ -14,6 +14,7 @@ laptop (1440x900):
     >= 18px, the cards' headings are not spaced capitals, the test's topics are rows with a hairline between them;
 (7) no horizontal overflow on either screen at any size.
 Run:  python3 tools/check-b382-ios.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

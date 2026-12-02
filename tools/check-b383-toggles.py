@@ -12,6 +12,7 @@ As an iPhone (its user agent, real touches through CDP), Review's start sheet on
     solid knob is under half shown;
 (3) it is all over (the lens gone, the solid knob back) within 560ms of the finger lifting (384.134: was 450, see the check).
 Run:  python3 tools/check-b383-toggles.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-toggles.py")).read().split("\nwith sync_playwright() as pw:")[0]

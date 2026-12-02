@@ -36,6 +36,7 @@ them, to ensure they are perfect, ensure all edges and pieces are good to go."
       half is no more than 1.10x as wide three quarters of the way down as a quarter of the way down (the old flaring skirt: ~1.4x).
   python3 tools/check-b384-badgeart.py [--against OLD/index.html]   (FAILS on 458b3c9, the build before)
 Playwright + /opt/pw-browsers Chromium; Firebase is blocked here, which changes nothing measured."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("rcb", os.path.join(HERE, "render-chapter-badges.py"))

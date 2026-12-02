@@ -14,6 +14,7 @@ In a Fire Code drill of county questions (their code is the county booklet in th
 (5) a Review list does not open its boxes because the choice was "open" (it would draw every one on the page);
 (6) no page errors.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149 package> python3 tools/check-b384-codeslide.py [--against OLD/index.html]   (must FAIL there)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-test.py")).read().split("\nwith sync_playwright() as pw:")[0]

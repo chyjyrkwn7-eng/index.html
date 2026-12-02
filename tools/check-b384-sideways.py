@@ -6,6 +6,7 @@ Calendar's countdown track has since 327z15). Chromium scrolls them regardless, 
 Profile and the Calendar (both classes), every element that scrolls sideways (overflow-x auto/scroll and wider than its box) declares
 pan-x, and so does every element between a finger on it and it.
   python3 tools/check-b384-sideways.py [--against FILE]   (384.149 FAILS on the Unlocks chips)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

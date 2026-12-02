@@ -5,6 +5,7 @@ A test left open with the phone locked banked every hour until it was
 finished - one live test of 117 hours, days of 68 and 118. Usage:
   python3 tools/check-study-time.py [--against old-index.html]
 Exits non-zero on any failure. Written against the build it failed on."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, threading, http.server, functools, json
 from playwright.sync_api import sync_playwright
 import os

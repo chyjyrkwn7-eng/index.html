@@ -19,6 +19,7 @@ What was wrong with the 330 clips, and what this does instead:
     started playing).
   * No real classmate or owner name: the account is a fixture ("Alex").
 A clip may speed up a stretch (SPEED: (from_s, to_s, factor)) - uniformly, so it plays faster, never skips."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, functools, http.server, io, json, os, socket, subprocess, sys, threading, time
 from PIL import Image
 from playwright.sync_api import sync_playwright

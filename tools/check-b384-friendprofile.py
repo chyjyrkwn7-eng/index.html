@@ -25,6 +25,7 @@ account (a made-up code) and made-up classmates. Asserted by shape, read off the
   python3 tools/check-b384-friendprofile.py [--against OLD/index.html] [--baseline OLD/index.html] [--only N,N]
   --against must FAIL (it has no View profile and publishes none of the fields); --baseline is the build the cost is compared with
   (default: origin/main, read with git)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

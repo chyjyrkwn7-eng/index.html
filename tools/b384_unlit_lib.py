@@ -1,6 +1,7 @@
 """Shared harness for the unlit-secret-flare gate and its screenshots (build 384 r15).
 Loads shoot-flow's stubs (standalone, fake Firebase), serves any index.html you point it at,
 and opens a seeded near-fresh account in the Police Academy class or in Fire Code."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

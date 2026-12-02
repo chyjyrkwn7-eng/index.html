@@ -14,6 +14,7 @@ of settings, please get all these buttons and things looking better".
     one line ("Add to Home Screen guide" is the longest; a guard: it passes on 384.95 too, whose words were shorter).
 (384.105) The install guide row is found by its key (data-row="install"), not its words.
 Run:  python3 tools/check-b382-settings.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

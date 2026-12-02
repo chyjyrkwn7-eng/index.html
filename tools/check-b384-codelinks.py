@@ -11,6 +11,7 @@ In a Fire Code drill on an iPhone 17 Pro Max at its 3x, a county question answer
 (3) the mark-to-words gap is the same on both pills (within .5px), so the two read as one design;
 (4) no page errors.
   PDFJS_DIR=<pdfjs-dist 5.4.149> python3 tools/check-b384-codelinks.py [--against OLD/index.html]   (must FAIL there)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-test.py")).read().split("\nwith sync_playwright() as pw:")[0]

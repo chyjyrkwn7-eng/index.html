@@ -13,6 +13,7 @@ Read off the page, an existing account (signed up, has answered questions, the t
 (6) the sign-up's own showing keeps its heading ("Home Screen") - only an existing account's says Quick tip;
 (7) no page errors.
 Run:  python3 tools/check-b384-a2hstip.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py")).read(); _src = _src[:_src.index("\nwith sync_playwright() as pw:")]

@@ -25,6 +25,7 @@ Phone 440x956, dark theme:
     down (a moment after leaving Home it is between the two) and back up; a question is lower still; the status-bar colour
     follows it; html's fallback is turned down with it; in a browser tab the sky keeps its fades (as many layers as Home's).
 Run:  python3 tools/check-b383-look.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, io
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))

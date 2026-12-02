@@ -8,6 +8,7 @@ Update the terms of use screen, put the nova icon at the bottom."
  (3) Terms of Use: an image of the app icon, centred, 60-96px, is the last thing on the page, under the cards (and Legal / Privacy have none);
  (4) no page errors.
 Run:  python3 tools/check-b384-credits2.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

@@ -7,6 +7,7 @@ per effect, at 2x -
   card-<cls>-<fx>.png     the effect's detail card (showUnlockDetail), its miniature results screen playing
   python3 tools/shoot-hundobox.py OUTDIR [--against FILE] [--only box,tile,spot,card] [W H]
 spot and card are a moment in (about 2.6s), not paused."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]

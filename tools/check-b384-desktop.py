@@ -24,6 +24,7 @@ browser tab at the size named (a mouse, Windows' user agent).
     shows each friend's name and character - without leaving the tab.
 (6) no page errors.
 Run:  python3 tools/check-b384-desktop.py [--against REV] [--only 1,2,...]   (--against f9694e7 must FAIL (1)(2)(3)(5))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

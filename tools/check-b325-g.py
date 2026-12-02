@@ -13,6 +13,7 @@ Every check here fails on the build before (6fc16b7):
   python3 tools/check-b325-g.py                         # this build
   python3 tools/check-b325-g.py --against /path/old/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

@@ -38,6 +38,7 @@ Every check here was written against a build where it failed:
      same 2.1rem circle; the "How Most missed works" dot reaches 44px too
      (it already did - held here so it cannot regress).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

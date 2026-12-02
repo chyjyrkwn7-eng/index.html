@@ -22,6 +22,7 @@ that same state is booted on this build. Everything is read off the page:
     mergeLeavingAccount): no hundo counter, count, best or answer count is lower afterwards than the higher of the two;
 and the move is in effect on this page (the chapter sizes are 111, 40, 41, 8, 5, 9: the five, with 384.47's moves out of 12, 55, 62 and 64 taken off) - which is what fails on main.
   python3 tools/check-b384-moveq-keep.py [--against OLD/index.html]    (BASE = merge-base with origin/main; OLD_BANK=<its ifc/bank.js> with --against)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 # (384.47) main now holds the five moves: compare with the last commit before them (6c1d14a, main 384.44). The questions 384.47 moved or removed are

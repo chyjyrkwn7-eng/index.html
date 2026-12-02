@@ -22,6 +22,7 @@ __nova.count and the tips from the tour overlay. Asserted by shape:
 
   python3 tools/check-b384-signupshort.py [--against OLD/index.html]     (must FAIL on 384.22: its walk is about 40 presses)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_flow_lib as L

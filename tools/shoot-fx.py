@@ -5,6 +5,7 @@ paused and seeked, so a frame is exactly that time into the effect).
 
 FX is the rung's id (fireworks = Extinguisher, underwater = Sprinklers, bubbles = Thermal Camera, ufo = Hazmat). One PNG a
 time at 2x; --sheet also writes one contact sheet of them side by side. --small plays the box-alone version (a tile)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 args = [a for a in sys.argv[1:]]

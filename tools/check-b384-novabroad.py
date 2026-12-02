@@ -11,6 +11,7 @@ is each class's own, so each copy kept its own "last said" and both could messag
 (3) enrolled in two classes, his rank / progress / challenge / vr lines open with the class's name; a tip, hello, broadcast and
     reply do not; enrolled in one, nothing is prefixed.
   python3 tools/check-b384-novabroad.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

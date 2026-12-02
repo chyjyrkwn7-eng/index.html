@@ -3,6 +3,7 @@ running; all of them run again once it lets go. (2) A slide that lands on anothe
 (3) The board's saved loops are read back after launch even while the person keeps touching the screen (no wait for a quiet two seconds).
 (4) The rows' art queue holds off until the glass has landed (still nothing filled 650ms after the board is opened).
 Run:  python3 tools/check-b376.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

@@ -13,6 +13,7 @@ clock, and the recorder hung.)
 
 --stills DIR  also writes the frames at rest, mid-lens and settled for the first tap (DIR/rest.png, DIR/mid*.png, DIR/settled.png)
 Needs ffmpeg (/usr/bin/ffmpeg, or imageio_ffmpeg's)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, os, re, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 a = sys.argv[1:]

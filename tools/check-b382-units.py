@@ -26,6 +26,7 @@ Look and shape:
      834x1194 and 1440x900, academy and Fire Code;
  (9) the header is a Settings sub-page's: a round 44px back button on the left and the title centred on the same line.
 Run:  python3 tools/check-b382-units.py   (--against: copy the old index.html over first; (1), (2), (3) restyle, (4) filter, (6), (7) and (9) fail there)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

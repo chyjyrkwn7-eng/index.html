@@ -27,6 +27,7 @@ is taken up as before.
  (4) AT REST  the follower still works where it was written for: a visual viewport left 200px past the layout one with the page still
               (the 384.62 state) is taken up within 1.5s and undone when it clears.
 Run:  python3 tools/check-b384-homescroll.py [--quick] [--against OLD/index.html]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

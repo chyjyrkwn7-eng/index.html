@@ -30,6 +30,7 @@
   python3 tools/check-b384-r9-banners.py --dump2 --against <3b1526d index.html>  writes the .prev2.json
   python3 tools/check-b384-r9-banners.py --dump3 --against <9c276e7 index.html>  writes the .prev3.json
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

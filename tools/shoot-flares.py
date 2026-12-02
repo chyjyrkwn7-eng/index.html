@@ -18,6 +18,7 @@ the tile size AND at the 34px a rankings row actually uses.
 
   python3 tools/shoot-flares.py [outdir]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools
 import http.server
 import os

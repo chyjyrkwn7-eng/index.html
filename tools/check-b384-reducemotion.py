@@ -30,6 +30,7 @@ What this measures is what is on the glass: computed opacity (multiplied up the 
   --against origin/main must FAIL A, C and D.   --shots DIR saves the two class pickers, motion normal and Reduce motion, at
   440x956 and 834x1194 (name-WxH-normal.png / name-WxH-reduce.png).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, json, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -48,7 +49,7 @@ if "--against" in args:
         ROOT = os.path.abspath(target)
     else:
         ROOT = tempfile.mkdtemp(prefix="rm384-")
-        tar = subprocess.run(["git", "-C", REPO, "archive", "--format=tar", target, "index.html", "ifc", "launch", "version.json", "share"],
+        tar = subprocess.run(["git", "-C", REPO, "archive", "--format=tar", target, "index.html", "ifc", "launch", "version.json", "share"] + (["app.js"] if subprocess.run(["git", "-C", REPO, "cat-file", "-e", target + ":app.js"], capture_output=True).returncode == 0 else []),
                              check=True, capture_output=True).stdout
         subprocess.run(["tar", "-x", "-C", ROOT], input=tar, check=True)
 S.ROOT = ROOT                      # S.serve() serves S.ROOT

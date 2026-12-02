@@ -10,6 +10,7 @@ weekly challenge message was still allowed). Read off the page, on a Wednesday (
  (3) THE ACADEMY is untouched: on the same week at least one of the twelve weeks does carry a weekly challenge, and the Tuesday recap is still owed.
  (4) no page errors.
 Run:  python3 tools/check-b384-ifcweekly.py [--against OLD/index.html]   (must FAIL on 384.19)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

@@ -32,6 +32,7 @@ Shape, read off the page:
           browsers (iPhone Safari, Android Chrome, Samsung Internet, a Windows laptop, an iPad) it reaches the app's first
           run, with no account and nothing from any of the others.
 Run:  python3 tools/check-b384-browsers.py [section ...]  [--root DIR]   (--root: a copy of another build, e.g. 91a1d96)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, shutil, socket, subprocess, sys, threading, base64, io
 from playwright.sync_api import sync_playwright
 

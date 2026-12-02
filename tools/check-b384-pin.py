@@ -33,6 +33,7 @@ a badge their own row does not hold, nothing, or carry no `pb` at all (a row fro
 
   python3 tools/check-b384-pin.py [--against REV|FILE] [--baseline REV|FILE] [--only 1,2,...]
 --against must FAIL (0b21215 has no pin); --baseline is the build the write cost is compared with (default 0b21215)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_pin_lib as P

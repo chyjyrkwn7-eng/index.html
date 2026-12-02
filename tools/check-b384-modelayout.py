@@ -22,6 +22,7 @@ zoom (518x1126 CSS px on a 440x956 screen), iPad Pro 11" upright 834x1194 and on
  (7) the page zoom is exercised (html.page-zoomed at 518x1126) and nothing is zoomed to a size smaller than at 100%: the name's size on the
      glass (CSS px x screen / layout width) is within 1px of the 100% phone's.
 Run:  python3 tools/check-b384-modelayout.py   (--against OLD/index.html must FAIL; --dump prints the numbers)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

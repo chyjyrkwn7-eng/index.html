@@ -32,6 +32,7 @@ REAL counters on the store (points, chapters at 100%, the study log, the flares 
       rank-up journey's two sounds), the last of what was earned; held back while a rank-up is still owed.
   python3 tools/check-b384-completionist.py [--against OLD/index.html]     (must FAIL on origin/main: there is no such banner)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

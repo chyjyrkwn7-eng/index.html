@@ -14,6 +14,7 @@ page hidden differs by at most a few levels on average (the page sharp in the op
 
   python3 tools/check-b384-topbar.py [--against OLD/index.html] [--shots DIR]   (must FAIL on the build before)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[1:]; SHOTS = None

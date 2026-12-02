@@ -25,6 +25,7 @@ through) and, so the full-motion journey is covered, the first rank and Supernov
 
 Fails on 384.98 (origin/claude/b384-rankup2): the talk mounts at the end of every journey.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, json, os, re, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 

@@ -39,6 +39,7 @@ For EVERY character on BOTH class pages (the academy and Fire Code; every id the
   python3 tools/check-b384-closedeyes.py --against OLD/index.html (must FAIL: the Toxic Spill on 384.95)
   python3 tools/check-b384-closedeyes.py --shots DIR              (also writes each character's open / blink / asleep frames)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, os, re, sys
 from collections import deque
 HERE = os.path.dirname(os.path.abspath(__file__))

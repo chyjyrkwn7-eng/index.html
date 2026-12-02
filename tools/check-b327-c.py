@@ -27,6 +27,7 @@ Every section fails on build 326 (5ce026a):
   python3 tools/check-b327-c.py --against /path/to/326/index.html
   ONLY=recap,cal,story,issues python3 tools/check-b327-c.py
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import re

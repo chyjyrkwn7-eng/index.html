@@ -21,6 +21,7 @@ installed). Shapes and counts, never frame times:
     is under 4px a side (WebKit makes every backdrop filter a layer that reads back what is under it).
 (4) no page errors.
 Run:  python3 tools/check-b384-perf.py [--against REV] [--only 1,2,3]   (--against 1dca98e must FAIL (1)(2)(3))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

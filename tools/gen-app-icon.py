@@ -34,6 +34,7 @@ they must never drift apart, and they did: an earlier pass updated two of the
 three and left every browser tab showing the old artwork. The manifest is
 decoded, edited as JSON and re-encoded, never hand-patched.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import base64
 import io

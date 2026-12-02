@@ -27,6 +27,7 @@ Texts are read off the page and judged by shape. The real flow is driven (Settin
 iPhone 17 Pro Max (installed, touch) with the owner's account in both classes; the cloud is an in-memory Firestore kept in the tab so a reload
 sees what the last page wrote.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

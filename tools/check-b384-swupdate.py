@@ -30,6 +30,7 @@ states are read off the page (a spinner, a button or none, the build numbers, a 
      every theme the button and the update pill are the theme's colour, their words readable on it (3:1+);
 (12) no page errors.
 Run:  python3 tools/check-b384-swupdate.py            (--against FILE|REV must FAIL; origin/main 384.95 does)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import colorsys, functools, http.server, io, json, os, re, socket, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 

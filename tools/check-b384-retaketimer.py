@@ -4,6 +4,7 @@ questions? There shouldn't be?" With the test timer on (counting up, and countin
  (2) a "Retake missed questions" run shows no clock and no Best chip, and nothing times it out after the countdown would have ended;
  (3) no page errors.
 Run:  python3 tools/check-b384-retaketimer.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

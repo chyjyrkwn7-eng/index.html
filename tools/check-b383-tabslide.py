@@ -18,6 +18,7 @@ As an iPhone (its user agent, real touches through CDP, 440x956 at 3x), check-b3
      after its press; a finger back down and sliding inside that had it built under the glide) - made exact by clicking the
      Leaderboard tab from the page mid-slide, its screen made to take 300ms - is built only once the finger has let go.
 Run:  python3 tools/check-b383-tabslide.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, math, statistics, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, "check-b382-slide.py")).read().split("\nwith sync_playwright() as pw:")[0]

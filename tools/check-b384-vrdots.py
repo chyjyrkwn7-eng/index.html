@@ -9,6 +9,7 @@ A real drill question on an iPhone 17 Pro Max and an iPad Pro 11", then the same
 (7, r9) the track as far under the dots as the dots are under the Drill / 1/12 row; (5) with the race line gone the dots are back in their own place in the page (after the line) and still where an ordinary
 question puts them; (6) no page errors.
   python3 tools/check-b384-vrdots.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

@@ -15,6 +15,7 @@ iPhone 17 Pro Max (440x956), the Badges page, read off the page:
     off badgeThresholdFor) never asks for more than one (no "enough times", no "a few hundos"), and the academy still does;
 (5) no page errors.
 Run:  python3 tools/check-b384-case.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

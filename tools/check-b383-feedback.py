@@ -8,6 +8,7 @@ check-b382-savecode's "signup"); the week's recap does not play on Home, does pl
 is opened, and not a second time that week; the top three and the rest are one grouped card (no gap,
 no corners between rows, one card's left and right edges).
 Run:  python3 tools/check-b383-feedback.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

@@ -22,6 +22,7 @@ and pop-ups" (theme.muteBanners): with it on, none of these play at all; with it
 (I) no page errors
 
 Run:  python3 tools/check-b384-badgecut.py   (--against OLD/index.html must FAIL (A, B, C, D, E, F); ONLY=A,D runs those)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, functools, http.server, socket, threading, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

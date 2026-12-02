@@ -45,6 +45,7 @@ first did it was never in the repo):
 Scenarios drive the real app: a drill of Identity Crimes answered by real
 clicks for the results screens and the test, the Rank tab's climb, the badge
 case cutscene, a rank-up, Supernova (Home and its cutscene)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, functools, http.server, io, json, os, re, socket, subprocess, sys, threading, time, wave
 from playwright.sync_api import sync_playwright
 

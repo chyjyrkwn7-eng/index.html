@@ -7,6 +7,7 @@ iPhone 17 Pro Max and an iPad Pro 11": (1) the two are the same size; (2) their 
 in from the right edge as the back button is from the left (.5px); (4) back on Home, the chat button is back in its own place
 (no pushed-screen position left over); (5) no page errors.
   python3 tools/check-b384-navchat.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

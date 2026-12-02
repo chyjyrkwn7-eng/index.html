@@ -30,6 +30,7 @@ What is measured here is by SHAPE, on the page, nothing typed as a label:
 
 Phone = iPhone 17 Pro Max installed 440x956 at 3x. Chromium cannot say what iOS does with a suspended page: (1)-(3) are what the page asks of the
 animations, which is the part the app owns; whether the lurch is gone is for the phone (the resume log's "slip" and the recording)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.argv = [sys.argv[0]] + sys.argv[1:]

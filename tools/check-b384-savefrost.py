@@ -6,6 +6,7 @@ On Home (iPhone 17 Pro Max and iPad Pro 11"), read off What's new (.intro-card) 
  (3) the code sits in What's new's frosted panel (.intro-gate-note's wash and edge), not a dark slab;
  (4) ticked, Continue is What's new's "Got it" pill (same fill, same ink); and no page errors.
 Run:  python3 tools/check-b384-savefrost.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

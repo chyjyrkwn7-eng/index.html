@@ -5,6 +5,7 @@ both classes, for an account below Iron:
      the words "No rank yet" and no flare (a flare is a rank held - "why is the bronze flare next to it?");
  (2) the words are the line's soft colour (not a rank's colour, not white) and no page errors.
 Run:  python3 tools/check-b384-profrank.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

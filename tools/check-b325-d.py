@@ -26,6 +26,7 @@ Every check here fails on the build before it (6fc16b7):
 
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import re

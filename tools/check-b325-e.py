@@ -10,6 +10,7 @@ Madison's words, Oct 18, for each section are quoted in front of it. The
 helpers (booted, the Firestore stub, the fake rooms) are check-behaviour's,
 loaded without running it. Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

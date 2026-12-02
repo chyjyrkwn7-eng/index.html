@@ -7,6 +7,7 @@ The card is the app's own (showUnlockDetail(characterDetail(id))), the one a pre
 card a new account sees (every non-starter is a silhouette); 'unlocked' is the card of someone who holds it.
 Writes OUTDIR/NN-name-unlocked.png and NN-name-locked.png (starters have no locked card).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

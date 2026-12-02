@@ -9,6 +9,7 @@ Inbox note) has as much room above it (to the title bar) as below it (to the tab
 a screen too short for it (the group runs under the tab bar and the page scrolls) it starts just under the title and nothing overflows sideways; (2) the group is below the title bar and above the tab bar; (2b) nothing on it that is not a button is drawn like one (Madison: "The stuff at the top, they look like buttons" - the three game
 pills are a sentence now); (3) no errors.
   python3 tools/check-b384-vrcenter.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

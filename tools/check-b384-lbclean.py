@@ -26,6 +26,7 @@ EVERY board each class has (read off the page: rankingBoardsFor()), with eight p
  (6) no page errors.
   python3 tools/check-b384-lbclean.py [--against OLD/index.html]     (origin/main 384.86 must FAIL (1), (2), (3), (4), (5))
   LBCLEAN_CLASSES=ifc runs one class."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

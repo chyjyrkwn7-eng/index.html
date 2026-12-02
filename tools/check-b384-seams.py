@@ -7,6 +7,7 @@ are painted twice where they overlap their body; if the two fills are not the sa
 or a box. This renders each at 3x and 2x and measures, in the body just inside the pointer's base, the largest per-channel
 difference from the body's own colour (0-1 is invisible: it is rounding).
   python3 tools/check-b384-seams.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

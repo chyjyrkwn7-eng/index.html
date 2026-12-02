@@ -27,6 +27,7 @@ What was wrong (build 384.6, measured):
   ONLY=phone,laptop python3 tools/check-b384-switchfx.py                 (sections: phone se laptop cpu4 reduce settings giveup)
   SWITCHFX_SHOTS=/some/folder python3 tools/check-b384-switchfx.py       (a contact sheet of each switch)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

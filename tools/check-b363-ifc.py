@@ -2,6 +2,7 @@
 Settings panel hidden, which the bar used to count as "on Settings".
 Build 382: Fire Code has Stats where the Leaderboard was, so its run taps Stats.
 Run:  python3 tools/check-b363-ifc.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = ROOT + "/tools"
 # (384) record-landing.py no longer wraps the cutscene harness (Get Started round 2 made it self-contained), so the

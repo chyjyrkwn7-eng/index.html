@@ -16,6 +16,7 @@ a preview can land on: the app's own address (what the install page and a copied
 Run:  python3 tools/check-b384-sharemeta.py
       python3 tools/check-b384-sharemeta.py --against OLD-index.html [--against-share OLD-share-index.html]
 (--against runs it on another build's files and must FAIL there.)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, http.server, json, os, re, socketserver, sys, threading, urllib.request
 from html.parser import HTMLParser
 

@@ -9,6 +9,7 @@ still get back in.
 
 --against <file> runs it on another build. It has to FAIL there.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

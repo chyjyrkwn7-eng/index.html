@@ -4,6 +4,7 @@ words on the screen if I try to so that should maybe be fixed". A run of quick c
 On a laptop (1440x900, mouse), on Home, in both classes' themes: double- and triple-clicking a flare, the sphere and the space between flares
 leaves the page with no selection (window.getSelection() empty) and the flare/sphere computes user-select:none.
 Run:  python3 tools/check-b384-flaresel.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

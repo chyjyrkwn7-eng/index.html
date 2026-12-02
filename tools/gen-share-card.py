@@ -31,6 +31,7 @@ whatever it did read - base64 and script text. The block (with <title>) is now w
 the first <style>, so it ends inside the first 2KB of index.html AND of share/index.html (MAX_META_END; --check enforces it). The
 order inside the block puts the words (title, description) first and the picture next.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import importlib.util
 import io

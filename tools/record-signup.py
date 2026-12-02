@@ -17,6 +17,7 @@ The walk: the splash -> Welcome to NOVA, scrolled to its end -> Let's get starte
 I'm new, continue -> Select your classes (Police Academy) -> Continue -> GENERATING PROFILE -> Nova (your name, your partner, the
 save-your-code card) -> the main menu's tips -> Home. The cloud is check-vroom's in-memory Firestore (the CDN is blocked here);
 the name typed is a made-up one. A log of every sound played is written beside the MP4 (OUT.sound.json)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEVICE = sys.argv[sys.argv.index("--device") + 1] if "--device" in sys.argv else "phone"

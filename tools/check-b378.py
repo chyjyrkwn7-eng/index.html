@@ -12,6 +12,7 @@ stay in the page the whole time, and the touch's end reaches the bar (the landin
 (7) while a test is on the screen the ready loops hold no decoded pictures, and get them back after;
 (8) the mark the page leaves every 6s while in use carries what it held (so an end while in use says it).
 Run:  python3 tools/check-b378.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

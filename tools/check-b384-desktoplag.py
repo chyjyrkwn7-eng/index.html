@@ -20,6 +20,7 @@ counted where they are made; the main thread's time is read off a trace (thread 
 (7) no page errors.
 Run:  python3 tools/check-b384-desktoplag.py [--against FILE|REV] [--full] [--only 1,2,...]
       (--against the 384.29 index.html must FAIL (2) and (4))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, subprocess, sys, time, json, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

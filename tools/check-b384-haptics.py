@@ -17,6 +17,7 @@ that is a native switch of its own, or a label of its own whose control is a nat
     a guard on the toggle, which existed).
 Chromium has no Taptic Engine: this holds the wiring, not the buzz.
 Run:  python3 tools/check-b384-haptics.py   (--against OLD/index.html must FAIL;  ONLY=surfaces|planet|mode|label|finger|toggle|tab)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

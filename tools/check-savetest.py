@@ -39,6 +39,7 @@ Written against 8aded7f (build 318), where it fails:
   python3 tools/check-savetest.py --against /path/to/old-index.html
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools
 import http.server
 import io

@@ -55,6 +55,7 @@ On both reference devices (iPhone 17 Pro Max 440x956 @3x, iPad Pro 11"
      cutscene's are built from the same parts - the nameplate, its rivets,
      the keepers and their staples - with the same plate drawing.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import math

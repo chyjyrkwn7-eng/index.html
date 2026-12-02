@@ -24,6 +24,7 @@ names and codes are made up.
      listed as "Friend" with the default character; drawing them writes nothing;
  (N) no sync code in any `vrooms` document; no page errors.
 Run:  python3 tools/check-b384-vrpause.py     (--against OLD/index.html must FAIL)    ONLY=P,L to run some sections"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the harness: everything in check-b384-vroom-review before its run (the cloud, the client, the accounts, device(), host_room()...)

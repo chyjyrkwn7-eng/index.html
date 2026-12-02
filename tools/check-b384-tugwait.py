@@ -7,6 +7,7 @@ own score is on it - the percentage and "N of M right"; (3) Tug: the line under 
 for a lead, a lead near the line, the other side's lead and a level rope); (4) the column is centred (room above within 80px of room
 below); (5) no page errors.
   python3 tools/check-b384-tugwait.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

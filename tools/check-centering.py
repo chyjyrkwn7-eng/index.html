@@ -49,6 +49,7 @@ own geometry) do not depend on the font, but a residue under a pixel can differ 
            --shots DIR          a crop of each failing element (drawn | content hidden, shape blue, ink red); -v all
            --json FILE          every measurement     --strict   fail on OWNED elements too
 The measuring half runs in the page: tools/check-centering.js."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, math, os, re, subprocess, sys, time
 import numpy as np
 from PIL import Image

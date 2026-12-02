@@ -3,6 +3,7 @@ Madison: "the class button, when I click it, it doesn't open the drop down, it j
 sign up thing, so right now I can't even switch classes". Since 380 the closed list sits inside the button,
 and an iPhone's haptic switch in the hidden "+" took the tap. Real touch events, an iPhone's user agent.
 Run:  python3 tools/check-b381-class.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

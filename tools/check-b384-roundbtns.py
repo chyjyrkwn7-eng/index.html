@@ -14,6 +14,7 @@ page's back, the sign-up class step's back, and the chat button:
     the middle both ways;
 (4) no page errors.
   python3 tools/check-b384-roundbtns.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b381-class.py")).read().split("\nwith sync_playwright() as pw:")[0]

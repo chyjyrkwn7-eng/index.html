@@ -9,6 +9,7 @@ In both classes, for each effect: the small boxes the effect shows off in, read 
       name is the app's sans (not the serif), its 'challenge' chip has no border;
  (C4) the effect's detail card (showUnlockDetail): its name is the app's sans too.
 Run:  python3 tools/check-b384-hundoclean.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-extspr.py")).read().split("\nsrv, port = serve()")[0]

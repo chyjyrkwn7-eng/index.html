@@ -32,6 +32,7 @@ connection holds them (CLOUD.slow), so "the screen waited for the server" can be
      Inbox's Join, as (C) turns away a join by code and the open rooms list; an account in both classes joins an academy room from
      Fire Code's page, as (B) has one join a Fire Code room from the academy's.
 Run:  python3 tools/check-b384-vroom-review.py     (--against OLD/index.html must FAIL)    ONLY=B,C to run some sections"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import copy, http.server, json, os, re, socket, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

@@ -12,6 +12,7 @@ flags a step of >= STEP levels that is not undone within PAIR pixels.
   python3 tools/check-edges.py            # the whole matrix, portrait
   python3 tools/check-edges.py --only 17  # one device family
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, io, os, re, socket, sys, threading
 from PIL import Image
 from playwright.sync_api import sync_playwright

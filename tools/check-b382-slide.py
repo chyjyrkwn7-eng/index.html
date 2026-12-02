@@ -17,6 +17,7 @@ For a slide on Home (out to the Leaderboard and back) and on the Leaderboard (to
  (5) a slide let go over the Leaderboard whose screen takes 350ms to build: the screen is drawn before the glass has handed over
      to the platter (no more than one frame after).
 Run:  python3 tools/check-b382-slide.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, math, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

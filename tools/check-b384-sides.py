@@ -16,6 +16,7 @@ with the parts' colour map (chapterObjColourMap) in the same frame:
 384.156: measured in the band within 6px of each row's ends - the part of a side that shows (its inside carries the outline's colour
 straight back now, so the face no longer shows through the side edge on).
 Run:  python3 tools/check-b384-sides.py [--against REV|FILE] [--class ifc|academy|both]    --against c2417de (before) FAILS (1) and (1b): saturation kept min .39, median .70 (now min .73, median .92)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, io, json, base64, subprocess, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def arg(n, d=None): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d

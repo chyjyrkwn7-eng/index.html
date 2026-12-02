@@ -29,6 +29,7 @@ path runs (the county's booklet in ifc/, cut and painted); without it, ifcCounty
 stood in for (the button, its words and its tap are the app's own code either way) and the gate says so.
 Run:  [PDFJS_DIR=...] python3 tools/check-b384-podium-hint.py [--against REV|FILE] [--only a,b]
       (--against 1dca98e must FAIL (a1), (a2) and (b1))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

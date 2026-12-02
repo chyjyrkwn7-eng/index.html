@@ -11,6 +11,7 @@ write a screenshot of Profile > Badges (440x956 / 834x1194) with the chapters th
 --earned all / none / a comma list of chapter numbers). --shape KEY draws every chosen chapter on one outline (a what-if for the
 sheet only: BADGE_SHAPE's keys, e.g. coin, shield, disc) - nothing is written.
 Playwright + /opt/pw-browsers Chromium; the Firebase CDN is blocked, which changes nothing here. Never prints or writes a sync code."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, glob, functools, http.server, socket, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

@@ -19,6 +19,7 @@ After each, in Fire Code: nobody wears a character this class has not unlocked, 
 earned (isLockedCharacter against the class's own challenge or rank, "kept from before" aside), the Customize page shows those
 locked, no queued unlock or Home card for one, and the academy's saved copy is byte for byte what it was.
 Run:  python3 tools/check-b384-signinchars.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

@@ -21,6 +21,7 @@ What this holds the build to, every line written to FAIL on 384.48 (run it `--ag
      a win; the claim records the points it was made with and the row publishes it.
  (F) NOTHING IS ANNOUNCED: nothing is queued or marked as a result of a loss, and a win that is real afterwards is announced as it should be.
 Run:  python3 tools/check-b384-zeus.py [--against OLD/index.html]     (384.48 must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

@@ -28,6 +28,7 @@ it, else the beat's); the beat writes once, holds no sync code, merges (the othe
 Also: every character drawn in both classes' art on both pages (the right kind each, the page's own drawing unchanged, nothing left
 lent behind), and every redrawn banner.
 Run:  python3 tools/check-b384-lastclass.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

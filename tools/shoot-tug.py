@@ -13,6 +13,7 @@ has moved - then photographs it.
 Writes tug-<device>-match.png, -wait.png and -result.png per reference
 device. Two devices by default, the same two shoot-flow.py sends.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import functools

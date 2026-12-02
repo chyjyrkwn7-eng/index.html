@@ -29,6 +29,7 @@ Sections:
 Firestore is stubbed (the CDN is blocked here). Taps are real hit-tested
 clicks. The codes are fake (TEST-0000 style), never real ones.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

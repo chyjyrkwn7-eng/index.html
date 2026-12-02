@@ -21,6 +21,7 @@ Read off the page (shape, not label strings or typed numbers):
 Run:  python3 tools/check-b384-startup.py [clip ladder scroll calm tap] [--against DIR]
       DIR holds an older tree's index.html, landing/ and tools/ (git archive origin/main index.html landing version.json tools
       | tar -x -C /dev/shm/old) - it must FAIL there."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, hashlib, http.server, importlib.util, json, os, re, socket, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 

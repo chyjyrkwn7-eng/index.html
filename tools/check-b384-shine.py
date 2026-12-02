@@ -34,6 +34,7 @@ Read off the page (nothing typed as a label; the numbers are the page's own or a
 
 Run:  python3 tools/check-b384-shine.py [--against FILE|REV] [--shots DIR]   (ONLY=1,4 runs those; --against origin/main must FAIL:
       (1), (2), (3), (6), (7), (8))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, subprocess, sys, time, functools, http.server, socket, threading, glob, warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

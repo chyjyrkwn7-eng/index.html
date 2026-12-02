@@ -22,6 +22,7 @@ Per device (installed Pro Max 440x956 59/34, installed SE 375x667 20/0, iPad Pro
  (5) no page errors.
   python3 tools/check-b384-chatspot.py [--against OLD/index.html] [--quick]   (384.94 must FAIL (1)-(3))
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

@@ -4,6 +4,7 @@ A used account (shoot-flow's seed: badges, hundos, the board's classmates throug
 tour marked seen, in either class, on a device with its safe-area insets substituted into the served copy (Chromium reports 0).
 INK reads the top row of whatever screen is up: the smallest top of any visible text line, button, image or icon in the top
 quarter of the screen that belongs to the page (not the status-bar strip, the sky, a header's backdrop or the tab bar)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

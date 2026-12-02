@@ -1,6 +1,7 @@
 """The screens the walk cannot reach, because they need run state: a drill's results, a Virtual Room race's last screen (the
 run's results after the leaderboard cutscene's Continue - 384 r8; the old points screen it used to shoot is retired) and the
 race line."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, os, io, http.server, threading, functools, socket, sys
 from playwright.sync_api import sync_playwright
 # Derived, never hardcoded - see check-positions.py.

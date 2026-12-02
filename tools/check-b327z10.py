@@ -20,6 +20,7 @@ Pro Max (440x956 @3), the modern dark layout (the default):
      the same place it opened before. A short pull springs back and stays
      open.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import sys

@@ -24,6 +24,7 @@
                                                                         on a build that touches Frost, Oracle or anyone else)
   python3 tools/check-b384-r6-eyes.py --dump --against 130a41c.html  (writes check-b384-r6-eyes.prev.json)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, colorsys
 # SUPERSEDED IN 384 r7 (check-b384-r7-eyes.py): "Not a fan of gold and platinum eyes they look girly and not mean. Inferno needs to match
 # probably.." The four's r6 eyes (round iris, outline, rays / crescent / spark / flick) and the 130a41c pins this checks are gone on

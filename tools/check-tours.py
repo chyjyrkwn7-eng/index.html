@@ -34,6 +34,7 @@ still be pushed off a 834px iPad (and the other way round).
     python3 tools/check-tours.py
     python3 tools/check-tours.py --only profile
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 
 import functools
 import http.server
@@ -94,7 +95,8 @@ SCENARIOS = [
      "note": "Start Studying, on Home"},
     {"key": "modeselect", "flag": "seenModeSelectTour", "source": "showModeSelect",
      "setup": "showModeSelect()", "note": "Drill / Quiz / Review / Virtual Room"},  # MOVED IN 327 (b327k)
-    {"key": "unitselect", "flag": "seenUnitSelectTour", "source": "showSetup",
+    # (384.157) showSetup is a wrapper now (the unit badges are filled after the arrival); the screen and its tour are showSetupBuild
+    {"key": "unitselect", "flag": "seenUnitSelectTour", "source": "showSetupBuild",
      "setup": "cfg.mode='drill'; showSetup()", "note": "unit cards, the count, Start"},
     {"key": "vroomunits", "flag": "seenUnitSelectTour", "source": "showVirtualRoomSetup",
      "setup": "showVirtualRoomSetup()", "note": "same steps, reached a different way"},

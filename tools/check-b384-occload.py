@@ -39,6 +39,7 @@ Run:  [PDFJS_DIR=<pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF>] pytho
       --against REV: REV's index.html, ifc/bank.js and ifc/ifc-viewer.js are "this build". Against origin/main (384.95) (1), (2a), (2b),
       (2c), (2d) and (5) FAIL (the questions are not there); (3) and (4) hold on both by design (they are what must not change).
 The book never goes into the repo (it is public): its path is given when the gate is run."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

@@ -7,6 +7,7 @@ to mention it will reset your account."
  (4) only the second screen's red button resets (resetEverything runs exactly once, on that tap);
  (5) both screens say it resets the account; no page errors.
 Run:  python3 tools/check-b384-resetconfirm.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

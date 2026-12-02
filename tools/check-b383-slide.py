@@ -11,6 +11,7 @@ Leaderboard and from the Leaderboard to Profile:
  (2) while the finger moves, the slide lists no animations (getAnimations) after its first two frames;
  (3) the glass is on the finger (check-b382-slide's (3)): <=6px behind at worst, the median ahead <=14.
 Run:  python3 tools/check-b383-slide.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, "check-b382-slide.py")).read().split("\nwith sync_playwright() as pw:")[0]

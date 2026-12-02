@@ -22,6 +22,7 @@ chrome stands from the screen and takes it up frame by frame (a negative bottom 
  (5) NEVER   with a text field focused, in a Safari tab (797 of 956), at his 518px page zoom, in a healthy page for 5s: nothing logged or moved;
  (6) LOG     every state change is in window.__barHeal and Report a bug carries it in `edges` after BARHEAL (with the visual viewport's scale).
 Run:  python3 tools/check-b384-tabhotfix.py   (--against OLD/index.html must FAIL: main 384.48 fails 2, 3, 4, 6)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

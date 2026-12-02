@@ -22,6 +22,7 @@ Round 4 (383, "Hundo effects, they all need to be better"): all four Fire Code e
 in Emergency Lights' place); and every animation they start moves only transform and opacity, no sprite of
 theirs carries an svg filter, and no screen play puts up more than 170 elements.
 Run:  python3 tools/check-b382-ifcart.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = ROOT + "/tools"
 # (384) record-landing.py no longer wraps the cutscene harness (Get Started round 2 made it self-contained), so the

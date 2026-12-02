@@ -30,6 +30,7 @@ Every check FAILS on build 324 (6fc16b7) and passes here:
   python3 tools/check-b325-f.py
   python3 tools/check-b325-f.py --against /tmp/claude-0/wbase325/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

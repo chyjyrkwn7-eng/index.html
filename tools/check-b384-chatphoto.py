@@ -23,6 +23,7 @@ at an iPhone 17 Pro Max (440x956, installed, insets 59/34) and an iPad Pro 11" (
   (8) no page errors.
 Run:  python3 tools/check-b384-chatphoto.py [--quick] [--probe] [--against OLD/index.html]   (384.107 must FAIL (1)(2)(4)(6)(7))
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw

@@ -38,6 +38,7 @@ hold what was already right): the lobby has no Room button, the race at
 rest, the countdown, Tug of War and Battle overlaps, the leaderboard's one
 button, a Room button's count and its tap.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, importlib.util, io, json, os, re, socket, sys, threading, time
 from playwright.sync_api import sync_playwright
 

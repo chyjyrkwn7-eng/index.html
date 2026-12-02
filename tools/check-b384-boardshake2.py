@@ -23,6 +23,7 @@ Must FAIL on origin/main 384.107 (the flares there are an <img> slid by a steppe
 
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-boardshake2.py [--zooms 1,0.85,0.75] [--classes academy,ifc] [--frames 60] [--against OLD/index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, re, io, json, base64, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 def arg(name, default):

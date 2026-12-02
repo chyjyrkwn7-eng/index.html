@@ -28,6 +28,7 @@ Every section fails on the build before it (build 325, 5869856):
 
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os
