@@ -66621,12 +66621,16 @@ const GS_SCENES = [
      loading pdf thing" - the test clip is a Fire Code drill opening its code, and this is the analysis */
   { key: "test", kicker: "Fire Code", title: "The code behind every answer", body: "Load your own copy of the 2021 IFC once, and every answer shows the exact section it comes from." },
   { key: "ifc", kicker: "Your PDF", title: "Load it once", body: "Choose your PDF of the 2021 IFC. Nova checks it is the edition the questions were written from and keeps it on this device." },
-  { key: "hundo", kicker: "Score", title: "Go for the hundo", body: "Get every question right and the whole screen celebrates, with a new effect to unlock each time." },
+  /* (384.159) "Show the sprinkler and fire extinguisher hundo effect": the clip is two Fire Code 100%s, the Sprinklers and then the
+     Extinguisher (tools/record-landing-fx.py). The academy's hundo clip stays at the top of the page, beside the logo. */
+  { key: "hundofc", kicker: "Score", title: "Go for the hundo", body: "Get every question right and the whole screen celebrates. Each class has effects to unlock, like Fire Code’s Sprinklers and Extinguisher." },
   /* (384.124) "Badges should be a little video in the start up screen ... make badges a badge but only show a few of the ifc
      ones. Like 10 max." A Fire Code chapter badge found and put in the case (tools/record-landing-badges.py: ten chapters at
      most), after the hundo that earns it and before the rank it counts toward. */
   { key: "badges", kicker: "Badges", title: "A badge for every chapter", body: "Score 100% on a Fire Code chapter and its badge goes into your case. A Police Academy unit's badge takes repeated 100% scores." },
   { key: "rank", kicker: "Rank up", title: "Every win lights a flare", body: "Levels climb a ladder of ranks. Reach a new one and a flare lights up around your planet." },
+  /* (384.159) "and something else showing the rewards too": new things coming up on Home, then Unlocks and its tiers */
+  { key: "rewards", kicker: "Rewards", title: "Something to earn at every step", body: "Levels, streaks and challenges unlock characters, banners, themes and effects. Unlocks shows every tier and what the next one takes." },
   { key: "customize", kicker: "Customize", title: "Make Nova yours", body: "Collect characters, banners and effects as you go, then pick the ones that are you." }
 ];
 function gsSeen(){ try{ return localStorage.getItem("class26e.getstarted") === "1"; }catch(e){ return false; } }
@@ -66726,14 +66730,12 @@ function showGetStarted(){
      zooms in really fast and then the transition happens" - gsLeave */
   go.addEventListener("click", () => { if(page.__gsLeaving) return; gsMarkSeen(); gsLeave(page); });
   bar.appendChild(go);
-  /* (384) A WAY BACK IN, ON SCREEN FROM THE FIRST FRAME: a device whose site data was cleared (or a new phone) looks like
-     a first visit, so Let's get started waits for the end of the page - and the account's owner would have to scroll the
-     whole tour to reach Sign in. Madison: "even if they refresh the page or delete the browser history, it will remember
-     the device" - where the browser has wiped it, Sign in with the code is the way back, one tap from here. */
-  const signIn = document.createElement("button"); signIn.type = "button"; signIn.className = "gs-signin"; signIn.textContent = "Sign in";
-  signIn.setAttribute("aria-label", "Sign in with your sync code");
-  signIn.addEventListener("click", () => { if(page.__gsLeaving) return; gsMarkSeen(); showWelcomeCodeEntry(); });
-  page.append(stars, scroll, bar, signIn);
+  /* (384.159) NO SIGN IN AT THE TOP. 384 put one top right, on screen from the first frame, for a device whose site data was
+     cleared. Madison: "The sign in button in the top right during the start up screen, remove that. I just saw someone click it
+     and then they didn't get to scroll through the thing to see the stuff." A new classmate read it as the way in and skipped the
+     tour. Sign in is Welcome's first button, one tap past Let's get started; a device that has had an account (signed out, or
+     back after a first look) has that button up at once (quick, below). */
+  page.append(stars, scroll, bar);
   stage.replaceChildren(page);
   try{ window.scrollTo(0, 0); }catch(e){}
   /* a clip plays only while it is on screen, and each scene fades in as it arrives */
@@ -66943,7 +66945,7 @@ function gsLeave(page){
   }
   document.body.append(cover, zoom);
   /* the page's words and button go first, NOVA comes up where they were */
-  page.querySelectorAll(".gs-scroll, .gs-bar, .gs-signin").forEach(n => n.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.96)" }],
+  page.querySelectorAll(".gs-scroll, .gs-bar").forEach(n => n.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.96)" }],
     { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }));
   /* an ease-out arrival, a short swell, then gathering speed toward the viewer as it fades */
   /* (384) "ensure that transition is extremely smooth and nice": slower and softer - NOVA arrives, swells and flies on over

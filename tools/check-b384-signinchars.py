@@ -252,7 +252,8 @@ with sync_playwright() as pw:
         try:
             pg.goto(serve_url); pg.wait_for_timeout(3500); pg.evaluate("document.getElementById('splashscreen')?.remove()")
             scr = pg.evaluate("()=>{ const s=document.querySelector('#stage [data-screen]'); return s ? s.dataset.screen : ''; }")
-            pg.click(".gs-signin" if scr == "getstarted" else ".welcome-signin"); pg.wait_for_timeout(500)
+            if scr == "getstarted": pg.evaluate("()=>showWelcome()"); pg.wait_for_timeout(700)   # (384.159) no Sign in on Get Started
+            pg.click(".welcome-signin"); pg.wait_for_timeout(500)
             pg.focus(".synccode-entry-panel input:not([type=checkbox])"); pg.keyboard.type(CODE)
             pg.click(".synccode-entry-panel #nextbtn"); pg.wait_for_timeout(900)
             pg.click(".synccode-confirm .next.playbtn")

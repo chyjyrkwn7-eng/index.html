@@ -130,8 +130,9 @@ def sec_clip(br, url):
                badgeSrc: (document.querySelector('.gs-scene video[data-gs="badges"]') || {}).getAttribute ? document.querySelector('.gs-scene video[data-gs="badges"]').getAttribute('src') : null }; }""", units)
     k = r["keys"]
     chk("a badges scene with its clip (landing/badges.mp4): %s" % k, "badges" in k and r["badgeSrc"] == "landing/badges.mp4", r)
-    chk("it comes after the hundo scene and before the rank scene", "badges" in k and "hundo" in k and "rank" in k
-        and k.index("hundo") < k.index("badges") < k.index("rank"), k)
+    hk = next((x for x in k if x.startswith("hundo")), None)   # (384.159) the hundo scene's clip is hundofc (Fire Code's effects)
+    chk("it comes after the hundo scene and before the rank scene", "badges" in k and hk and "rank" in k
+        and k.index(hk) < k.index("badges") < k.index("rank"), k)
     chk("one clip per scene, two more beside the title (%d scenes, %d clips)" % (r["scenes"], r["all"]), r["all"] == r["scenes"] + 2 and len(k) == r["scenes"], r)
     ctx.close()
     # the clip's chapters are Fire Code's own (the bank is read in the Fire Code class)

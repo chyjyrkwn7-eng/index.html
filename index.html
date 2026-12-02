@@ -35361,7 +35361,7 @@ html.is-browser.safari-bars-over body:not(.has-bottomtabs) .wrap{ margin-bottom:
    transforms (the chat button's keyboard shift, the banners' drop-ins); the test's sticky bar sticks that much lower */
 html.is-browser.safari-bars-over :is(.chatdock-btn, .chatdock-panel, .roomchat-fab, .vroom-chat-alert, .update-banner, .daily-alert,
   .tierup-banner, .battle-alert, .streak-pop, .welcome-build, .class-bubble-wrap, .homeversion, .toast, .toast-flag, #pausebtn,
-  .wrap.race-pinned > #vroomracebar, .gs-signin){ margin-top:var(--sb-top-x); }
+  .wrap.race-pinned > #vroomracebar){ margin-top:var(--sb-top-x); }
 @media (min-width:40rem){
   html.is-browser.safari-bars-over[data-layout="modern"] .top{ top:calc(.6rem + var(--sb-top-x)); }
 }
@@ -37336,13 +37336,7 @@ html.is-browser{ --fade-paper: transparent; }
   .gs-title{ margin:0 0 .7rem; font-size:clamp(1.7rem, 6.4vw, 2.5rem); line-height:1.12; font-weight:750; }
   .gs-body{ margin:0; font-size:1.02rem; line-height:1.5; color:rgba(230,236,255,.74); }
   .gs-end{ position:relative; z-index:1; text-align:center; padding:4rem 1.4rem 2rem; opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.9,.3,1); }
-  .gs-signin{ position:absolute; z-index:4; top:max(calc(var(--sat) + 10px), var(--top-e));   /* (384.95) on the line under the system's blur */
-    right:calc(env(safe-area-inset-right, 0px) + 14px);
-    min-height:44px; padding:0 1.05rem; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06);
-    color:#FFFFFF; font:inherit; font-size:.95rem; font-weight:650; letter-spacing:.01em; cursor:pointer; -webkit-tap-highlight-color:transparent;
-    transition:background-color .2s ease, transform .15s ease; }
-  .gs-signin:active{ transform:scale(.96); background:rgba(255,255,255,.12); }
-  @media (hover:hover){ .gs-signin:hover{ background:rgba(255,255,255,.12); } }
+  /* (384.159) the top-right Sign in is gone (showGetStarted) - its rules with it */
   .gs-bar{ position:absolute; left:0; right:0; bottom:0; z-index:3; display:flex; justify-content:center; padding:2.2rem 1.2rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
     background:linear-gradient(180deg, rgba(5,6,13,0), rgba(5,6,13,.92) 60%); pointer-events:none; }
   .gs-bar .gs-go{ pointer-events:auto; margin:0; width:min(100%, 22rem); min-height:50px; }
@@ -40392,7 +40386,6 @@ html.is-browser{ --fade-paper: transparent; }
     /* the sync code (its card and the re-add notice), Get Started's Sign in, the test's Pause, the chat's Manage friends */
     html[data-layout] .savecode-value{ padding-block:calc(.85rem + (1lh - 1cap) / 2); text-box:trim-both cap alphabetic; }
     html[data-layout] .frame-code{ padding-block:calc(.4rem + (1lh - 1cap) / 2); text-box:trim-both cap alphabetic; }
-    html[data-layout] .gs-signin{ padding-block:calc((42px - 1cap) / 2); text-box:trim-both cap alphabetic; }
     html[data-layout] #pausebtn:not([hidden]){ text-box:trim-both cap alphabetic; padding-block:calc(.35rem + (1lh - 1cap) / 2); }
     /* (384 r4) "Manage friends" read low ("these aren't centered and I can tell"): its CAPITALS were centred (measured off his phone:
        dead on), but it is a mixed-case word, and its lowercase letters and the g hang below the capitals' middle - the word as a
@@ -43673,9 +43666,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-02-384.158";
+const APP_BUILD = "2026-12-02-384.159";
 </script>
-<script src="app.js?v=2026-12-02-384.158"></script>
+<script src="app.js?v=2026-12-02-384.159"></script>
 
 </body>
 </html>
