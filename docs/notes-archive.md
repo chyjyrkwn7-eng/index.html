@@ -44729,3 +44729,31 @@ code was inline, parsed and compiled again on every launch and every switch)
   check-tours: the unit-select tour's source is showSetupBuild since 384.157's wrapper (a stale name, not an app fault).
   Gates run on 384.158: check-js, b384-b158 (46% sooner), check-sync, classstep, b382-input, lbpeek, b384-unlocks, b384-b157,
   check-results, check-tours, check-fixes, sweep-layout --quick (20/20), check-centering --quick (0 off centre) - all pass.
+
+## 384.159 (branch claude/b384-159, on 384.158; NOT on main, waiting for Madison's go - after 384.157 and 384.158)
+Madison: "The sign in button in the top right during the start up screen, remove that. I just saw someone click it and then they didn't
+get to scroll through the thing to see the stuff." / "The start up screen. Show the sprinkler and fire extinguisher hundo effect and
+something else showing the rewards too, would be cool"
+- NO SIGN IN ON GET STARTED: the top-right .gs-signin (384, "a way back in, on screen from the first frame", for a device whose site
+  data was cleared) is gone, with its CSS (and its place in the safari-bars margin list and the leave animation). A new classmate read it
+  as the way in and skipped the tour. The one way on is Let's get started -> Welcome, whose first button is Sign in. A device that has
+  had an account (gsSeen / signedOutHere) still gets the button at once; a device whose data was wiped scrolls the page once to it.
+  Gates that tapped .gs-signin go through Welcome now (check-b384-a2hs, -signinchars); check-b384-browsers asserts there is none.
+- THE HUNDO SCENE IS FIRE CODE'S: GS_SCENES "hundo" -> "hundofc", landing/hundofc.mp4: a two-question Fire Code drill's last answer and
+  its 100% with the Sprinklers, cut to a second drill's 100% with the Extinguisher (21.3 s). The results' reveal and the grade's count
+  (~5 s each in the app) play 3x in the clip (uniform, nothing skipped: record-landing's SPEED); each effect runs to its end and the
+  100% lands clean. The academy's hundo clip (landing/hundo.mp4) stays, beside the logo at the top. Copy: "Each class has effects to
+  unlock, like Fire Code's Sprinklers and Extinguisher."
+- A REWARDS SCENE, after Rank up and before Customize: landing/rewards.mp4 (20 s) - Home, a challenge's character (Koi, "Study 7 days in
+  a row") and a challenge's banner (Phoenix) come up on their unlock cards (playUnlockSpotlight, as Home's queue plays them), are tapped
+  away and fly to Profile, then Unlocks: its tracks scrolled through, each tier a tile with its kind. "Something to earn at every step".
+- tools/record-landing-fx.py (hundofc, rewards) on record-landing.py's capture. NO SEASON IN A CLIP: record-landing's pages set
+  class26e.season = "normal" (festOverrideRaw), so a clip recorded in December has no Santa hat to play all year.
+- GATE tools/check-b384-b159.py: (1) no Sign in on Get Started, first frame and end; Let's get started -> Welcome, Sign in first, 44px+;
+  (2) hundofc between the PDF scene and badges, the recorder plays both effects; (3) rewards between rank and customize; (4) both clips
+  h264 780x1690 30fps, no audio, 10-30 s, < 3.2 MB, decode clean, poster = first frame, they move; (5) one clip a scene + two.
+  ALL PASS; --against 9fef540 (384.158) FAILS (1), (2), (3), (4). check-b384-startup's order check reads the hundo scene by prefix.
+- Gates on 384.159: check-js, b384-b159, b384-b158, b384-startup, b384-getstarted, b384-browsers, b384-a2hs, sweep-layout --quick (20/20),
+  check-centering --quick (0 off centre) - pass. check-b329 ("a class not yet seen: the bubble pulses / one banner says so", then a
+  click timeout) and check-b384-signinchars (B2 clown/astronaut/hive in Fire Code) FAIL - and fail the same on 384.158, 384.157 and the
+  live 384.156 (f6df4f0): older than this work, not caused by it; left for their own look.

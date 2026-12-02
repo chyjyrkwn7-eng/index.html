@@ -348,16 +348,11 @@ def keep(pw):
     ctx2.add_init_script("try{ localStorage.setItem('class26e.getstarted','1'); localStorage.setItem('class26e.hadaccount','1'); }catch(e){}")
     pg = ctx2.new_page(); pg.goto(URL); pg.wait_for_timeout(3500)
     pg.evaluate("document.getElementById('splashscreen')?.remove()")
-    # (384, merged with Get Started for every device with no account) the device opens on Get Started; its Sign in is on
-    # screen from the first frame, and one tap reaches the code entry
-    gsr = pg.evaluate("""()=>{ const s=document.querySelector('.gs-page .gs-signin'); if(!s) return null; const r=s.getBoundingClientRect();
-      return { h: Math.round(r.height), w: Math.round(r.width), onScreen: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; }""")
-    if gsr is not None:
-        chk("site data cleared: Get Started's Sign in is on screen from the start, 44px+ (%s)" % gsr, gsr["h"] >= 44 and gsr["w"] >= 44 and gsr["onScreen"], gsr)
-        pg.click(".gs-page .gs-signin"); pg.wait_for_timeout(900)
-        ent = pg.evaluate("()=>({ entry: !!document.querySelector('.synccode-entry-panel input'), gs: !!document.querySelector('.gs-page') })")
-        chk("site data cleared: ...one tap reaches the sync code entry (%s)" % ent, ent["entry"] and not ent["gs"], ent)
-        pg.evaluate("()=>showWelcome()"); pg.wait_for_timeout(900)
+    # (384.159) the device opens on Get Started, with no Sign in of its own (a new classmate took it for the way in and skipped the
+    # tour): Let's get started leads to Welcome, whose first button is Sign in
+    gs = pg.evaluate("()=>({ gs: !!document.querySelector('.gs-page'), signin: !!document.querySelector('.gs-page .gs-signin') || [...document.querySelectorAll('.gs-page button')].some(b => /sign in/i.test(b.textContent)) })")
+    chk("site data cleared: the device opens on Get Started, with no Sign in on it (%s)" % gs, gs["gs"] and not gs["signin"], gs)
+    pg.evaluate("()=>showWelcome()"); pg.wait_for_timeout(900)
     r = pg.evaluate("""()=>{ const s = [...document.querySelectorAll('button')].find(b => /^Sign in$/.test(b.textContent.trim())); const r = s ? s.getBoundingClientRect() : null;
       return { code: localStorage.getItem('class26e.synccode'), signin: !!s, h: r ? Math.round(r.height) : 0, onScreen: r ? r.top >= 0 && r.bottom <= innerHeight : false,
                cap: (document.querySelector('.welcome-signin-cap') || {}).textContent || '' }; }""")

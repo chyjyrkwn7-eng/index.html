@@ -116,6 +116,9 @@ def new_page(br, port, seed=None, extra="", route=None):
     ctx.add_init_script("Object.defineProperty(window,'devicePixelRatio',{get:()=>%d,configurable:true});" % DSF)
     ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true});")
     ctx.add_init_script(TIMEWARP)
+    # (384.159) NO SEASON IN A CLIP: the Get Started clips play all year, so Home is recorded as it is outside the seasons (no Santa hat
+    # in July). The app's own preview switch (festOverrideRaw), "normal" = a day in January.
+    ctx.add_init_script("try{ localStorage.setItem('class26e.season', 'normal'); }catch(e){}")
     ctx.add_init_script(init_script(seed or SEED, extra))
     pg = ctx.new_page()
     body = page_html()
