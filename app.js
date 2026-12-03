@@ -67663,6 +67663,11 @@ function showClassEnrollConfirm(name, sub, onEnroll, o){
   yes.addEventListener("click", () => { close(); onEnroll(); });
   back.addEventListener("click", close);
   el.addEventListener("click", e => { if(e.target === el) close(); });
+  /* (384.160) a keyboard's way out and round: Escape is Go back, and Tab stays on the sheet's two buttons (it is aria-modal) */
+  el.addEventListener("keydown", e => {
+    if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(e.key === "Tab"){ e.preventDefault(); const f = [yes, back]; const i = f.indexOf(document.activeElement); f[(i + (e.shiftKey ? f.length - 1 : 1) + f.length) % f.length].focus(); }
+  });
   document.body.appendChild(el);
   clearBannerOnScreenChange(el);
   requestAnimationFrame(() => el.classList.add("show"));
@@ -68149,6 +68154,12 @@ function novaAskName(ctx, answered){
   const submit = () => {
     const name = input.value.trim();
     if(!name || checking) return;
+    /* (384.160) A NAME WITH NOTHING TO COMPARE. The board's one-name-per-person test reads letters and digits only (accountNameKey),
+       so "..." or two emoji had no key, matched nobody, and any number of people could take them (the sign-up audit) */
+    if(!accountNameKey(name)){
+      msg.textContent = "Use at least one letter or number."; msg.className = "nt-ask-msg"; msg.hidden = false; signIn.hidden = true; go.hidden = true;
+      return;
+    }
     const decide = () => {
       checking = false; go.disabled = false; go.textContent = "That’s me";
       if(!card.isConnected || input.value.trim() !== name) return;
@@ -68167,7 +68178,11 @@ function novaAskName(ctx, answered){
     if(!boardKnown() && fbDb){ checking = true; go.disabled = true; go.textContent = "Checking…"; }
     whenBoardKnown(5000, decide);
   };
-  input.addEventListener("input", () => { msg.hidden = true; msg.className = "nt-ask-msg"; signIn.hidden = true; go.hidden = !input.value.trim(); });
+  input.addEventListener("input", () => {
+    msg.hidden = true; msg.className = "nt-ask-msg"; signIn.hidden = true; go.hidden = !input.value.trim();
+    /* (384.160) the field stops at 40 without a word (a pasted long name was cut mid-word): it says so */
+    if(input.value.length >= input.maxLength){ msg.textContent = "Names can be up to " + input.maxLength + " characters."; msg.hidden = false; }
+  });
   input.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); submit(); } });
   go.addEventListener("click", submit);
   /* the field's own steady caret (see .nt-caret): placed at the text's measured width, centred as the text is */
@@ -68491,7 +68506,7 @@ function showWelcomeCodeEntry(){
   confirmName.className = "synccode-confirm-name";
   const syncBtn = document.createElement("button");
   syncBtn.type = "button"; syncBtn.className = "next playbtn";
-  syncBtn.textContent = "Sync This Device";
+  syncBtn.textContent = "Sync this device";
   confirmCard.append(confirmLabel, confirmName, syncBtn, buildSignInKeepNote());   /* build 382: one line, not the card */
   panel.appendChild(confirmCard);
 
@@ -68535,7 +68550,7 @@ function showWelcomeCodeEntry(){
       /* (383 sign-in audit) a code from before the class-wide fresh start is no code, as Sync This Device (pullFromCloud)
          already says - this said "Code verified" and named the account first */
       if(!docSnap.exists || (FRESH_START_CUTOFF && ((cloud && cloud.lastModified) || 0) < FRESH_START_CUTOFF)){
-        showStatus("No progress found under that code yet.", "bad", true);
+        showStatus("No account uses that code. Check it and try again.", "bad", true);
         return;
       }
       verifiedCode = code;
@@ -68598,9 +68613,9 @@ function showWelcomeCodeEntry(){
           showWelcomeBackBanner("Welcome back \u2014 your progress is here.");
         });
       } else {
-        syncBtn.disabled = false; syncBtn.textContent = "Sync This Device";
+        syncBtn.disabled = false; syncBtn.textContent = "Sync this device";
         confirmCard.classList.remove("show");
-        showStatus(reason === "not-found" ? "No progress found under that code yet." : "Couldn't reach sync right now \u2014 try again in a moment.", "bad", true);
+        showStatus(reason === "not-found" ? "No account uses that code. Check it and try again." : "Couldn't reach sync right now \u2014 try again in a moment.", "bad", true);
       }
     });
   });
@@ -88266,6 +88281,7 @@ function render(){
   const next = document.createElement("button");
   next.type = "button"; next.className = "next floatbtn playbtn"; next.id = "nextbtn";
   next.textContent = pos === order.length - 1 ? "See results" : "Next question";
+  if(pos === order.length - 1) warmRunBadgeCoins();   /* (384.160) the badge it may earn, drawn while it is read */
   /* Always hidden for daily question, correct or wrong \u2014 its own
      Submit answer / Exit pill (built just below, build 317) replaces
      this one, so this needs to actually be gone, not just styled
@@ -90328,6 +90344,14 @@ function showToast(msg, tone){
 const LOOP_MODE_KEY = "class26e.loopmode";
 try{ const lm = localStorage.getItem(LOOP_MODE_KEY) || ""; if(!(lm.indexOf("layers|") === 0 && lm.indexOf("|" + APP_BUILD) > 0)) document.documentElement.classList.add("loops-paint"); }
 catch(e){ document.documentElement.classList.add("loops-paint"); }
+/* (384.160) THE LIGHTER LOOK (html.fx-lite, see the CSS at the end of the sheet). "Used the app on my windows computer, and it lags bad".
+   A computer whose browser draws without its graphics card (Chrome's software renderer: hardware acceleration off, or a driver it
+   has blocked) cannot keep the wide Home's big moving layers (the orbit rings, the glow, the plasma) at speed: measured, 29 frames a
+   second there against 60 with them still. Such a device gets them still, settled into place, for good: fxLiteWatch decides, once,
+   from the renderer the browser names or from the app's own frames on a settled Home, and it is kept here
+   ("on|<why>|<build>"; "off" keeps it off). Read first thing, so the first Home is already the lighter one. */
+const FX_LITE_KEY = "class26e.fxlite";
+try{ if((localStorage.getItem(FX_LITE_KEY) || "").indexOf("on|") === 0) document.documentElement.classList.add("fx-lite"); }catch(e){}
 __bm("L96693");
 const FRAME_OK_KEY = "class26e.frame.ok";
 /* TEN SECONDS, NOT FIFTEEN MINUTES (build 301). "Why aren't the updates
@@ -97576,6 +97600,8 @@ function buildResultsLevelBlock(earned, pointsAfter, opts){
        the start (what the light along it reads) */
     dropBarAnim();
     fill.style.transition = "none";
+    /* (384.160) the bar filling holds the results' idle warm-ups too (rsGradeIdle) */
+    if(ms > 0) rsGradeBusyUntil = Math.max(rsGradeBusyUntil, performance.now() + ms + 300);
     const a = barAnim = rsBarAnim(fill, barNow, pct, ms, XP_EASE);
     if(!a) fill.style.transition = "transform " + ms + "ms " + XP_EASE;
     else if(a.finished) a.finished.then(() => { if(barAnim === a) dropBarAnim(); }, () => {});
@@ -98165,15 +98191,80 @@ function bcPredecode(url){
     while(BC_DECODED.size > BC_DECODE_MAX) BC_DECODED.delete(BC_DECODED.keys().next().value);
   }catch(e){}
 }
+/* (384.160) THE GRADE COUNTS ALONE. Madison: "When finishing a test and the score box comes up, it glitches as the bar progresses, it like
+   skips." Traced (desktop 1366x768 and phone, 4x CPU): a run that earns a badge warms its coin here, and these were plain idle callbacks
+   with a 1.5s timeout (a 200ms timer on an iPhone, which has no requestIdleCallback) - so 1.5s into the results the coin's faces, its
+   back and every badge in the case were drawn (renderBadgeStrike, renderObjPin, ~1.4s of main thread at 4x) in the middle of the count:
+   the number held at 13% for 0.7s and jumped to 44%. The coin is still warmed before its case scene - in the beat after the grade has
+   landed (and after a 100's effect) - but never while the number and the bars are counting: rsGradeBusyUntil, set by the count and the
+   effect, holds each piece back until then. */
+var rsGradeBusyUntil = 0, rsHundoBusyUntil = 0;
+function rsGradeIdle(f){
+  const go = () => {
+    const w = rsGradeBusyUntil - performance.now();
+    if(w > 0){ setTimeout(go, Math.min(w + 30, 1000)); return; }
+    if(typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => {
+      /* the count may have started while this waited */
+      if(rsGradeBusyUntil - performance.now() > 0){ go(); return; }
+      f();
+    }, { timeout: 900 });
+    else setTimeout(() => { if(rsGradeBusyUntil - performance.now() > 0){ go(); return; } f(); }, 60);
+  };
+  go();
+}
 function warmBadgeCoinFaces(units){
   try{
-    const ric = f => (typeof window.requestIdleCallback === "function") ? window.requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200);
+    const ric = rsGradeIdle;
     (units || []).slice(0, 4).forEach(u => ric(() => { try{ bcPredecode(badgeCoinFaceURL(u)); bcPredecode(badgeSilhouetteURL(u)); }catch(e){} }));
     /* ...and its side's five tones (build 326: each a small lit image) - and the very slices buildBadgeCoin puts on, decoded */
     (units || []).slice(0, 4).forEach(u => ric(() => { try{ for(let t = 0; t <= 4; t++) badgeEdgeURL(u, t / 4, 0); for(let i = 0; i < BC_EDGE_LAYERS; i++) bcPredecode(badgeEdgeURL(u, Math.sin(Math.PI * i / (BC_EDGE_LAYERS - 1)), 0)); }catch(e){} }));
     /* ...and its back (build 321: rendered like the front, about as dear) */
     (units || []).slice(0, 4).forEach(u => ric(() => { try{ bcPredecode(badgeBackFaceURL(u, badgeCoinBackW(u), 0)); }catch(e){} }));
     unitsInTeachingOrder().filter(u => unitBadgeEarned(u)).forEach(u => ric(() => { try{ badgeStrikeURL(u, false, badgeRenderW(badgeCaseSlotPx() * badgeDpr(), u), badgeDirtStage(u)); }catch(e){} }));
+  }catch(e){}
+}
+/* (384.160) THE BADGE THIS RUN IS ABOUT TO EARN, DRAWN WHILE ITS LAST QUESTION IS UP. With the results' warm-ups held until the
+   reveal is done (rsGradeIdle), the case scene that plays in it drew its coin cold - renderObjPin, renderBadgeStrike and the back,
+   ~1.5s at 4x CPU in one go, a stall in the middle of the reveal (traced at 1366x768). Drawn here instead, in the idle time while the
+   last question is read, and only when there is one to draw: a full unit run with every answer right so far whose 100% earns its
+   badge, a badge scene still owed, or a handed-out badge the results will reveal. One piece per idle callback (no timeout: a piece never forces its way in), a piece that comes
+   due once the results are up is left to them, and the test's own build-380 rule (no launch warm-ups mid-test) is untouched - this is
+   one badge, not the case. */
+var runBadgeWarmFor = null;
+function warmRunBadgeCoins(){
+  try{
+    if(runBadgeWarmFor === order || runLabel === "Daily question" || typeof window.requestIdleCallback !== "function") return;
+    const want = [];
+    try{ badgeScenesOwed().slice(0, 2).forEach(u => want.push(u)); }catch(e){}
+    /* ...and the badges a band change or a merge handed out, which this run's results reveal (summarize's retroBadges, the same test) */
+    try{
+      const mh = store.mergeHold;
+      (store.retroBadgePending || []).filter(u => unitBadgeEarned(u))
+        .concat(mh ? topicsIn(QUESTIONS).filter(u => (store.unitPerfects[u] || 0) >= badgeThresholdFor(u) && (Number(mh.perfects[u]) || 0) < badgeThresholdFor(u)) : [])
+        .slice(0, 2).forEach(u => want.push(u));
+    }catch(e){}
+    if((cfg.source === "all" || cfg.source === "flagged") && isFullUnitRun()){
+      const name = cfg.units[0];
+      const clean = runMode === "exam"
+        ? order.every(qi => picked[qi] === undefined || optionOrder(qi)[picked[qi]] === QUESTIONS[qi].answer)
+        : order.every(qi => !(attempts[qi] > 1) && !timedOutSet[qi]);
+      if(name && clean && !unitBadgeEarned(name) && unitPerfectCount(name) + 1 >= badgeThresholdFor(name)) want.push(name);
+    }
+    if(!want.length) return;
+    runBadgeWarmFor = order;
+    const piece = f => window.requestIdleCallback(() => { if(rsGradeBusyUntil > performance.now()) return; try{ f(); }catch(e){} });
+    [...new Set(want)].slice(0, 3).forEach(u => {
+      piece(() => bcPredecode(badgeCoinFaceURL(u)));
+      piece(() => bcPredecode(badgeSilhouetteURL(u)));
+      piece(() => { for(let t = 0; t <= 4; t++) badgeEdgeURL(u, t / 4, 0); for(let i = 0; i < BC_EDGE_LAYERS; i++) bcPredecode(badgeEdgeURL(u, Math.sin(Math.PI * i / (BC_EDGE_LAYERS - 1)), 0)); });
+      piece(() => bcPredecode(badgeBackFaceURL(u, badgeCoinBackW(u), 0)));
+      /* its slot in the case, as the scene opens it: empty (grey) until the coin lands, and clean (buildBadgeCase3D asks no dirt) */
+      piece(() => badgeStrikeURL(u, true, badgeRenderW(badgeCaseSlotPx() * badgeDpr(), u), 0));
+      piece(() => badgeStrikeURL(u, false, badgeRenderW(badgeCaseSlotPx() * badgeDpr(), u), 0));
+    });
+    /* ...and the badges already in the case, which it draws as it opens (traced: five held badges drawn there, ~1s at 4x) - each a
+       small piece at the slot's size, a no-op for any the launch warm-up already drew */
+    unitsInTeachingOrder().filter(u => unitBadgeEarned(u)).forEach(u => piece(() => badgeStrikeURL(u, false, badgeRenderW(badgeCaseSlotPx() * badgeDpr(), u), 0)));
   }catch(e){}
 }
 /* The token: .bc-coin (its pop in) > .bc-sway (its sway at rest, its tilt
@@ -100380,6 +100471,7 @@ function rsFinishMoving(root){
 
 function endResultsReveal(){
   if(resultsSeq){ resultsSeq.stop(); resultsSeq = null; }
+  rsGradeBusyUntil = rsHundoBusyUntil = 0;   /* (384.160) off the results: the warm-ups held for its reveal may run */
   resultsPausedNode = null;
   document.querySelectorAll(".rs-spot").forEach(n => n.remove());
 }
@@ -102148,6 +102240,11 @@ function rsGradeCountPlan(units, good){
 
 function showRunRewards(run, hooks, opts){
   endResultsReveal();
+  /* (384.160) from the moment the results go up until the reveal has finished (finish(), below: the grade, the XP box, its count and
+     its bar, the unlock rows), no warm-up (rsGradeIdle). Holding only while each one counted left the half-second gaps between them,
+     and a badge's coin drawn there is one 100-250ms piece of work on a laptop - it ran into the next count. 20s is only a cap for a
+     reveal that never finishes. */
+  rsGradeBusyUntil = Math.max(rsGradeBusyUntil, performance.now() + 20000);
   /* the 100%'s effect parses its pictures while the screen lands (build 313) */
   if(run && run.isPerfect && !run.retake){ try{ hfxWarm(hundoFxInUse()); }catch(e){} }
   /* A streak pill from the LAST question lives on <body> for its own
@@ -102563,7 +102660,15 @@ function showRunRewards(run, hooks, opts){
       row.style.setProperty("--spot-color", it.color || "#6FC2FF");
       const art = document.createElement("span");
       art.className = "rs-unlock-art";
-      try{ art.appendChild(it.art()); }catch(e){}
+      /* (384.160) a badge's picture is a struck coin (renderBadgeStrike, ~55ms on a laptop, 220ms at 4x) and its row is only seen
+         after the badge's case scene: drawn in the beat after the grade lands (rsGradeIdle), not as the results go up - it was most
+         of the frame the question turned into the results. Coming back from the review (quiet) it is drawn at once. */
+      if(it.kind === "badge" && !quiet){
+        let drawn = false;
+        const draw = () => { if(drawn) return; drawn = true; try{ art.appendChild(it.art()); }catch(e){} };
+        row.__drawArt = draw;
+        rsGradeIdle(draw);
+      } else { try{ art.appendChild(it.art()); }catch(e){} }
       const text = document.createElement("span");
       text.className = "rs-unlock-text";
       const a = document.createElement("span"); a.className = "unlockbanner-kicker"; a.textContent = it.kicker;
@@ -102627,6 +102732,8 @@ function showRunRewards(run, hooks, opts){
 
   const finish = () => {
     panel.classList.add("rs-done");
+    /* (384.160) the reveal is done: the warm-ups may run once the last landing has settled - or a 100's effect has played out */
+    rsGradeBusyUntil = Math.max(performance.now() + 400, rsHundoBusyUntil);
     if(specialAtEnd){ const av = specialAtEnd; specialAtEnd = null; charSpecialFire(av, 700); }
     resultsShownAt = Date.now();
     if(actions){
@@ -102650,6 +102757,7 @@ function showRunRewards(run, hooks, opts){
        text 25 times whether the number had changed or not. One write per
        frame, only when the figure moves. */
     const t0 = performance.now(), dur = 900;
+    rsGradeBusyUntil = Math.max(rsGradeBusyUntil, t0 + dur + 300);   /* (384.160) the count holds the idle warm-ups */
     let shown = -1;
     const tick = now => {
       if(!totalNum.isConnected || me !== countRun) return;
@@ -102666,6 +102774,8 @@ function showRunRewards(run, hooks, opts){
       const palette = run.leveledUpTo ? LEVEL_CONFETTI[run.leveledUpTo] : null;
       /* the hundo effect picked in Customize (build 313); Confetti is
          celebrate() itself, exactly as before */
+      /* (384.160) and none inside the effect either */
+      try{ const id = hundoFxInUse(); rsHundoBusyUntil = performance.now() + ((HUNDO_FX_TOTAL && HUNDO_FX_TOTAL[id]) || 5600); rsGradeBusyUntil = Math.max(rsGradeBusyUntil, rsHundoBusyUntil); }catch(e){}
       return playHundoFx(hundoFxInUse(), { palette, box: grade, pct: grade.querySelector(".rs-pct") });
     }
     return null;
@@ -102769,6 +102879,8 @@ function showRunRewards(run, hooks, opts){
   };
   gc.start = () => {
     if(gc.done) return;
+    /* (384.160) no warm-up lands inside the count (rsGradeIdle) */
+    rsGradeBusyUntil = Math.max(rsGradeBusyUntil, performance.now() + plan.totalMs + 400);
     unitBars.forEach(u => { u.fill.style.transition = "none"; });
     grade.classList.add("is-running");
     /* (384.99) EACH BAR IS ONE ANIMATION, started now with its own delay and curve (the same ease-out as paintCount's), and the
@@ -102928,12 +103040,13 @@ function showRunRewards(run, hooks, opts){
        the Unlocked box only once the scenes are over. */
     const holdBox = !!unlocked && !(opts && opts.instant) && !theme.muteBanners &&
       ((run.badges && run.badges.length && typeof playBadgeCaseScene === "function") || (run.flare && typeof playFlareFoundScene === "function"));
+    if(!holdBox) unlockRows.forEach(r => { if(r.__drawArt) r.__drawArt(); });   /* (384.160) a badge row's coin, drawn as it lands */
     [head, grade, xp, ...lineEls, totalRow, levelBlock, ...boxes, ...(holdBox ? [] : [unlocked, ...unlockRows, celebNote])].forEach(el => rsLand(el, true));
     /* back from the review the screen is drawn at once, and its buttons
        still come up from below (build 325); the page is not scrolled */
     if(actions) rsRise(actions, { delay: 160, follow: false });
     let boxDown = !holdBox;
-    const boxNow = () => { if(boxDown || !panel.isConnected) return; boxDown = true; [unlocked, ...unlockRows, celebNote].forEach(el => rsLand(el, true)); };
+    const boxNow = () => { if(boxDown || !panel.isConnected) return; boxDown = true; unlockRows.forEach(r => { if(r.__drawArt) r.__drawArt(); }); [unlocked, ...unlockRows, celebNote].forEach(el => rsLand(el, true)); };
     if(holdBox) setTimeout(boxNow, 30000);
     /* THE BOX IN ITS EFFECT'S COLOURS, STILL (build 314). With reduce
        motion (or coming back from the review) the reveal is skipped and
@@ -103106,8 +103219,10 @@ function showRunRewards(run, hooks, opts){
     });
     /* The box, once nothing is left to play. A scene's bridge (its light,
        left up for a pop-up that is not coming) goes as the box lands. */
-    seq.add(first ? 1200 : afterScene ? 420 : 650, instant => { if(sceneBridgeOpen()) dropSceneBridge(false); rsLand(unlocked, instant); });
+    /* (384.160) a badge row's coin, if its warm beat has not come yet, is drawn as the box lands */
+    seq.add(first ? 1200 : afterScene ? 420 : 650, instant => { if(sceneBridgeOpen()) dropSceneBridge(false); unlockRows.forEach(r => { if(r.__drawArt) r.__drawArt(); }); rsLand(unlocked, instant); });
     unlockRows.forEach((row, n) => seq.add(n ? 380 : 560, instant => {
+      if(row.__drawArt) row.__drawArt();
       rsLand(row, instant);
       if(!instant) playSound(row.classList.contains("rs-unlock-badge") ? "res.found.badge" : row.classList.contains("rs-unlock-flare") ? "res.found.flare"
         : row.classList.contains("rs-unlock-character") ? "res.found.character" : "res.unlock.reveal");
@@ -106530,7 +106645,7 @@ function showAppearance(opts){
           showWelcomeBackBanner("Linked \u2014 this device is now synced.");
         } else {
           linkBtn.disabled = false; linkBtn.textContent = "Link this device";
-          showToast(reason === "not-found" ? "No progress found under that code yet." : "Couldn't reach sync right now \u2014 try again in a moment.");
+          showToast(reason === "not-found" ? "No account uses that code. Check it and try again." : "Couldn't reach sync right now \u2014 try again in a moment.");
         }
       });
     });
@@ -133310,6 +133425,7 @@ let swipeStartY = null;
 /* ---------- back to top ---------------------------------------------- */
 
 const backToTopBtn = document.getElementById("backtotop");
+try{ if(backToTopBtn && !backToTopBtn.classList.contains("show")) backToTopBtn.setAttribute("tabindex", "-1"); }catch(e){}   /* (384.160) see syncBackToTop */
 if(backToTopBtn){
   backToTopBtn.hidden = false;
   /* NEVER ON TOP OF THE LAST CONTROL. At the foot of a long screen the
@@ -133416,6 +133532,8 @@ if(backToTopBtn){
     }
     backToTopShown = want; backToTopFlipAt = now;
     backToTopBtn.classList.toggle("show", want);
+    /* (384.160) out of the keyboard's way while it is not shown: invisible, it was a Tab stop on every screen (the sign-up audit) */
+    if(want) backToTopBtn.removeAttribute("tabindex"); else backToTopBtn.setAttribute("tabindex", "-1");
   };
   const queueBackToTop = () => { if(!backToTopRaf) backToTopRaf = requestAnimationFrame(syncBackToTop); };
   window.addEventListener("scroll", queueBackToTop, { passive: true });
@@ -133634,6 +133752,64 @@ function loopsWatchTick(force){
   }catch(e){ loopsWatch.busy = false; }
 }
 setInterval(loopsWatchTick, 7000);
+/* (384.160) WHEN THE LIGHTER LOOK COMES ON (FX_LITE_KEY). Never on an iPhone or iPad, and never in an automated browser (the gates' own
+   Chromium draws in software too; a gate that wants it sets the key). (1) THE RENDERER: the browser's WebGL names what draws the page;
+   SwiftShader, the Basic Render Driver, llvmpipe, or no WebGL at all on a computer, is drawing without a graphics card - on from the
+   first idle moment. (2) THE FRAMES: on the wide layout's Home, settled, nothing touched, the frames are counted for 1.5s every 6s;
+   two counts in a row with over 35% of frames longer than 25ms (the loops' own test, build 380) put it on. Once decided it stays. */
+const fxLiteWatch = { strikes: 0, last: [], busy: false, done: false, touchAt: -1e9 };
+try{ ["pointerdown", "wheel", "keydown"].forEach(t => window.addEventListener(t, () => { fxLiteWatch.touchAt = performance.now(); }, { capture: true, passive: true })); }catch(e){}
+function fxLiteOn(why){
+  fxLiteWatch.done = true;
+  document.documentElement.classList.add("fx-lite");
+  try{ localStorage.setItem(FX_LITE_KEY, "on|" + String(why).slice(0, 120) + "|" + APP_BUILD); }catch(e){}
+}
+function fxLiteRenderer(){
+  try{
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if(!gl) return { soft: true, name: "no webgl" };
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || "");
+    try{ const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); }catch(e){}
+    return { soft: /swiftshader|basic render|llvmpipe|softpipe|software/i.test(name), name: name };
+  }catch(e){ return { soft: false, name: "" }; }
+}
+function fxLiteWatchTick(){
+  try{
+    const root = document.documentElement;
+    if(fxLiteWatch.done || fxLiteWatch.busy || document.hidden) return;
+    if(root.classList.contains("fx-lite") || navigator.webdriver || isIOSDevice() || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))){ fxLiteWatch.done = true; return; }
+    let pref = ""; try{ pref = localStorage.getItem(FX_LITE_KEY) || ""; }catch(e){}
+    if(pref === "off"){ fxLiteWatch.done = true; return; }
+    if(!fxLiteWatch.gl){
+      fxLiteWatch.gl = fxLiteRenderer();
+      if(fxLiteWatch.gl.soft){ fxLiteOn("gpu " + fxLiteWatch.gl.name); return; }
+    }
+    if(!(window.matchMedia && matchMedia("(min-width:40rem)").matches)) return;
+    if(root.dataset.reduceMotion === "true" || lagTestRunning || boardTestRunning || performance.now() - loopsBackAt < 9000) return;
+    if(Date.now() < settleUntil || document.querySelector("#bottomtabs-lens.is-up") || root.classList.contains("tab-dragging")) return;
+    const hero = document.querySelector("#stage .panel.home > .cosmic-hero-wrap");
+    const hb = hero && hero.getBoundingClientRect();
+    if(!hb || !hb.width || hb.bottom < 0 || hb.top > (window.innerHeight || 800)) return;
+    if(performance.now() - fxLiteWatch.touchAt < 1500) return;
+    fxLiteWatch.busy = true;
+    const iv = [], t0 = performance.now(); let last = t0;
+    const tick = t => {
+      iv.push(t - last); last = t;
+      if(t - t0 < 1500 && !document.hidden) { requestAnimationFrame(tick); return; }
+      fxLiteWatch.busy = false;
+      if(document.hidden || loopsBackAt > t0 || fxLiteWatch.touchAt > t0 - 300 || iv.length < 6) return;
+      const slow = iv.filter(v => v > 25).length;
+      fxLiteWatch.last.push("n" + iv.length + "/s" + slow); if(fxLiteWatch.last.length > 6) fxLiteWatch.last.shift();
+      if(slow / iv.length > .35){ if(++fxLiteWatch.strikes >= 2) fxLiteOn("frames " + fxLiteWatch.last.join(",")); }
+      else fxLiteWatch.strikes = 0;
+    };
+    requestAnimationFrame(tick);
+  }catch(e){ fxLiteWatch.busy = false; }
+}
+setInterval(fxLiteWatchTick, 6000);
+setTimeout(() => { try{ (window.requestIdleCallback || setTimeout)(fxLiteWatchTick, { timeout: 4000 }); }catch(e){} }, 2500);
 let tabPerfActive = null;
 function tabPerfStart(dest){
   try{
@@ -133666,6 +133842,7 @@ function tabPerfText(){
     let ended = ""; try{ ended = (JSON.parse(localStorage.getItem(CRASH_KEY) || "[]") || []).join("; "); }catch(e){}
     let hr = ""; try{ hr = localStorage.getItem("class26e.hswrescue") || ""; }catch(e){}
     let lm = ""; try{ lm = " | loops " + (document.documentElement.classList.contains("loops-paint") ? "paint" : "layers") + (loopsWatch.last.length ? " " + loopsWatch.last.join(",") : "") + ((localStorage.getItem(LOOP_MODE_KEY) || "").indexOf("layers|") === 0 ? " (fell back: " + localStorage.getItem(LOOP_MODE_KEY) + ")" : ""); }catch(e){}
+    try{ lm += " | fx " + (document.documentElement.classList.contains("fx-lite") ? "lite (" + (localStorage.getItem(FX_LITE_KEY) || "") + ")" : "full") + (fxLiteWatch.last.length ? " " + fxLiteWatch.last.join(",") : ""); }catch(e){}
     return ("cores " + (navigator.hardwareConcurrency || "?") + " dpr " + dpr + lm + (hr ? " | taps rescued " + hr : "") + (rl ? " | resume: " + rl : "") + (ended ? " | ended: " + ended : "") + " | " + list.map(r =>
       r.seq + " f" + r.f + " worst" + r.g + " >34:" + r.n34 + " >50:" + r.n50 + " >100:" + r.n100 + " build" + r.b + "x" + r.bn + (r.p ? " l" + (r.l || 0) + "/p" + r.p : "")).join(" | ")).slice(0, 3200);
   }catch(e){ return ""; }
@@ -136234,6 +136411,13 @@ document.addEventListener("keydown", (e) => {
        whole document - and with the keyboard on a tab (Tab to Profile, Enter) it clicked the screen's Start / Next button instead and
        swallowed the key: on a computer a keyboard could not open a tab at all. It leaves the key to the control the focus is on. */
     if(typedIn && typedIn.closest && typedIn.closest(".bottomtabs, .back-link, .navsegment, .chatdock")) return;
+    /* (384.160) ...AND ENTER ON ANY FOCUSED BUTTON IS THAT BUTTON'S. The sign-up audit, on a computer: Tab to "Sign in instead" on New to
+       Nova?, Enter - and it pressed "I'm new, continue" (#nextbtn) and went on into sign-up, the way to a second account; Enter on the
+       enroll sheet's Enroll pressed Continue behind it and reopened the sheet. The browser presses a focused button on Enter by itself,
+       so this leaves the key alone there. The run keeps its "Enter for the next one" from an answer just picked (.choice) and from the
+       page (focus on BODY or a field on the screen). */
+    if(typedIn && typedIn !== document.body && !typing && typedIn.closest && typedIn.closest("button, a[href], [role=button], [role=tab], [role=switch], [role=checkbox], summary, label")
+       && !typedIn.closest(".choice, #nextbtn, #revealbtn")) return;
     const reveal = document.getElementById("revealbtn");
     if(reveal){ e.preventDefault(); reveal.click(); return; }
     const next = document.getElementById("nextbtn");

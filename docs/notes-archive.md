@@ -44757,3 +44757,60 @@ something else showing the rewards too, would be cool"
   check-centering --quick (0 off centre) - pass. check-b329 ("a class not yet seen: the bubble pulses / one banner says so", then a
   click timeout) and check-b384-signinchars (B2 clown/astronaut/hive in Fire Code) FAIL - and fail the same on 384.158, 384.157 and the
   live 384.156 (f6df4f0): older than this work, not caused by it; left for their own look.
+
+## 384.160 (branch claude/b384-160, on 384.159; NOT on main, waiting for Madison's go - after 384.157, 384.158 and 384.159)
+Madison: "Used the app on my windows computer, and it lags bad when using the bottom tab, when swiping to questions ... This app needs
+to run extremely smooth on a windows computer." / "When finishing a test and the score box comes up, it glitches as the bar progresses,
+it like skips or something, fix that." / "Ensure the sign up process is flawless."
+- THE SCORE BOX NO LONGER SKIPS. Measured at 1366x768 with the CPU slowed 4x: gaps of 650-1000ms inside the grade's count, the XP count
+  and the XP bar on 384.159. Cause: the badge coins' idle warm-ups (warmBadgeCoinFaces: renderBadgeStrike, renderObjPin, the back face)
+  ran in the half-seconds between the counts and ran on into them. rsGradeBusyUntil now holds them for the whole reveal (set at
+  showRunRewards' start, extended by fillTo, the XP countUp and a hundo effect (rsHundoBusyUntil); released 400ms after finish() adds
+  .rs-done; cleared by endResultsReveal). Unlock badge rows draw their art in rsGradeIdle. Held off, the case scene drew cold (~1.5s at
+  4x): warmRunBadgeCoins() (called when the LAST question is rendered) warms the badges the run can hand out - badgeScenesOwed, retro
+  badges, the run's own unit when a clean full-unit run would earn it - their face, silhouette, edge, back and both slot strikes, then
+  every held badge's slot strike; each piece its own idle callback, skipped while a reveal runs. Now: longest gap 17ms (grade), 33-84ms
+  (XP number), 50-150ms (XP bar) at 4x; what is left at the case's open (~250-500ms at 4x) is its first layout.
+- WINDOWS: THE LIGHTER LOOK (html.fx-lite). Measured in this sandbox's Chromium, which draws in software (SwiftShader) as Chrome on
+  Windows does with hardware acceleration off or a blocked driver: question advances are smooth (16ms frames) at every size, but the
+  wide layout's (>=40rem: laptop, iPad) Home ran 27-33 fps and Profile 36-43 - the compositor thread saturated by Home's big animated
+  layers (orbit layers ~900px, the glow, plasma, smoke, the floating badges) and by Profile's rank emblem and character SVG loops, which
+  repaint their SVGs every frame. Not filters, not backdrop blur, not the loops-paint mode, not the main thread (mostly idle). A phone
+  layout with a mouse is fine; the wide layout with touch is slow - it is size, not input.
+  fx-lite (CSS at the end of the sheet): Home's orbit layers settle into place (cosmic-hero-settle, .22s) and stand still; the glow, the
+  plasma, the smoke, the core flare, the pulse ring, the festive ring glow and the floating badges stop; the festive snow keeps 20 flakes.
+  Profile: .rank-emblem-svg .rk-a and .avatarchar-svg loops held (as Reduce motion holds them - the still frame is one already drawn for
+  it). The small flares to find on the orbit keep their shimmer (a game piece). Looks the same in a still: compared side by side.
+  Result: Home 27-33 -> 49-55 fps, Profile 38-40 -> 60; Leaderboard, Start Studying, Settings, Unlocks were already 60.
+  WHEN IT COMES ON (FX_LITE_KEY "class26e.fxlite": "on|<why>|<build>", "off" keeps it off; read at boot beside LOOP_MODE_KEY so the first
+  Home is already light; KEPT ACROSS BUILDS - a computer without its GPU stays one): fxLiteWatchTick, from 2.5s after boot and every 6s.
+  Never on iOS/iPadOS (iPad reports Macintosh + touch points) and never under navigator.webdriver (every gate's Chromium is software
+  too: the gates see the full look; a gate wanting the light one sets the key). (1) WebGL's UNMASKED_RENDERER names SwiftShader, Basic
+  Render Driver, llvmpipe, softpipe or "software", or there is no WebGL -> on. (2) On the wide layout's Home, settled, nothing pressed for
+  1.5s (pointerdown/wheel/keydown), 1.5s of frames counted; two counts in a row with >35% of frames over 25ms -> on (loopsWatch's own test,
+  build 380). "Send tab timings" now says "fx full|lite (<why>)" and the last counts.
+  STILL TO ASK: which browser and laptop, whether chrome://gpu says hardware acceleration is on, and what "swiping to questions" is - if
+  his laptop has a working GPU and still lags, this build's measured fallback is what catches it, and his tab timings will say.
+- SIGN-UP AUDIT FIXES (an audit of the whole first run, phone and desktop):
+  Enter on a focused button/link/tab/switch no longer also fires the screen's default action (the global keydown returns for those,
+  except answer choices, Next and Reveal); the name step says "Use at
+  least one letter or number." for a name of only symbols and "Names can be up to 40 characters." at the limit; "Sync This Device" ->
+  "Sync this device"; "No progress found under that code yet." -> "No account uses that code. Check it and try again." (3 places); the
+  hidden Back to top button is out of the Tab order; the class-enrol confirm has Escape and a Tab loop; the splash counts a signed-out
+  device as returning; the tour's Next/Got it pill has a 46px hit area.
+  NOT CHANGED (tried, reverted): a new account's save-code card "owed until shown" - 384.27 is that sign-up shows no card (the code is
+  in Nova's box and kept in Settings); check-b383-signup asserts it. And the audit suggested no Add to Home Screen sheet on a computer or after the install screen's "continue
+  in the browser". Both are by design (check-b384-a2hs: a laptop gets it with Computer preselected; the browser-tab path is who it is
+  for) - the gate failed on all three devices with it in.
+  Not done, for Madison to decide: Fire Code's sign-up is 20 boxes long (Nova's story) - propose a shorter path rather than cut it.
+- GATE tools/check-b384-b160.py: (1) the grade, XP number and XP bar never gap over 200ms while moving (75% and 100% runs, 1366x768, CPU
+  4x); (2) no gap over 800ms from the count's start to .rs-done; (3a) fx-lite comes on by itself here with webdriver hidden and records
+  "on|gpu <renderer>|<build>", and stays off under webdriver; (3b) with the key set it is on at the first Home, Home's big layers have no
+  infinite animation running (flares excepted), Profile's SVG loops none; (3c) the light look's share of >25ms frames is at most half
+  the full look's on Home and Profile. `--only-fx` runs (3) alone. ALL PASS; --against b14846f (384.159) FAILS (1), (2), (3a), (3b), (3c).
+- Gates on 384.160: check-js, sweep-layout --quick (20/20), check-centering --quick (0 off centre), check-b384-b160 (ALL PASS), check-sync,
+  check-tours (24 runs), check-b384-a2hs (57 pass, after the revert above), check-b384-desktoplag, check-b384-b159, check-b384-b158 - pass.
+  check-b383-signup (5) and check-b382-firstrun (2) FAIL - identically on 384.159 (b14846f), so not this build: (a) a sign-in lands with
+  25 XP more than the cloud copy - the day's check-in (checkinCredit), which those fixtures predate (they expect the copy's exact points);
+  (b) firstrun's "a returning launch shows the start-up screen across the width" reads 1040 in a 440 desktop window (not an emulated
+  phone; the splash is placed from `screen`, 384 r17). Both gates need their expectations brought up to date; (b) to confirm on a phone.

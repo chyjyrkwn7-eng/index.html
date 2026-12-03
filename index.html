@@ -2598,6 +2598,10 @@
     #tour-text{ font-size:1.18rem; line-height:1.5; margin-bottom:1rem; }
     #tour-next{ font-size:1.02rem; padding:.6rem 1.4rem; }
   }
+  /* (384.160) A 44px TARGET (the sign-up audit: Next / Got it measured 61x32 on a phone). The pill keeps its look; an empty layer
+     46px tall, centred on it, takes the finger. */
+  #tour-next{ position:relative; }
+  #tour-next::before{ content:""; position:absolute; left:-4px; right:-4px; top:50%; height:46px; transform:translateY(-50%); }
 
   /* ---- NOVA, THE NARRATOR (build 320) ----
      "have a random character that looks like one of the ultimates and
@@ -43035,6 +43039,25 @@ html.is-browser{ --fade-paper: transparent; }
   .streak-sheet .streak-step.is-next .streak-step-xp{ color:#FFC27A; }
   .streak-sheet .streak-sheet-every{ margin-top:-.2rem; font-size:.84rem; }
   .streak-sheet .streak-sheet-foot{ margin-bottom:.85rem; }
+
+  /* ---- THE LIGHTER LOOK (384.160): html.fx-lite ----
+     Madison: "Used the app on my windows computer, and it lags bad ... This app needs to run extremely smooth on a windows computer."
+     On a computer whose browser draws without the graphics card (Chrome / Edge fall back to their software renderer when a driver is
+     blocked or graphics acceleration is off - the sandbox's renderer is the same one), wide Home held ~25-30 frames a second and
+     Profile ~35, and every bottom-tab hop to them stuttered for over a second; the phone's layout of the same screen settles at 60.
+     Nothing on the page's own thread: the compositor was busy every frame putting the moving decoration together (the two orbit
+     layers near 900px square turning, the glow, the plasma and smoke, the snow). Set by fxLite (app.js) when the browser names a
+     software renderer, or when Home is measured not keeping up; never on an iPhone or iPad. What it does: the slow ambient loops
+     of Home's planet and the rank emblems' float stand still (they are decoration, and a still frame of them is the same picture), and the snow is a quarter as
+     thick. Everything that answers a tap - the tab bar's glass, slides, the results, the cutscenes - is unchanged. */
+  html.fx-lite .cosmic-hero-orbitlayer{ animation:cosmic-hero-settle .22s ease-out both !important; }
+  html.fx-lite .cosmic-hero-wrap.is-return .cosmic-hero-orbitlayer{ animation:none !important; }
+  html.fx-lite :is(.cosmic-hero-glowbox, .cosmic-plasma span, .cosmic-plasma .cosmic-smoke, .cosmic-sphere-core, .cosmic-pulse-ring, .fest-ring-glow, .cosmic-icon-badge){ animation:none !important; }
+  html.fx-lite .fest-fall > .fest-p:nth-child(n+21){ display:none !important; }
+/* (384.160) ...and Profile: its rank emblem's and character's loops are drawn by redrawing their SVGs, every frame, in software 36-43
+   frames a second; held still (as Reduce motion holds them, so the still frame is one already drawn for it) it is 60. */
+html.fx-lite .screen-profile .rank-emblem-svg .rk-a, html.fx-lite .screen-profile .avatarchar-svg, html.fx-lite .screen-profile .avatarchar-svg *{ animation:none !important; }
+html.fx-lite .screen-profile .avatarchar-svg .cx-sp{ opacity:0 !important; }
 </style>
 <script>
   (function(){
@@ -43095,7 +43118,9 @@ html.is-browser{ --fade-paper: transparent; }
     /* ANY SAVED ACCOUNT ON THIS DEVICE (build 333): "everytime I close the app out, the longer loading screen
        happens". The long one is for a device with nothing on it; the Fire Code class keeps its own copy
        (class26e.ifc.*), so its code was never seen here, and a device whose account has no code yet read as new. */
-    try { isReturningUser = !!(window.localStorage.getItem("class26e.synccode") || window.localStorage.getItem("class26e.drill.v1") || window.localStorage.getItem("class26e.ifc.drill.v1") || window.localStorage.getItem("class26e.activeclass")); } catch(e){}
+    try { isReturningUser = !!(window.localStorage.getItem("class26e.synccode") || window.localStorage.getItem("class26e.drill.v1") || window.localStorage.getItem("class26e.ifc.drill.v1") || window.localStorage.getItem("class26e.activeclass") || window.localStorage.getItem("class26e.signedout")); } catch(e){}
+    /* (384.160) a device that signed out is a returning one too: neither a first visit nor this, it fell to the 8s default and the
+       cover held Welcome back for ~8s (the sign-up audit) */
     /* Tapping Update reloads the page, which means the ordinary splash
        runs and cheerfully narrates "loading Drill, Game & Exam modes" at
        someone who just asked for an update - so the one moment the app is
@@ -43666,9 +43691,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-02-384.159";
+const APP_BUILD = "2026-12-03-384.160";
 </script>
-<script src="app.js?v=2026-12-02-384.159"></script>
+<script src="app.js?v=2026-12-03-384.160"></script>
 
 </body>
 </html>
