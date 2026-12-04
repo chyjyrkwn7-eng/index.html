@@ -44814,3 +44814,40 @@ it like skips or something, fix that." / "Ensure the sign up process is flawless
   25 XP more than the cloud copy - the day's check-in (checkinCredit), which those fixtures predate (they expect the copy's exact points);
   (b) firstrun's "a returning launch shows the start-up screen across the width" reads 1040 in a 440 desktop window (not an emulated
   phone; the splash is placed from `screen`, 384 r17). Both gates need their expectations brought up to date; (b) to confirm on a phone.
+
+## 384.161 (branch claude/b384-161, on 384.160; NOT on main, waiting for Madison's go - after 384.157-384.160)
+Madison: "Yes, 20 screens long is too much. We need to make that shorter like you've suggested." / "I used Google Chrome." / "I meant
+swiping to the next question"
+- FIRE CODE'S SIGN-UP, SHORT (novaIntroLines). A sign-up for Fire Code alone was Nova's 9 boxes in the page that makes the account
+  (part 1) and 20 in Fire Code (part 2: the class's six, then the whole voyage - storm, scattering, flares, badges, crew, modes - one box
+  each): 29. Now 6 + 6 = 12, 384.23's academy treatment in Fire Code's words:
+  part 1: Hello (who he is, one box) / "First, what should I call you?" / "So you're <name>! A few of my crew are aboard with me. Who do
+  you want as your partner?" (the partner asked in the box that says the name back) / <partner> is now your partner / the sync code /
+  "Now let's open Fire Code. I'll tell you the rest there." (the hand-off - a two-part sign-up's own box).
+  part 2: "Welcome to Fire Code, <name>! This class has the 2021 IFC and the Harris County (HC) amendments." / the amendment rule (kept:
+  384 ui3 asked for it) / "Every question comes with the code it's from. Answer one, and I'll show you the page." / "A storm scattered my
+  badges, flares and crew across your studies." (the voyage picture) / "Reach a new rank, and one of my flares lights back up. Score 100%
+  on a chapter once, and its badge is yours." (the rank row) / "Now let me show you around." Dropped: the voyage retold box by box, the
+  crew parade (Customize shows them), the modes line (the Mode Select tips). The old part-1 branch (unreachable) is gone. The academy's
+  sign-up, a both-classes sign-up (part 0 + ifcGreetingLines) and an existing account's meeting are untouched.
+  check-b384-classes-open (6) now asks for the amendment line instead of "three ways to train" (on purpose).
+- THE SWIPE TO THE NEXT QUESTION ON A LAPTOP. Only a touchscreen drives it (touchstart/touchmove on SWIPE_SURFACE; a touchpad's two-finger
+  swipe is wheel events and does nothing here), so his is a touchscreen laptop. Measured with a frame-rate drag driven from the page
+  (CDP touch events from the tool arrive ~30ms apart and capped every count at ~30fps - a probe artifact) and the compositor's own
+  DrawFrame count, software rendering: 1536x864@1.25 45-53 drawn fps with the compositor ~75% busy (SoftwareRenderer::DoDrawQuad), a
+  phone (440x956@3) a steady 60. The blurred stand-in (blurPair: filter:blur(10px) on a copy whose opacity moves) costs ~10% (50 -> 57
+  with no blurred copy); the page background (html's gradients + the fixed body::before) the rest (60 with both gone - left alone: a
+  background that changed under a swipe would flash).
+  (a) html.fx-lite .q-blurpair: the copy's words are drawn already soft and ONCE (no fill, -webkit-text-fill-color too - the app sets it;
+  text-shadow 0 0 20px x2 in the text's colour, dark on [data-theme="light"]) and no filter. A text-shadow's blur is about half a filter's
+  of the same number, so 20px reads as the 10px blur: just as unreadable (314), boxes stay crisp. 50 -> 56 fps.
+  (b) fxLiteWatchSlides: on the wide layout (and never iOS / webdriver), while html.q-sliding is on, every frame's interval; a slide of 6+
+  frames with >35% over 25ms is a strike, two in a row -> fxLiteOn("slides ..."). A computer whose Home is fine but whose swipes are not
+  gets the lighter look too. Shown in Send tab timings as qN/sM.
+  Not confirmed on his laptop: whether Chrome there draws with the graphics card (chrome://gpu, "Hardware acceleration").
+- GATE tools/check-b384-b161.py: (1) part 1 + part 2 <= the academy's part 0 (8) + 3 class boxes + the hand-off, read off novaIntroLines;
+  (1b) name, partner, code, Open Fire Code / welcome, the amendment rule, nothing asked, hands over; (2) with fx-lite the stand-in mid-drag
+  has no filter and its words no fill (a glow); without, blur(10px); (3) with the WebGL renderer stubbed to a graphics card and webdriver
+  hidden, three swipes that each cost 30ms a frame (a slow machine - throttling this CPU does not slow a swipe: its cost is drawing, off
+  the main thread) turn fx-lite on with "on|slides ..."; the same without the work do not. ALL PASS; --against 5b48ff2 (384.160) FAILS
+  (1), (2), (3).

@@ -186,17 +186,17 @@ with sync_playwright() as pw:
         r["on"] and r["line"] >= 50 and r["skipTop"] >= r["line"] - 1, r)
     errs += pg.errs; pg.ctx.close()
 
-    # ---- (11) Unlocks: each track one card of tiles, every tile saying what kind of thing it is; the Feats in sets
+    # ---- (11) Unlocks: each track one card; (384.161) a LADDER again - a rung a tier, every rung saying what kind of thing it is; the Feats in sets
     pg = G.open_dev(br, "promax", inits=[G.seed_init("academy")], dsf=1); G.clear_popups(pg)
     r = pg.evaluate("""async ()=>{ showUnlockTracks(); await new Promise(r=>setTimeout(r,1200)); const v = unlockTrackView();
       const cards = [...document.querySelectorAll('.trk-card[data-track]')];
-      const per = cards.map(c => ({ tiles: c.querySelectorAll('.trk-tile').length, kinds: [...c.querySelectorAll('.trk-tile-kind')].filter(k => k.textContent.trim()).length, rows: c.querySelectorAll('.trk-tier').length }));
+      const per = cards.map(c => ({ rows: c.querySelectorAll('.trk-tier').length, kinds: [...c.querySelectorAll('.trk-tier .trk-kind')].filter(k => k.textContent.trim()).length, tiles: c.querySelectorAll('.trk-tile').length }));
       const feats = [...document.querySelectorAll('.trk-feat-set')].map(x => x.querySelectorAll('.trk-tile').length);
       return { per, want: v.tracks.map(t => t.tiers.length), feats, nFeats: v.feats.length, h: document.documentElement.scrollHeight }; }""")
     per = r["per"]
-    chk("(11) UNLOCKS: a card a track, a tile a tier, each tile naming its kind, one row spelled out (the next) - %s; Feats in %d sets (%s of %d)" % (
-        [(p["tiles"], p["rows"]) for p in per], len(r["feats"]), r["feats"], r["nFeats"]),
-        len(per) == len(r["want"]) and all(p["tiles"] == w and p["kinds"] == w and p["rows"] <= 1 for p, w in zip(per, r["want"])) and len(r["feats"]) >= 3 and sum(r["feats"]) == r["nFeats"], r)
+    chk("(11) UNLOCKS: a card a track, a ladder - a rung a tier, each rung naming its kind, no tiles (384.161: \"I liked how it was before ... like a ladder\") - %s; Feats in %d sets (%s of %d)" % (
+        [(p["rows"], p["kinds"]) for p in per], len(r["feats"]), r["feats"], r["nFeats"]),
+        len(per) == len(r["want"]) and all(p["rows"] == w and p["kinds"] == w and p["tiles"] == 0 for p, w in zip(per, r["want"])) and len(r["feats"]) >= 3 and sum(r["feats"]) == r["nFeats"], r)
     errs += pg.errs; pg.ctx.close()
     br.close()
 chk("(6) no page errors", not errs, errs[:2])
