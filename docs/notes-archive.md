@@ -44851,3 +44851,29 @@ swiping to the next question"
   hidden, three swipes that each cost 30ms a frame (a slow machine - throttling this CPU does not slow a swipe: its cost is drawing, off
   the main thread) turn fx-lite on with "on|slides ..."; the same without the work do not. ALL PASS; --against 5b48ff2 (384.160) FAILS
   (1), (2), (3).
+- (same build, later) Madison: "The tier system thing, I liked how it was before, with each one showing as like a ladder.." / "The
+  cuatomize button box sits within the profile box, would it not be better if it was just above the badge thing?"
+  UNLOCKS: each track is a LADDER again - ulkAllBody builds buildTrackCard (one rung a tier: number, picture, name with its kind word
+  from 384.157, the challenge, the bar; the gold tier's gold chip) instead of 384.157's buildTrackStrip (tiles). buildTrackStrip and
+  buildTierTile stay (the Feats' sets are tiles - his "grouping a set of them would be cool"). Gates changed on purpose:
+  check-b384-unlocks reads rungs (.trk-tier) for the tracks and rungs-or-tiles for the Hazmat Feat; check-b384-b157 (11) asserts a rung
+  a tier, each naming its kind, no tiles, Feats in sets.
+  PROFILE: Customize is a Delta card of its own between the person card and the Badge case (.pf-czcard, the same button/class/handler;
+  the Badge case's card and row style: --delta-card-fill/-r, 84px, 14/20/14/16 padding, no glass; its picture held 3px in so its words
+  start where the Badge case's do - measured 102 = 102). check-b384-profilerows2 D1 reads the Customize host as .pf-czcard.
+  Its M1 ("some row animations") fails on every combination and cannot pass since 384.154 (pfrArm returns at once: rows are drawn
+  finished, his "some of the stuff doesn't load immediately") - not this build.
+- ART OPTIONS (nothing shipped; local branches only, picks pending): Dispatcher and Exit, 4 options each (art-chars 8e016e1:
+  fcopt_disp_a Ten-Four / _b Night Shift / _c Hotline / _d Signal; fcopt_exit2_a Runner / _b Panic Bar / _c Red Line / _d Bouncer);
+  Master Key + Morning Rounds, 3 each (art-bn1 39c16d0: opt_correct25000_a Keys to the City / _b Master Ring / _c The Vault;
+  opt_daily30_a Morning Colors / _b Morning Rounds / _c Thirty Mornings); Smoke Alarm + High-Rise, 3 each (art-bn2 fd0ddb1:
+  opt_late10_a Smoke Alarm / _b Fire Watch / _c Night Class; opt_late25_a Topped Out / _b Helistop / _c Floor 25). Sheets in the
+  session scratchpad (art-chars/, art-bn1/, art-bn2/). A pick: the slot's IFC_CHAR_LOOK row (+ CAMEO_SHOULDER / CAMEO_SIG for a
+  character), or the drawing moved into the banner's own id with its IFC_BANNER_LOOK entry; the rest removed.
+- GATES on 384.161: check-js; check-b384-b161 ALL PASS (--against 5b48ff2 FAILS (1)(2)(3)); sweep-layout --quick 20/20; check-centering
+  --quick 0 off centre (a first run counted the academy Virtual Room's two mode arrows unmeasured and called it incomplete; alone, ALL
+  PASS); check-b384-signupshort, check-tours, check-b384-b160, check-b384-desktoplag, check-b384-b157, check-b384-unlocks - pass.
+  check-b384-classes-open ONLY=ifconly,finals: (1)-(6), (7c), (8), (8b), (17) pass - Fire Code's two short halves walked end to end; (7)
+  +100 XP read 125 (the day's check-in), (7b) Nova's good-luck chat line, (9)-(11) not reached - the same 5 FAIL on 384.160 (5b48ff2).
+  check-b384-fcbanner-motion: the five 384.156 rungs (late10, late25, retake250, daily30, correct25000) run 4-5 animations and barely
+  move in some 0.7s windows - since 384.156, not this build; the four being redrawn (options run 6-10 animations each), Lookout not.

@@ -568,7 +568,8 @@ def main():
                     const rowText = at => { const r = at && document.querySelector('.trk-card[data-track="' + at[0] + '"] .trk-tier[data-tier="' + at[1] + '"]'); return r ? r.textContent : null; };
                     out.fxRow = rowText(fxAt); out.chRow = rowText(chAt);
                     /* (384.156) the Marksman / Hazmat is a Feat now (a run is a one-off rule): its row is the one named for it */
-                    if(!chAt){ const r = rows.find(r => { const n = r.querySelector('.trk-name'); return n && n.textContent.indexOf(AVATAR_DISPLAY_NAME.marksman) === 0; }); out.chRow = r ? r.textContent : null; }
+                    /* (384.161) the tracks are ladders again (.trk-tier) but the Feats are still tiles in their sets (.trk-tile): it is found in either */
+                    if(!chAt){ const r = [...document.querySelectorAll('.trk-tier, .trk-tile')].find(r => { const n = r.querySelector('.trk-name, .trk-tile-name'); return n && n.textContent.indexOf(AVATAR_DISPLAY_NAME.marksman) === 0; }); out.chRow = r ? r.textContent : null; }
                     out.tracksText = document.querySelector('#stage') ? document.querySelector('#stage').textContent : '';
                     showCustomize('fx'); await W(900);
                     const tiles = [...document.querySelectorAll('.hfx-opt')];
