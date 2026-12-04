@@ -17,7 +17,7 @@ documents across reloads (check-b384-a2hs's harness). The IFC book's check is st
               next launch still has no account and the class step still has the pick; (4) the book checked: "Success", "Your
               IFC PDF is referenced", Continue; (5) Nova asks the name and the partner and gives the code (the save-code
               card), ends on "Open Fire Code", whose Continue (a mouse click) ends him; (6) the app opens Fire Code and Nova
-              goes on there (Fire Code's welcome, three ways to train), Continue ends him; (7) the tips run on Fire Code's
+              goes on there (Fire Code's welcome, the amendment rule - 384.161 cut the modes line), Continue ends him; (7) the tips run on Fire Code's
               Home, then the +100 XP (Fire Code's), Add to Home Screen, "You're enrolled in Fire Code", Nova's good-luck
               message in Fire Code's chat; (7c) the tips include one on the class button, pointing at it ("Your classes");
               (8) no Police Academy / Class 26E word anywhere on that path; no What's New card,
@@ -322,7 +322,7 @@ with sync_playwright() as pw:
             got = ev(pg, "()=>({ cls: window.NOVA_CLASS, code: shownSyncCode(), name: store.firstName })", default={}) or {}
             state["code"] = got.get("code")
             S.ck("6", "Fire Code opens and Nova goes on there (%r ... %r), Continue (%r) ends him" % ((p2["lines"] or [""])[0], (p2["lines"] or [""])[-1], p2["final"]),
-                 got.get("cls") == "ifc" and p2["ended"] and any("Welcome to Fire Code" in l for l in p2["lines"]) and any("three ways to train" in l for l in p2["lines"])
+                 got.get("cls") == "ifc" and p2["ended"] and any("Welcome to Fire Code" in l for l in p2["lines"]) and any("amendment applies" in l for l in p2["lines"])
                  and not any("Mock" in l for l in p2["lines"]) and not p2["asked"], [got, p2["lines"][:3], p2["final"], p2["stuck"]])
             steps = []
             n = tips(pg, path, steps=steps)

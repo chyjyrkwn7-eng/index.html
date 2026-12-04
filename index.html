@@ -42359,6 +42359,23 @@ html.is-browser{ --fade-paper: transparent; }
     border:0 !important; border-radius:var(--delta-card-r) !important; background:none !important; box-shadow:none !important;
     backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
   }
+  /* (384.161) Customize, a card of its own above the Badge case (showProfile: .pf-czcard): the Badge case's card and its row, exactly */
+  html[data-theme][data-layout] body #stage .screen-profile .profile-identity-tab > .pf-czcard{
+    position:relative; display:block; margin:0 !important; padding:0 !important; border:0 !important; overflow:visible;
+    background:var(--delta-card-fill) !important; background-image:none !important; border-radius:var(--delta-card-r) !important; box-shadow:none !important;
+  }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row{ position:relative; display:flex; margin:0; }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row > .new-dot-anchor{ display:flex; flex:1 1 auto; min-width:0; }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row > .new-dot-anchor > .new-dot{
+    top:50%; right:44px; width:12px; height:12px; margin-top:-6px; z-index:4; box-shadow:var(--new-dot-light);
+  }
+  html[data-theme][data-layout] body #stage .screen-profile .profile-identity-tab > .pf-czcard button.pf-act.pf-act.pf-act{
+    width:100%; max-width:none; min-height:84px; margin:0; padding:14px 20px 14px 16px !important; gap:14px !important;
+    border:0 !important; border-radius:var(--delta-card-r) !important; background:none !important; background-image:none !important; box-shadow:none !important;
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
+  /* its picture held 3px in on each side, so its words start where the Badge case's do (the case art is wider) */
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard :is(.pfr-cz-next, .pfr-cz-frame, .pfr-cz-tile, .settings-row-icon){ margin-left:3px; margin-right:3px; }
   html[data-layout] body #stage .profile-identity-tab .pfr-bc > .pf-case-new{ display:inline-flex; align-items:center; font-size:14px; font-weight:500; color:var(--soft); }
   html[data-layout] body #stage .profile-identity-tab :is(.pfr-bc, .pfr-cz) .pfr-line{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:13px; font-weight:500; line-height:1.3; color:var(--soft); opacity:.85; }
@@ -43058,6 +43075,16 @@ html.is-browser{ --fade-paper: transparent; }
    frames a second; held still (as Reduce motion holds them, so the still frame is one already drawn for it) it is 60. */
 html.fx-lite .screen-profile .rank-emblem-svg .rk-a, html.fx-lite .screen-profile .avatarchar-svg, html.fx-lite .screen-profile .avatarchar-svg *{ animation:none !important; }
 html.fx-lite .screen-profile .avatarchar-svg .cx-sp{ opacity:0 !important; }
+/* (384.161) ...and the swipe to the next question: its stand-in is the next question blurred (blurPair: filter:blur on a copy, faded in
+   as the thumb pulls), and a filter on a moving, fading layer is re-blurred by the compositor every frame - in software, ~10% of a
+   laptop's frames. Here the copy's words are drawn already soft (no fill, only a wide glow of their own colour: a text-shadow's blur is
+   about half a filter's, so 20px reads as the 10px blur) and drawn ONCE, when the copy is; the boxes stay crisp. Just as unreadable
+   (build 314: "You really shouldn't be able to read the question much"), and 50 -> 56 frames a second at 1536x864 in software. */
+html.fx-lite .q-blurpair > :first-child{ filter:none !important; }
+html.fx-lite .q-blurpair > :first-child *{ color:transparent !important; -webkit-text-fill-color:transparent !important;
+  text-shadow:0 0 20px rgba(235,238,245,.95), 0 0 20px rgba(235,238,245,.6) !important; }
+html.fx-lite .q-blurpair > :first-child :is(img, svg, canvas){ opacity:.3; }
+html.fx-lite[data-theme="light"] .q-blurpair > :first-child *{ text-shadow:0 0 20px rgba(28,30,36,.85), 0 0 20px rgba(28,30,36,.5) !important; }
 </style>
 <script>
   (function(){
@@ -43691,9 +43718,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-03-384.160";
+const APP_BUILD = "2026-12-04-384.161";
 </script>
-<script src="app.js?v=2026-12-03-384.160"></script>
+<script src="app.js?v=2026-12-04-384.161"></script>
 
 </body>
 </html>

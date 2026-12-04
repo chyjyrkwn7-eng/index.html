@@ -69980,14 +69980,22 @@ function novaIntroLines(o){
     lines.push({ text: "I’m Nova. Explorer, and instructor." });
     lines.push({ gesture: "raise", text: "My ship’s been out of range since the storm." });
   } else if(part === 2){
+    /* (384.161) FIRE CODE'S SIGN-UP, SHORT. Madison: "20 screens long is too much. We need to make that shorter." This half was 20 boxes
+       (the class's own six, then the whole voyage of the storm, the flares, the badges, the crew and the modes, one box each) on top of the
+       first half's nine. It says now what 384.23's academy sign-up says, in Fire Code's words: the class (the IFC and the county's
+       amendments, kept - 384 ui3 asked for the amendment line), the code with every question, the storm in one box, ranks and chapter
+       badges in one, and the hand-over to the tips. The crew are Customize's to show and the modes the Mode Select tips'. */
     const ifcHello = ctx => { const t = document.createElement("p"); t.className = "nt-hello"; t.textContent = "Nova";
       novaProp(ctx, novaStack(t, novaCap("Fire Code · Instructor"))); };
-    lines.push({ gesture: "wave", text: "Welcome to Fire Code, " + name + "!", enter: ifcHello });
-    lines.push({ text: "This class has the 2021 IFC and the Harris County (HC) amendments." });
+    lines.push({ gesture: "wave", text: "Welcome to Fire Code, " + name + "! This class has the 2021 IFC and the Harris County (HC) amendments.", enter: ifcHello });
     lines.push({ text: "Where the county amended a section, the amendment applies, and so does the question." });   /* (384 ui3) the cross-reference, said */
-    lines.push({ text: "Every question comes with the code it’s from." });
-    lines.push({ gesture: "nod", text: "Answer one, and I’ll show you the page." });
-    lines.push({ gesture: "raise", text: "Now, a little about me." });
+    lines.push({ gesture: "nod", text: "Every question comes with the code it’s from. Answer one, and I’ll show you the page." });
+    lines.push({ gesture: "wave", text: "A storm scattered my badges, flares and crew across your studies.",
+      enter: ctx => novaProp(ctx, buildNovaVoyage(true)) });
+    lines.push({ gesture: "raise", text: "Reach a new rank, and one of my flares lights back up. Score 100% on a chapter once, and its badge is yours.",
+      enter: ctx => novaProp(ctx, novaStack(novaRankRow(), novaCap("A flare for every rank"))) });
+    lines.push({ gesture: "nod", final: true, text: "Now let me show you around.", enter: ctx => novaProp(ctx, null) });
+    return lines;
   } else if(o.signup && part === 0){
     /* (384.23) A SHORTER SIGN-UP INTRODUCTION. The owner, watching classmates: "The walkthrough is a lot. The sign up process is not
        easy ... long." He took 23 boxes (a tap each) before the tips: the story (the voyage, the storm, the scattering, the flares, the
@@ -70012,19 +70020,22 @@ function novaIntroLines(o){
     return lines;
   } else if(o.signup){
     /* (327z15) a sign-up: he asks the name himself */
-    lines.push({ gesture: "wave", text: "Hello there!", enter: hello });
-    lines.push({ text: "Welcome aboard. My name is Nova." });
-    lines.push({ text: "I’m an explorer, and I’ll be your instructor." });
-    lines.push({ gesture: "raise", text: "First, what should I call you?", ask: novaAskName });
-    lines.push({ gesture: "wave", text: () => "So you’re " + novaName() + "! Great to meet you.", enter: hello });
     if(part === 1){
-      /* the account is made on the partner's pick, as ever; the crew he points to are shown in Fire Code */
-      lines.push({ gesture: "raise", text: "A few of my crew are aboard with me. Who do you want as your partner?", ask: novaAskCharacter });
+      /* (384.161) Fire Code's first half, short (nine boxes to six): who he is in one, the name, then the partner asked in the box that
+         says the name back. The account is made on the partner's pick, as ever; the crew he points to are shown in Fire Code. */
+      lines.push({ gesture: "wave", text: "Hello there! I\u2019m Nova, an explorer, and I\u2019ll be your instructor.", enter: hello });
+      lines.push({ gesture: "raise", text: "First, what should I call you?", ask: novaAskName });
+      lines.push({ gesture: "raise", text: () => "So you\u2019re " + novaName() + "! A few of my crew are aboard with me. Who do you want as your partner?", ask: novaAskCharacter });
       lines.push(picked);
       codeLines.forEach(l => lines.push(l));
       lines.push({ gesture: "wave", final: true, text: "Now let’s open Fire Code. I’ll tell you the rest there.", enter: ctx => novaProp(ctx, null) });
       return lines;
     }
+    lines.push({ gesture: "wave", text: "Hello there!", enter: hello });
+    lines.push({ text: "Welcome aboard. My name is Nova." });
+    lines.push({ text: "I’m an explorer, and I’ll be your instructor." });
+    lines.push({ gesture: "raise", text: "First, what should I call you?", ask: novaAskName });
+    lines.push({ gesture: "wave", text: () => "So you’re " + novaName() + "! Great to meet you.", enter: hello });
   } else {
     lines.push({ gesture: "wave", text: "Hello there, " + name + "!", enter: hello });
     lines.push({ text: "Welcome aboard. My name is Nova." });
@@ -121441,7 +121452,8 @@ function ulkAllBody(view){
   const frag = document.createDocumentFragment();
   const sect = document.createElement("div");
   sect.className = "sect trk-sect";
-  view.tracks.forEach(t => sect.appendChild(buildTrackStrip(t)));
+  /* (384.161) EACH TRACK A LADDER AGAIN. Madison: "The tier system thing, I liked how it was before, with each one showing as like a ladder." 384.157 laid every track out as a strip of tiles (buildTrackStrip) for "a lot of scrolling"; the ladder (buildTrackCard: one rung a tier, its kind said on it) is back. The Feats stay in their sets (his "grouping a set of them would be cool"). */
+  view.tracks.forEach(t => sect.appendChild(buildTrackCard(t)));
   if(view.feats.length) sect.appendChild(buildFeatSets(view.feats));
   const caps = [];   /* (384.136) the Mastery rim is gone: the class's ultimate is the capstone */
   try{
@@ -126340,7 +126352,12 @@ function showProfile(defaultTab, opts){
   heroSect.appendChild(standing);
   /* (384 streak) the daily streak: a chip in the card's top-left corner (buildStreakRow) */
   heroSect.appendChild(buildStreakRow());
-  heroSect.appendChild(customizeRow);
+  /* (384.161) CUSTOMIZE IS A CARD OF ITS OWN, just above the Badge case. Madison: "The customize button box sits within the profile box,
+     would it not be better if it was just above the badge thing?" It was the person card's last row (383: "its own row under the XP
+     bar"); it is now a Delta card like the Badge case's, the row its whole card (.pf-czcard; the same button, class and handler). */
+  const czCard = document.createElement("div");
+  czCard.className = "pf-czcard";
+  czCard.appendChild(customizeRow);
   /* (round 26: "Why does the profile box have those 4 new things ... Remove
      those." The person card's Progress tiles came off; the person card
      keeps its own grid.) */
@@ -126362,6 +126379,7 @@ function showProfile(defaultTab, opts){
      own shut-case strip between the cards, in sight without scrolling.) Person card, badge case, next rank. */
   identityTab.classList.add("profile-identity-tab");
   identityTab.appendChild(heroSect);
+  identityTab.appendChild(czCard);
   identityTab.appendChild(buildProfileCase(badgeCount, totalUnitsForBadges));
   identityTab.appendChild(buildProfileGoal(prog));
   /* The Class 26E box is not on this tab any more: it heads the
@@ -133809,6 +133827,35 @@ function fxLiteWatchTick(){
   }catch(e){ fxLiteWatch.busy = false; }
 }
 setInterval(fxLiteWatchTick, 6000);
+/* (384.161) ...AND THE SWIPE TO THE NEXT QUESTION. Madison, on his Windows laptop in Chrome: "I meant swiping to the next question". A
+   computer whose Home draws fine can still drop frames while a question slides (measured in software at 1536x864: 45-53 frames a
+   second against a phone's 60, the compositor ~75% busy - the blurred stand-in of the next question is re-blurred every frame). So
+   the slides are counted too, on the wide layout: while html.q-sliding is on (a drag, or the slide after Next), every frame's
+   interval; a slide of 6+ frames with over 35% of them longer than 25ms is a strike, two in a row put the lighter look on (whose
+   stand-in is blurred once, when it is drawn: see .q-blurpair in the fx-lite CSS). */
+(function fxLiteWatchSlides(){
+  try{
+    const root = document.documentElement;
+    let iv = null, last = 0;
+    const tick = t => {
+      if(!iv) return;
+      iv.push(t - last); last = t;
+      if(root.classList.contains("q-sliding") && iv.length < 120){ requestAnimationFrame(tick); return; }
+      const got = iv; iv = null;
+      if(fxLiteWatch.done || got.length < 6 || document.hidden || performance.now() - loopsBackAt < 9000) return;
+      const slow = got.filter(v => v > 25).length;
+      fxLiteWatch.last.push("q" + got.length + "/s" + slow); if(fxLiteWatch.last.length > 6) fxLiteWatch.last.shift();
+      if(slow / got.length > .35){ if(++fxLiteWatch.slideStrikes >= 2) fxLiteOn("slides " + fxLiteWatch.last.join(",")); }
+      else fxLiteWatch.slideStrikes = 0;
+    };
+    fxLiteWatch.slideStrikes = 0;
+    new MutationObserver(() => {
+      if(iv || fxLiteWatch.done || !root.classList.contains("q-sliding") || root.classList.contains("fx-lite")) return;
+      if(navigator.webdriver || isIOSDevice() || !(window.matchMedia && matchMedia("(min-width:40rem)").matches)) return;
+      iv = []; last = performance.now(); requestAnimationFrame(tick);
+    }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  }catch(e){}
+})();
 setTimeout(() => { try{ (window.requestIdleCallback || setTimeout)(fxLiteWatchTick, { timeout: 4000 }); }catch(e){} }, 2500);
 let tabPerfActive = null;
 function tabPerfStart(dest){
