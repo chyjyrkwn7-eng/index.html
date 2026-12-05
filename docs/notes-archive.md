@@ -44877,3 +44877,29 @@ swiping to the next question"
   +100 XP read 125 (the day's check-in), (7b) Nova's good-luck chat line, (9)-(11) not reached - the same 5 FAIL on 384.160 (5b48ff2).
   check-b384-fcbanner-motion: the five 384.156 rungs (late10, late25, retake250, daily30, correct25000) run 4-5 animations and barely
   move in some 0.7s windows - since 384.156, not this build; the four being redrawn (options run 6-10 animations each), Lookout not.
+- THE PICKS (same build). Madison: "Replace the exit sign and dispatch with the two new ones you made, signal, and ten four" / "I love the
+  night class." / "The helipad one is cool" / "Morning rounds is cool" / "Make sure the banners animate well if they need to". Read as
+  dispatch -> Ten-Four, exit sign -> Signal (both drawn for the Dispatcher slot; the order he named them in; say so if swapped).
+  CHARACTERS: hacker ["fctenfour", "Ten-Four", "#FFA62E"] (round 17 option 1, the handheld radio come to life); timekeeper ["fcsignal",
+  "Signal", "#3DD8FF"] (option 4, the dispatch hologram). Drawings moved from art-chars 8e016e1 under their own kinds with their scenes;
+  fcdispatch3 and fcopt_exit (drawings, scenes, CAMEO_SHOULDER / CAMEO_CUT / CAMEO_SIG entries) deleted; the other six options are not
+  carried. Cameo: CAMEO_SIG fctenfour glitch + radio, fcsignal beam + star; CAMEO_CUT fctenfour .84 (its torso runs on from the plain
+  shell under the grille - measured seam medians: .859 21, .872 120, .84 1.3, .82 1.0 but .82 stretches the star into a gold stripe),
+  fcsignal .959 (above the last scan line); CAMEO_SHOULDER fcsignal [.17, .83, .93]; Signal's hologram shoulders got a solid #06142A
+  fill underneath (its backdrop's blue: no change in the circle) - arms hang behind the bust and showed through the light (cameo J: 10
+  off). check-b384-cameo J now passes both classes.
+  BANNERS (ids and tracks unchanged, drawings and names): late10 Smoke Alarm -> NIGHT CLASS (art-bn2 opt_late10_c: the classroom at
+  10:45, the fire triangle and IFC 906's extinguisher classes on the board; ["Night Class", "#3FBF6A", "#F2C14E"]); late25 High-Rise ->
+  HELISTOP (opt_late25_b: the tower's rooftop pad at midnight; ["Helistop", "#F2C14E", "#3D5A9E"]); daily30 MORNING ROUNDS redrawn
+  (art-bn1 opt_daily30_b: the inspector on a row of shops at sunrise; ["Morning Rounds", "#FFB070", "#2D5DAA"]). bo2Text / BO2_GLYPH
+  (the extra lettering Night Class needs) after IFC_BANNER_ART. Master Key (correct25000) NOT changed: no pick given - ask.
+  CAUGHT: the three ids exist twice (the academy's BANNER_ART and IFC_BANNER_ART); a first port replaced the academy's - restored byte
+  for byte from HEAD (checked equal) before the Fire Code ones were swapped.
+  MOTION (check-b384-fcbanner-motion (2): >= 1% of pixels changes in every 0.7s window): Night Class read .13-.28% - the flame is its own
+  layer now (bl-flame .8s) and the triangle's warm glow (r 54) flickers like firelight (bl-flick 1.9s); Helistop .82-.87% in some
+  windows - its edge lights blink every .6s (1.2s, the two sets half a period apart) and the pad's glow breathes under the H (the H and
+  the lights' fittings moved to a still layer above it); Lookout (retake250, 5 animations, needs 6) - a red warning light blinking on the
+  cab roof's eave. All pass. Left: correct25000 (.59-1.06%, unchanged, awaiting his pick); a run of 0.0 readings further down the strip is
+  the gate reading tiles the page has idled offscreen (rk-idle, by design), the same on 384.160.
+  GATES changed on purpose: check-b384-r9-chars (KEPT without hacker; H = Signal; M = Ten-Four; K names), check-b384-fcchars2 B,
+  check-b384-fcchars3 A, check-b384-r3-chars, check-b382-ifcart's need list.

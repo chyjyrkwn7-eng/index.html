@@ -21205,8 +21205,8 @@ var IFC_CHAR_LOOK = {
   valkyrie:    ["fcopt_plain",  "Undercover",     "#E2C496"],   /* (384 round 14) round 13's Plainclothes option, picked */
   marksman:    ["fchazmat",     "Hazmat",         "#C8F03A"],
   astronaut:   ["fcspill",      "Toxic Spill",    "#B266FF"],
-  hacker:      ["fcdispatch3",  "Dispatcher",     "#4FB8FF"],   /* (384 r11) "Nvm don't make dispatch a women" - back to fcdispatch3 */
-  timekeeper:  ["fcopt_exit",   "Exit",           "#3CFF8A"],   /* (384 round 16b) round 15's option 3, shipped as the sheet drew it */
+  hacker:      ["fctenfour",    "Ten-Four",       "#FFA62E"],   /* (384.161) round 17's option 1, picked: "Replace the exit sign and dispatch with the two new ones you made, signal, and ten four" */
+  timekeeper:  ["fcsignal",     "Signal",         "#3DD8FF"],   /* (384.161) round 17's option 4 (drawn for the Dispatcher), picked for this slot */
   ronin:       ["fcdrone2",     "Drone Pilot",    "#3DE0C0"],
   hive:        ["fcsprinkler2", "Sprinkler Head", "#4FC3FF"],
   /* (384) the four secret flares are one squad and the three ultimates three rangers - see fcSquad
@@ -21232,8 +21232,8 @@ var IFC_BACKDROP = {
   fchazmat:     [["nebula", "#B8E83A", "#1C3410"], ["rise", "ember", ["#D9FF6A", "#FFFFFF"]]],
   fcspill:      [["nebula", "#8A3AE0", "#12062A"], ["rise", "ember", ["#D9FF6A", "#D2A8FF"]]],
   fcdispatch2:  [["nebula", "#3DA8FF", "#0A1A3A"], ["stars", "#CFE6FF"]],
-  fcdispatch3:  [["nebula", "#3DA8FF", "#0A1A3A"], ["stars", "#CFE6FF"]],
-  fcopt_exit:   [["nebula", "#1E8A4A", "#03120A"], ["city", "#06140C", "#3CFF8A"], ["stars", "#D8FFE6"]],
+  fctenfour:    [["nebula", "#E08A1E", "#160A02"], ["stars", "#FFE2B0"]],
+  fcsignal:     [["nebula", "#1E7AB8", "#020A18"], ["stars", "#CFF6FF"], ["rise", "ember", ["#9FF6FF", "#FFFFFF"]]],
   fcdrone2:     [["nebula", "#2AD8B8", "#04181C"], ["stars", "#D8FFF6"]],
   fcsprinkler2: [["nebula", "#2A8CFF", "#06203F"], ["fall", "confetti", ["#CFF2FF", "#7FD4FF", "#FFFFFF"]]],
   fcnebula:     [["nebula", "#B8341E", "#0E0508"], ["stars", "#FFE8D0"], ["rise", "ember", ["#FF6A2E", "#FFD04A"]]],
@@ -21981,105 +21981,6 @@ var IFC_CHAR_DRAW = {
       k.close();
     });
   },
-  /* (384 round 16b, r14-exit) Madison: "I like the before option of the exit sign" - the drawing exactly as round 15's options sheet showed it
-     (option 3, 7be2f35), in place of round 16's polished one. */
-  /* OPTION timekeeper 3 (round 15) - EXIT: the exit sign come to life. A boxy sign, EXIT lit across its top plate, its
-     face the glowing green panel - two narrowed white eyes with mean brows and a sly LED grin - the little running man on the badge at its chest,
-     the arrow, the green spill of its own light on everything round it. */
-  fcopt_exit(k){
-    const G = "#3CFF8A", GD = "#0C7A3A";
-    k.open("cx-body");
-    k.add("path", { d: "M5 40 Q5.6 31.2 13 29.4 L27 29.4 Q34.4 31.2 35 40 Z", fill: k.headGrad("#4A5258", "#262C30", "#0A0E10") });
-    k.add("path", { d: "M6.5 35.4 Q7.5 31.6 12.6 30.2 M33.5 35.4 Q32.5 31.6 27.4 30.2", fill: "none", stroke: G, "stroke-width": ".45", opacity: ".55", "stroke-linecap": "round" });
-    /* the running-man badge and the arrow */
-    k.add("rect", { x: 15.6, y: 32.6, width: 8.8, height: 4.6, rx: .6, fill: "#0A2A16", stroke: G, "stroke-width": ".3" });
-    k.add("circle", { cx: 18.2, cy: 33.6, r: .5, fill: G });
-    k.add("path", { d: "M18 34.2 L17.6 35.4 L16.6 36.4 M17.6 35.4 L18.6 36.4 L18.8 37 M17.9 34.6 L19 35.2 M17.9 34.6 L16.8 34.9", fill: "none", stroke: G, "stroke-width": ".4", "stroke-linecap": "round", "stroke-linejoin": "round" });
-    k.add("path", { d: "M20.4 34.9 L23.2 34.9 M22.2 33.9 L23.4 34.9 L22.2 35.9", fill: "none", stroke: G, "stroke-width": ".45", "stroke-linecap": "round", "stroke-linejoin": "round" });
-    k.add("path", { d: "M16.6 29.4 L23.4 29.4 L22.8 31.6 Q20 32.4 17.2 31.6 Z", fill: k.headGrad("#5A5E68", "#2A2D34", "#0E0F12") });
-    k.close();
-    k.open("cx-head");
-    /* (384 round 17) no chains: "What's up with two lines at the top? It looks like a necklace? ... remove that" */
-    /* the green glow it throws */
-    k.add("ellipse", { cx: 20, cy: 20, rx: 13, ry: 11.4, fill: fcGas(k, "#2AE07A", "#9FFFC8"), opacity: ".35" });
-    /* the housing: a white-edged box with a lit plate on top and the green face panel */
-    k.add("path", { d: "M10 12 Q10 9.4 12.6 9.4 L27.4 9.4 Q30 9.4 30 12 L30 27.6 Q30 30.2 27.4 30.2 L12.6 30.2 Q10 30.2 10 27.6 Z", fill: k.headGrad("#F4F6F8", "#C8CED6", "#6A727E"), stroke: "#2A3038", "stroke-width": ".35" });
-    k.add("path", { d: "M10.6 12.2 Q10.8 10 12.8 10 L20 10", fill: "none", stroke: "#FFFFFF", "stroke-width": ".5", opacity: ".8", "stroke-linecap": "round" });
-    k.add("rect", { x: 12, y: 10.8, width: 16, height: 4, rx: .6, fill: "#0A3A1C" });
-    const EXIT = "M14.6 11.6 v2.4 h1.6 M14.6 11.6 h1.6 M14.6 12.8 h1.2 M17.2 11.6 l1.8 2.4 M19 11.6 l-1.8 2.4 M20.4 11.6 v2.4 M21.6 11.6 h2.4 M22.8 11.6 v2.4";
-    /* (384 round 16b) "Ensure the word exit is centered..": the letters' ink ran 14.3 to 24.3 in a plate 12 to 28 (0.7 left of its middle); moved
-       right by .7 so it sits centred, the rest of the sheet's drawing untouched (vertically it was already centred: 11.3 to 14.3 in 10.8 to 14.8) */
-    k.add("path", { d: EXIT, fill: "none", stroke: "#B8FFD2", "stroke-width": ".6", "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(.7 0)" });
-    k.add("path", { d: EXIT, fill: "none", stroke: G, "stroke-width": "1.3", opacity: ".25", "stroke-linecap": "round", transform: "translate(.7 0)" });
-    k.add("rect", { x: 12, y: 15.8, width: 16, height: 12.6, rx: .8, fill: fcLin(k, [["0", "#1AD870"], [".6", "#10A050"], ["1", GD]]) });
-    k.add("path", { d: "M12.6 16.4 L18 16.4 L13.6 27.6 L12.6 27.6 Z", fill: "#FFFFFF", opacity: ".12" });
-    /* the face: narrowed white eyes, mean brows, a sly LED grin */
-    k.open("cx-eyes");
-    [[16.4, 1], [23.6, -1]].forEach(([x, s]) => {
-      k.add("path", { d: "M" + fcF(x - 2) + " " + fcF(21 - s * .3) + " L" + fcF(x + 2) + " " + fcF(21 + s * .3) + " L" + fcF(x + 1.6) + " 22.6 Q" + x + " 23.2 " + fcF(x - 1.6) + " 22.6 Z", fill: "#F4FFF8" });
-      k.add("circle", { cx: fcF(x + s * .3), cy: 22, r: .55, fill: "#063A1A" });
-    });
-    k.close();
-    k.closedEyes([[16.4, 22, 1.6], [23.6, 22, 1.6]], "#F4FFF8", .5);
-    k.add("path", { d: "M14.2 19.6 L18.6 20.8 M25.8 19.6 L21.4 20.8", stroke: "#063A1A", "stroke-width": ".8", "stroke-linecap": "round" });
-    k.open("cx-mouth");
-    k.add("path", { d: "M16.6 25.4 Q20 27.4 23.6 24.8", fill: "none", stroke: "#F4FFF8", "stroke-width": ".6", "stroke-linecap": "round", "stroke-dasharray": ".7 .35" });
-    k.close();
-  },
-  /* DISPATCHER (the Hacker's). 384 round 14 (r11-chars), Madison: "Can you make the dispatcher a female?" The same dispatcher, the same look -
-     the headset with its boom mic and green line light, the navy polo with its collar, the silver star, the lanyard and ID, the shoulder radio,
-     the console's map lighting her face from below - now a woman: a full crown of natural curls with the headset's band riding over them, a
-     curl falling at the temple, small gold hoops, shaped brows and lashes, a calm, sure smile. */
-  fcdispatch3(k){
-    /* 384 touch-up: the polo was a navy so dark it went into the navy sky behind it and left the
-       head floating on a tile; a shade lighter, with light along the shoulders, it reads as a body */
-    fcCoat(k, { coat: ["#5672AE", "#344C86", "#16224A"], neck: "deep", collar: "#3E568E", extra(){
-      k.add("path", { d: "M6.4 35.4 Q7.6 31.4 13 29.6 M33.6 35.4 Q32.4 31.4 27 29.6", fill: "none", stroke: "#9FB8F0", "stroke-width": ".35", opacity: ".45", "stroke-linecap": "round" });
-      k.add("path", { d: "M18.6 29 L20 31.4 L21.4 29 Z", fill: "#121A30" });
-      /* the polo's collar, open at the neck */
-      k.add("path", { d: "M15.6 27.8 L20 31.2 L18.2 32.8 L14.6 29.4 Z M24.4 27.8 L20 31.2 L21.8 32.8 L25.4 29.4 Z", fill: k.headGrad("#6A86C4", "#3E568E", "#1A2856"), stroke: "#121A30", "stroke-width": ".2", "stroke-linejoin": "round" });
-      fcStarBadge(k, 25.2, 32.4, 1.2, { fill: "#E8ECEF", rim: "#6A707C", star: "#F4F6F8" });
-      /* a lanyard and the ID on it, the shoulder radio with its light */
-      k.add("path", { d: "M16.2 28.2 Q15.4 32 16.6 34.6 M23.8 28.2 Q23 31 22.4 33", fill: "none", stroke: "#1A2440", "stroke-width": ".45" });
-      k.add("rect", { x: 14.6, y: 34.4, width: 3.6, height: 4.4, rx: .5, fill: "#F4F6F8", stroke: "#8A93A8", "stroke-width": ".2" });
-      k.add("rect", { x: 15.2, y: 35, width: 1.4, height: 1.4, rx: .3, fill: "#4FB8FF" });
-      k.add("path", { d: "M15.2 37.2 h2.4 M15.2 38 h1.8", stroke: "#8A93A8", "stroke-width": ".25" });
-      k.add("rect", { x: 29.6, y: 31.2, width: 2, height: 3.4, rx: .5, fill: "#1A2030", stroke: "#4A5A80", "stroke-width": ".2", transform: "rotate(8 30.6 33)" });
-    } });
-    k.open("cx-head");
-    fcFace(k, "deep");
-    k.add("path", { d: "M11.6 18.6 Q11.4 11 20 10.8 Q28.6 11 28.4 18.6 Q27 14.4 20 14.2 Q13 14.4 11.6 18.6 Z", fill: "#1A120C" });
-    k.add("path", { d: "M12.6 17 Q14 12.6 20 12.4 Q26 12.6 27.4 17 Q24.6 14.6 20 14.6 Q15.4 14.6 12.6 17 Z", fill: "#2E2016" });
-    fcEyes(k, { y: 21.2, brow: "#1A120C", iris: "#2A1A10" });
-    fcMouth(k, "smile", "#3A1A10");
-    k.add("path", { d: "M12.2 23.4 Q20 30 27.8 23.4 Q28.2 26.8 24.6 29.6 Q22.4 31.1 20 31.1 Q17.6 31.1 15.4 29.6 Q11.8 26.8 12.2 23.4 Z", fill: "#4FB8FF", opacity: ".12" });
-    k.open("cx-fx cx-fx-headset");
-    k.add("path", { d: "M10.4 21 Q10 9.6 20 9.4 Q30 9.6 29.6 21", fill: "none", stroke: "#22252C", "stroke-width": "1.3", "stroke-linecap": "round" });
-    k.add("path", { d: "M11.2 16 Q11.6 10.6 20 10.4", fill: "none", stroke: "#4A4E58", "stroke-width": ".3" });
-    k.add("rect", { x: 8.6, y: 19.4, width: 3.4, height: 4.8, rx: 1.5, fill: "#22252C" });
-    k.add("rect", { x: 28, y: 19.4, width: 3.4, height: 4.8, rx: 1.5, fill: "#22252C" });
-    k.add("ellipse", { cx: 9.6, cy: 21, rx: .5, ry: 1, fill: "#FFFFFF", opacity: ".15" });
-    k.add("path", { d: "M10.6 23.6 Q12 28.2 17.4 27.6", fill: "none", stroke: "#22252C", "stroke-width": ".75", "stroke-linecap": "round" });
-    k.add("rect", { x: 16.8, y: 26.9, width: 2.2, height: 1.4, rx: .7, fill: "#3A3E48" });
-    k.close();
-    /* (384 r6) the line light on the earcup: a small lamp in its housing (it was a big glowing ball that read as an eye) */
-    k.add("rect", { x: 29.1, y: 20.1, width: 1.2, height: 1.3, rx: .4, fill: "#0E0F12" });
-    k.open("cx-fx cx-fx-fcstrobe", { style: "animation-delay:-.9s" });
-    k.add("circle", { cx: 29.7, cy: 20.75, r: 1.1, fill: "#4FFF8A", opacity: ".25" });
-    k.add("circle", { cx: 29.7, cy: 20.75, r: .42, fill: "#4FFF8A" });
-    k.close();
-    k.open("cx-fx cx-fx-console");
-    k.add("path", { d: "M8 40 L10 33.4 L30 33.4 L32 40 Z", fill: "#0E1424" });
-    k.add("path", { d: "M10.8 39.4 L12.2 34.4 L27.8 34.4 L29.2 39.4 Z", fill: "#0B3A5A" });
-    k.add("path", { d: "M12.6 36 L16 35.4 L18 37.4 L22.6 36.2 L27.4 37 M14 38.6 L19.6 38 L24 39", fill: "none", stroke: "#4FB8FF", "stroke-width": ".3", opacity: ".8" });
-    k.close();
-    k.open("cx-fx cx-fx-scopeglow");
-    k.add("path", { d: "M10.8 39.4 L12.2 34.4 L27.8 34.4 L29.2 39.4 Z", fill: "#4FB8FF", opacity: ".12" });
-    k.close();
-    k.open("cx-fx cx-fx-fcstrobe");
-    k.add("circle", { cx: 18, cy: 37.4, r: .55, fill: "#FF4A3D" });
-    k.close();
-  },
   /* DRONE PILOT (the Ronin's; round 3: "Drone pilot is cool, make it cool though"): FPV goggles
      down, their screen glowing, a racing drone with lit arms and blurred rotors flying above him,
      the controller and its antennas in front of him */
@@ -22603,6 +22504,151 @@ var IFC_CHAR_DRAW = {
     k.add("path", { d: "M8 16.6 Q20 14 32 16.6 Q31.2 18.4 26 18.2 Q20 19.6 14 18.2 Q8.8 18.4 8 16.6 Z", fill: felt });
     k.add("path", { d: "M9 16.8 Q20 14.8 31 16.8", fill: "none", stroke: "#FFFFFF", "stroke-width": ".3", opacity: ".25" });
     k.add("path", { d: "M14.6 10.8 Q15.6 9.4 17.2 9.2", fill: "none", stroke: "#FFFFFF", "stroke-width": ".4", opacity: ".3", "stroke-linecap": "round" });
+    k.close();
+  },
+  /* (384.161) TEN-FOUR (hacker; was the Dispatcher, fcdispatch3 - Madison: "The dispatcher character is lowkey so lame"; round 17's option 1, picked): the handheld radio come to life. A rugged black radio, its stubby antenna up on the left with a red tip and
+     chatter coming off it, the channel knob on the right; its face the amber LCD (two hard dark segment eyes slanting in, 10-4 and the
+     signal bars across the top), the speaker grille its clenched jaw, the push-to-talk bar down its side, the lit keypad and the star
+     below. */
+  fctenfour(k){
+    const A = "#FFB23D", AD = "#3A1C02", F = fcF;
+    const shell = () => k.headGrad("#5E636C", "#26292F", "#08090B");
+    k.open("cx-body");
+    k.add("path", { d: "M10.4 27.6 L29.6 27.6 L30.2 41 L9.8 41 Z", fill: shell(), stroke: "#000", "stroke-width": ".3" });
+    k.add("path", { d: "M10.4 27.6 L12 27.6 L11.6 41 L9.8 41 Z M29.6 27.6 L28 27.6 L28.4 41 L30.2 41 Z", fill: "#121418" });
+    [31, 33, 35, 37, 39].forEach(y => k.add("path", { d: "M10.2 " + y + " h1.5 M28.3 " + y + " h1.5", stroke: "#3A3E46", "stroke-width": ".35" }));
+    k.add("path", { d: "M12.6 28.4 L12.6 40", stroke: "#FFFFFF", "stroke-width": ".35", opacity: ".2", "stroke-linecap": "round" });
+    fcStarBadge(k, 20, 30.5, 1.3);
+    k.open("cx-fx cx-fx-scopeglow");
+    k.add("rect", { x: 13.4, y: 32.4, width: 13.2, height: 7.8, rx: 1, fill: A, opacity: ".16" });
+    k.close();
+    for(let r = 0; r < 3; r++) for(let c = 0; c < 3; c++){
+      const x = 14.1 + c * 4.1, y = 32.9 + r * 2.4;
+      k.add("rect", { x, y, width: 3.6, height: 1.8, rx: .5, fill: "#1E2126", stroke: A, "stroke-width": ".2" });
+      k.add("rect", { x: F(x + 1.3), y: F(y + .6), width: 1, height: .6, rx: .2, fill: A, opacity: ".9" });
+    }
+    k.close();
+    k.open("cx-head");
+    k.add("ellipse", { cx: 20, cy: 18, rx: 13.4, ry: 11.6, fill: fcGas(k, "#FF9A2E", "#FFD89A"), opacity: ".3" });
+    /* the antenna (rubber, ribbed, its tip lit) and the channel knob behind the top edge */
+    k.add("path", { d: "M12.9 9.8 L13.3 5.6 Q14.3 4.6 15.3 5.6 L15.7 9.8 Z", fill: k.headGrad("#4A4E56", "#1E2026", "#060608"), stroke: "#000", "stroke-width": ".25" });
+    k.add("path", { d: "M13.3 6.8 h2 M13.25 7.8 h2.1 M13.2 8.8 h2.2", stroke: "#3A3E46", "stroke-width": ".3" });
+    k.add("path", { d: "M13.6 9.4 L13.9 6", stroke: "#FFFFFF", "stroke-width": ".25", opacity: ".3", "stroke-linecap": "round" });
+    k.open("cx-fx cx-fx-fcstrobe");
+    k.add("circle", { cx: 14.3, cy: 5.2, r: 1.1, fill: "#FF4A3D", opacity: ".3" });
+    k.add("circle", { cx: 14.3, cy: 5.2, r: .5, fill: "#FF4A3D" });
+    k.close();
+    [[-1, 11.6], [1, 17]].forEach(([s, x], i) => {
+      k.open("cx-fx cx-fx-fcwave", { style: "animation-delay:" + (-i * .45) + "s;transform-origin:14.3px 5.6px" });
+      k.add("path", { d: "M" + x + " 4.4 Q" + F(x + s * 1.1) + " 5.9 " + x + " 7.4", fill: "none", stroke: "#FFD08A", "stroke-width": ".4", "stroke-linecap": "round", opacity: ".8" });
+      k.close();
+    });
+    k.add("rect", { x: 23.2, y: 6.6, width: 3.6, height: 3.4, rx: .5, fill: fcLin(k, [["0", "#2A2D33"], [".35", "#8A909A"], [".6", "#3A3E46"], ["1", "#121418"]], "0", "0", "1", "0"), stroke: "#000", "stroke-width": ".25" });
+    k.add("path", { d: "M24 6.8 v3 M24.8 6.8 v3 M25.6 6.8 v3 M26.3 6.8 v3", stroke: "#000", "stroke-width": ".2", opacity: ".45" });
+    /* the housing */
+    k.add("path", { d: "M10.8 12 Q10.8 9.2 13.6 9.2 L26.4 9.2 Q29.2 9.2 29.2 12 L29.2 28.4 Q29.2 30 27.6 30 L12.4 30 Q10.8 30 10.8 28.4 Z", fill: shell(), stroke: "#000", "stroke-width": ".35" });
+    k.add("path", { d: "M10.8 12.4 L12 12 L12 29.6 L10.8 28.4 Z M29.2 12.4 L28 12 L28 29.6 L29.2 28.4 Z", fill: "#0E1014", opacity: ".75" });
+    k.add("path", { d: "M11.6 12.4 Q11.8 10 13.8 10 L22 10", fill: "none", stroke: "#FFFFFF", "stroke-width": ".5", opacity: ".4", "stroke-linecap": "round" });
+    k.open("cx-fx cx-fx-led");
+    k.add("rect", { x: 19.1, y: 9.9, width: 1.8, height: .7, rx: .3, fill: "#4FFF8A" });
+    k.close();
+    /* push-to-talk down the left side */
+    k.add("path", { d: "M9.3 14.6 Q9.3 14 9.9 14 L10.9 14 L10.9 21.6 L9.9 21.6 Q9.3 21.6 9.3 21 Z", fill: "#1A1C20", stroke: "#000", "stroke-width": ".2" });
+    [15.2, 16.2, 17.2, 18.2, 19.2, 20.2].forEach(y => k.add("path", { d: "M9.5 " + y + " h1.2", stroke: "#3A3E46", "stroke-width": ".22" }));
+    /* the LCD: a dark bezel, the amber glass, the status row */
+    k.add("rect", { x: 12.5, y: 11.5, width: 15, height: 10.6, rx: 1.2, fill: "#06070A" });
+    k.add("rect", { x: 13.2, y: 12.2, width: 13.6, height: 9.2, rx: .6, fill: fcLin(k, [["0", "#FFD27A"], [".55", "#FFA62E"], ["1", "#D9780E"]]) });
+    k.add("rect", { x: 13.2, y: 12.2, width: 13.6, height: .55, rx: .3, fill: "#000", opacity: ".22" });
+    k.add("path", { d: "M14.2 14.4 v-.5 M14.8 14.4 v-.85 M15.4 14.4 v-1.2", stroke: AD, "stroke-width": ".34", opacity: ".85" });
+    k.add("path", { d: "M17.9 13 v1.4 M18.6 13 h.8 v1.4 h-.8 Z M19.9 13.7 h.6 M20.9 13 v.8 h.8 M21.6 13 v1.4", fill: "none", stroke: AD, "stroke-width": ".24", opacity: ".85" });
+    k.add("rect", { x: 23.5, y: 13.1, width: 2, height: .95, rx: .15, fill: "none", stroke: AD, "stroke-width": ".2", opacity: ".85" });
+    k.add("rect", { x: 23.75, y: 13.33, width: 1.3, height: .5, fill: AD, opacity: ".85" });
+    k.add("rect", { x: 25.5, y: 13.4, width: .3, height: .35, fill: AD, opacity: ".85" });
+    /* the eyes: two heavy segments slanting in, a lit pixel in each */
+    k.open("cx-eyes");
+    [1, -1].forEach(s => {
+      const X = v => F(20 + (v - 20) * s);
+      k.add("path", { d: "M" + X(14.2) + " 15.9 L" + X(19) + " 17.4 L" + X(18.7) + " 19.6 Q" + X(16.5) + " 19.9 " + X(14.5) + " 18.7 Z", fill: AD });
+      k.add("rect", { x: F(X(16.9) - .35), y: 17.6, width: .7, height: .7, fill: "#FFE6B0" });
+    });
+    k.close();
+    k.closedEyes([[16.6, 18.4, 1.7], [23.4, 18.4, 1.7]], AD, .6);
+    k.add("path", { d: "M13.5 12.5 L17.6 12.5 L14.6 21.1 L13.5 21.1 Z", fill: "#FFFFFF", opacity: ".14" });
+    k.open("cx-fx cx-fx-scopeglow");
+    k.add("rect", { x: 13.2, y: 12.2, width: 13.6, height: 9.2, rx: .6, fill: "#FFE2A0", opacity: ".12" });
+    k.close();
+    /* the grille: a clenched jaw of slots */
+    k.open("cx-mouth");
+    k.add("path", { d: "M13.4 23.3 Q20 22.5 26.6 23.3 L26 27.7 Q20 28.7 14 27.7 Z", fill: "#06070A" });
+    for(let i = 0; i < 9; i++){
+      const x = 14.8 + i * 1.3;
+      k.add("rect", { x: F(x - .34), y: 23.5, width: .68, height: 3.8, rx: .32, fill: "#3E434C" });
+      k.add("path", { d: "M" + F(x - .18) + " 23.8 v1.2", stroke: "#8A909A", "stroke-width": ".16", opacity: ".7", "stroke-linecap": "round" });
+    }
+    k.close();
+    k.close();
+  },
+  /* (384.161) SIGNAL (timekeeper; was the Exit sign, fcopt_exit - "The exit sign is lowkey super lame too"; round 17's option 4, picked for this slot): the dispatch system's own face. A hologram head cut in hard planes of blue light, scan lines through it and
+     static breaking off its edges, a headset of light with its boom, two white-hot bars for eyes under a hard brow line and the voice on
+     the line for a mouth (a live waveform); shoulders of light standing in the beam off the console's projector. */
+  fcsignal(k){
+    const C = "#3DD8FF", W = "#E8FDFF", F = fcF;
+    k.open("cx-body");
+    /* the projector on the console and its beam */
+    k.open("cx-fx cx-fx-scopeglow");
+    k.add("path", { d: "M11.6 38.6 L28.4 38.6 L33 27 L7 27 Z", fill: fcLin(k, [["0", C, "0"], ["1", C, ".28"]]) });
+    k.close();
+    /* (384.161) a solid night-blue under the hologram's shoulders (its own backdrop's blue): no change in the circle, and a cameo's arms, which hang behind
+       the bust, are not seen through the light (check-b384-cameo J) */
+    k.add("path", { d: "M5 40 Q5.6 31.4 13 29.4 Q20 28 27 29.4 Q34.4 31.4 35 40 Z", fill: "#06142A" });
+    k.add("path", { d: "M5 40 Q5.6 31.4 13 29.4 Q20 28 27 29.4 Q34.4 31.4 35 40 Z", fill: fcLin(k, [["0", "#7FEFFF", ".38"], ["1", "#1A8ACC", ".12"]]), stroke: C, "stroke-width": ".35" });
+    k.add("path", { d: "M8.4 33.6 Q12 31 16 30.6 M31.6 33.6 Q28 31 24 30.6 M20 29.2 L20 36", fill: "none", stroke: C, "stroke-width": ".22", opacity: ".6" });
+    [31.6, 33.2, 34.8, 36.4].forEach(y => k.add("path", { d: "M6 " + y + " L34 " + y, stroke: W, "stroke-width": ".12", opacity: ".22" }));
+    k.add("ellipse", { cx: 20, cy: 38.8, rx: 9.6, ry: 1.8, fill: k.headGrad("#4A5260", "#1A1E26", "#060708"), stroke: "#000", "stroke-width": ".25" });
+    k.add("ellipse", { cx: 20, cy: 38.4, rx: 6.4, ry: 1, fill: "none", stroke: C, "stroke-width": ".45" });
+    k.add("ellipse", { cx: 20, cy: 38.4, rx: 3, ry: .5, fill: W, opacity: ".8" });
+    k.close();
+    k.open("cx-head");
+    k.add("ellipse", { cx: 20, cy: 20, rx: 12.6, ry: 12, fill: fcGas(k, "#1E9AE0", "#BFF4FF"), opacity: ".32" });
+    const V = { crown: [20, 9.8], tl: [14, 11.4], tr: [26, 11.4], l: [12, 17.4], r: [28, 17.4], cl: [12.8, 24.4], cr: [27.2, 24.4], jl: [16.2, 29.2], jr: [23.8, 29.2], chin: [20, 30.6], mid: [20, 21] };
+    const ring = [V.crown, V.tr, V.r, V.cr, V.jr, V.chin, V.jl, V.cl, V.l, V.tl];
+    const D = pts => "M" + pts.map(p => F(p[0]) + " " + F(p[1])).join(" L") + " Z";
+    k.add("path", { d: D(ring), fill: fcLin(k, [["0", "#9FF6FF", ".62"], [".6", "#2AA8E8", ".42"], ["1", "#0A5A9A", ".3"]]) });
+    k.add("path", { d: D([V.crown, V.tl, V.l, V.mid]), fill: W, opacity: ".18" });
+    k.add("path", { d: D([V.r, V.cr, V.jr, V.mid]), fill: "#04304A", opacity: ".3" });
+    k.add("path", { d: "M" + F(V.l[0]) + " " + V.l[1] + " L20 21 L" + V.r[0] + " " + V.r[1] + " M20 9.8 L20 21 L20 30.6 M12.8 24.4 L20 21 L27.2 24.4", fill: "none", stroke: C, "stroke-width": ".16", opacity: ".55" });
+    /* scan lines, cut to the head */
+    const cid = k.uid + "-sgclip", cp = k.mk("clipPath", { id: cid });
+    cp.appendChild(k.mk("path", { d: D(ring) })); k.defs.appendChild(cp);
+    k.open("cx-fx cx-fx-fcpulse", { "clip-path": "url(#" + cid + ")" });
+    for(let y = 10.6; y < 30.6; y += 1.15) k.add("path", { d: "M11 " + F(y) + " H29", stroke: W, "stroke-width": ".14", opacity: ".3" });
+    k.close();
+    k.add("path", { d: D(ring), fill: "none", stroke: W, "stroke-width": ".4", "stroke-linejoin": "round" });
+    k.add("path", { d: D(ring), fill: "none", stroke: C, "stroke-width": "1.1", opacity: ".3", "stroke-linejoin": "round" });
+    /* static off the edges */
+    [[8.6, 15.4, 2.8], [28.6, 21.2, 2.4], [9.8, 26.4, 2], [27.6, 13, 1.6], [25.6, 28.4, 2.2]].forEach(([x, y, w], i) =>
+      k.add("rect", { x, y, width: w, height: .38, fill: i % 2 ? W : C, opacity: ".7" }));
+    /* the headset of light */
+    k.add("path", { d: "M11.4 19 Q11 8.4 20 8.2 Q29 8.4 28.6 19", fill: "none", stroke: C, "stroke-width": ".55", "stroke-linecap": "round" });
+    k.add("rect", { x: 27.4, y: 17.8, width: 2.6, height: 4.6, rx: 1.1, fill: "#0A3A5A", stroke: W, "stroke-width": ".3" });
+    k.add("path", { d: "M29 22.4 Q28.8 27.4 24.2 27.8", fill: "none", stroke: C, "stroke-width": ".45", "stroke-linecap": "round" });
+    k.add("circle", { cx: 23.8, cy: 27.8, r: .55, fill: W });
+    /* the brow line and the eyes: white-hot bars */
+    k.add("path", { d: "M13.6 18.2 L19.2 19.8 M26.4 18.2 L20.8 19.8", stroke: W, "stroke-width": ".6", "stroke-linecap": "round" });
+    k.open("cx-eyes");
+    [1, -1].forEach(s => {
+      const X = v => F(20 + (v - 20) * s);
+      k.add("path", { d: "M" + X(13.8) + " 19.6 L" + X(18.8) + " 21 L" + X(18.6) + " 22.3 L" + X(14) + " 21 Z", fill: C, opacity: ".55" });
+      k.add("path", { d: "M" + X(14.5) + " 20.1 L" + X(18.2) + " 21.15 L" + X(18.1) + " 21.8 L" + X(14.6) + " 20.8 Z", fill: "#FFFFFF" });
+    });
+    k.close();
+    k.closedEyes([[16.4, 21, 1.8], [23.6, 21, 1.8]], W, .5);
+    /* the voice on the line */
+    k.open("cx-mouth");
+    const wave = "M15.6 26 L16.6 26 L17.2 25 L17.8 27.2 L18.4 24.4 L19.1 27.7 L19.8 24.6 L20.5 27.3 L21.2 25.2 L21.8 26.7 L22.4 26 L23.2 26";
+    k.add("path", { d: wave, fill: "none", stroke: C, "stroke-width": "1", opacity: ".45", "stroke-linejoin": "round", "stroke-linecap": "round" });
+    k.add("path", { d: wave, fill: "none", stroke: "#FFFFFF", "stroke-width": ".38", "stroke-linejoin": "round", "stroke-linecap": "round" });
+    k.close();
     k.close();
   }
 };
@@ -46085,123 +46131,165 @@ const IFC_BANNER_ART = {
   /* ---- THE NEW RUNGS IN FIRE CODE (384.156) ----
      The same five tiers as the academy's (see BANNER_ART's Galaxy..Daybreak), drawn as fire-service scenes like every Fire Code
      banner. Same pipeline: transform / opacity on boxes, no svg filter, resting at the picture when still. */
-  /* SMOKE ALARM - After Dark's second rung (10 hundos between 8 PM and midnight). Madison: "we don't use fire trucks at our office ... Don't
-     do that"; and not a corridor (Clean Sweep is one). A bedroom late at night, seen looking up: the smoke alarm on the ceiling, its
-     green light on watch, the moon through the window, the clock on the nightstand at 11:30 - the one thing that stays awake with you.
-     Moving: the alarm's light blinks, the moonlight breathes, the stars in the window twinkle, the clock's colon ticks. */
+  /* (384.161) NIGHT CLASS replaces Smoke Alarm (Madison: "I love the night class"; option round 3) - 3. NIGHT CLASS - public education, after hours: the agency's classroom at a quarter to eleven, the lights off, moonlight through
+     the window. On the chalkboard the night's lesson: the fire triangle (heat, fuel, oxygen) with a flame in the middle, and IFC 906's
+     five extinguisher classes in their own shapes and colours (A green triangle, B red square, C blue circle, D yellow star, K black
+     hexagon). The last one still there has left an open notebook and the agency's hat on the front desk. Moving: the clock's second
+     hand, chalk dust drifting in the moonlight, the moon's glow, sparkles on the triangle and the star, stars. */
   late10(u){
-    const rnd = bnRand(5210);
-    const CY0 = 58;                              /* where the ceiling meets the wall */
-    /* the window on the left wall: night city, moon */
-    const WX = 40, WY = 74, WW = 132, WH = 74;
-    let win = '<rect x="' + WX + '" y="' + WY + '" width="' + WW + '" height="' + WH + '" fill="url(#' + u + 'night)"/>';
-    let stars = "";
-    for(let i = 0; i < 22; i++) stars += '<circle cx="' + bnF(WX + 4 + rnd() * (WW - 8)) + '" cy="' + bnF(WY + 4 + rnd() * 36) + '" r="' + bnF(.4 + rnd() * .7) + '" fill="#FFFFFF" opacity="' + bnF(.4 + rnd() * .5) + '"/>';
-    const city = fbBuildings(rnd, WY + WH, "#0A0E24", "#FFD9A0", WX, WX + WW, 10, 34, .25);
-    win += '<circle cx="' + (WX + 98) + '" cy="' + (WY + 20) + '" r="9" fill="#FFFDF2"/><circle cx="' + (WX + 98) + '" cy="' + (WY + 20) + '" r="18" fill="url(#' + u + 'mg)"/>';
-    const frame = '<rect x="' + (WX - 4) + '" y="' + (WY - 4) + '" width="' + (WW + 8) + '" height="' + (WH + 8) + '" fill="none" stroke="#3A4054" stroke-width="5"/>' +
-      '<rect x="' + (WX + WW / 2 - 1.5) + '" y="' + WY + '" width="3" height="' + WH + '" fill="#3A4054"/><rect x="' + WX + '" y="' + (WY + WH / 2 - 1.5) + '" width="' + WW + '" height="3" fill="#3A4054"/>' +
-      /* curtains */
-      '<path d="M' + (WX - 16) + ' ' + (WY - 8) + ' L' + (WX + 14) + ' ' + (WY - 8) + ' Q' + (WX + 4) + ' ' + (WY + 40) + ' ' + (WX + 10) + ' ' + (WY + WH + 14) + ' L' + (WX - 16) + ' ' + (WY + WH + 14) + ' Z" fill="#2A2440"/>' +
-      '<path d="M' + (WX + WW + 16) + ' ' + (WY - 8) + ' L' + (WX + WW - 14) + ' ' + (WY - 8) + ' Q' + (WX + WW - 4) + ' ' + (WY + 40) + ' ' + (WX + WW - 10) + ' ' + (WY + WH + 14) + ' L' + (WX + WW + 16) + ' ' + (WY + WH + 14) + ' Z" fill="#2A2440"/>';
-    /* the smoke alarm on the ceiling, seen from below at a slant */
-    const AX = 300, AY = 30;
-    const alarm = '<ellipse cx="' + AX + '" cy="' + (AY + 6) + '" rx="62" ry="15" fill="#000" opacity=".25"/>' +
-      '<ellipse cx="' + AX + '" cy="' + AY + '" rx="58" ry="16" fill="url(#' + u + 'base)"/>' +
-      '<ellipse cx="' + AX + '" cy="' + (AY + 4) + '" rx="48" ry="12" fill="url(#' + u + 'cap)"/>' +
-      [-30, -20, -10, 0, 10, 20, 30].map(dx => '<rect x="' + bnF(AX + dx - 3) + '" y="' + (AY + 1) + '" width="6" height="1.6" rx=".8" fill="#9AA0AC"/>').join("") +
-      [-24, -12, 0, 12, 24].map(dx => '<rect x="' + bnF(AX + dx - 3) + '" y="' + (AY + 6) + '" width="6" height="1.6" rx=".8" fill="#9AA0AC"/>').join("") +
-      '<ellipse cx="' + AX + '" cy="' + (AY + 12) + '" rx="12" ry="3.2" fill="#D9DDE4"/>' +
-      '<rect x="' + (AX + 22) + '" y="' + (AY + 9) + '" width="10" height="3" rx="1.5" fill="#B8BEC8"/>' +
-      '<circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="1.6" fill="#2BD872"/>';   /* the light, on watch (the blink brightens it) */
-    /* the nightstand and its clock, on the right */
-    const NX = 380, NY = 128;
-    const stand = '<rect x="' + NX + '" y="' + NY + '" width="84" height="52" fill="url(#' + u + 'wood)"/><rect x="' + (NX - 3) + '" y="' + (NY - 4) + '" width="90" height="5" fill="#4A3426"/>' +
-      '<rect x="' + (NX + 6) + '" y="' + (NY + 12) + '" width="72" height="1.4" fill="#2A1A12"/><circle cx="' + (NX + 42) + '" cy="' + (NY + 26) + '" r="2" fill="#B8925A"/>' +
-      '<rect x="' + (NX + 18) + '" y="' + (NY - 26) + '" width="48" height="22" rx="4" fill="#111318"/>';
-    const clk = fbText("11", NX + 32, NY - 15, 9, "#FF5A4A", 1.6) + fbText("30", NX + 54, NY - 15, 9, "#FF5A4A", 1.6);
-    const colon = '<circle cx="' + (NX + 43) + '" cy="' + (NY - 18) + '" r=".9" fill="#FF5A4A"/><circle cx="' + (NX + 43) + '" cy="' + (NY - 12) + '" r=".9" fill="#FF5A4A"/>';
+    const rnd = bnRand(10633);
+    const BX = 176, BY = 20, BW = 290, BH = 102;      /* the chalkboard */
+    const st = bnStarsSplit(rnd, 16, 60);
+    /* the window: blinds pulled half down, the moon under them */
+    const WX = 18, WY = 18, WW = 104, WH = 104;
+    let slats = ""; for(let y = WY; y < WY + 34; y += 3.4) slats += fbR(WX, y, WW, 2.6, "#5A6272", ' opacity=".9"') + fbR(WX, y + 2.2, WW, .6, "#2A303C");
+    let wstars = ""; for(let i = 0; i < 12; i++) wstars += fbC(WX + 4 + rnd() * (WW - 8), WY + 40 + rnd() * 40, .4 + rnd() * .6, "#FFFFFF", ' opacity="' + bnF(.4 + rnd() * .5) + '"');
+    const wcity = fbBuildings(rnd, WY + WH, "#0C1230", "#FFD9A0", WX, WX + WW, 8, 26, .3);
+    const win = fbR(WX, WY, WW, WH, "url(#" + u + "sky)") + fbC(WX + 78, WY + 54, 8, "#FFFDF2") + fbC(WX + 78, WY + 54, 18, "url(#" + u + "mg)") + wcity.body + wcity.win + slats +
+      fbR(WX - 4, WY - 4, WW + 8, 4, "#3A4054") + fbR(WX - 4, WY + WH, WW + 8, 5, "#3A4054") + fbR(WX - 4, WY - 4, 4, WH + 8, "#3A4054") + fbR(WX + WW, WY - 4, 4, WH + 8, "#3A4054") +
+      fbR(WX + WW / 2 - 1.2, WY + 34, 2.4, WH - 34, "#3A4054") + '<path d="M' + (WX + WW - 10) + ' ' + (WY + 34) + ' L' + (WX + WW - 10) + ' ' + (WY + 62) + '" stroke="#C9CED6" stroke-width=".5"/>';
+    /* the clock: a quarter to eleven */
+    const CX = 148, CY = 36, hr = (10 * 30 + 45 * .5) * Math.PI / 180, mn = 45 * 6 * Math.PI / 180;
+    const clock = fbC(CX, CY, 14, "#0A0F14") + fbC(CX, CY, 12.2, "#D8DDE2") +
+      Array.from({ length: 12 }, (_, i) => { const t = i * Math.PI / 6, r0 = i % 3 ? 9.8 : 8.6; return fbL("M" + bnF(CX + Math.sin(t) * r0) + " " + bnF(CY - Math.cos(t) * r0) + " L" + bnF(CX + Math.sin(t) * 11) + " " + bnF(CY - Math.cos(t) * 11), "#2A323A", i % 3 ? .6 : 1.1); }).join("") +
+      fbL("M" + CX + " " + CY + " L" + bnF(CX + Math.sin(hr) * 6.2) + " " + bnF(CY - Math.cos(hr) * 6.2), "#14161C", 1.7) + fbL("M" + CX + " " + CY + " L" + bnF(CX + Math.sin(mn) * 9.2) + " " + bnF(CY - Math.cos(mn) * 9.2), "#14161C", 1.1) + fbC(CX, CY, 1.2, "#14161C");
+    /* the board: frame, slate, the tray with chalk and the eraser */
+    const board = fbR(BX - 5, BY - 5, BW + 10, BH + 10, "url(#" + u + "frame)", ' rx="2"') + fbR(BX, BY, BW, BH, "url(#" + u + "slate)") +
+      fbR(BX - 8, BY + BH + 2, BW + 16, 5, "#6A5238") + fbR(BX - 8, BY + BH + 2, BW + 16, 1, "#9A7A54") +
+      fbR(BX + 30, BY + BH - .5, 12, 3, "#F2F0E8", ' rx="1.2"') + fbR(BX + 48, BY + BH, 7, 2.6, "#F2C2C8", ' rx="1.2"') + fbR(BX + 230, BY + BH - 3, 26, 5.4, "#3A3028", ' rx="1"') + fbR(BX + 230, BY + BH - 3, 26, 2.4, "#C9C2B4", ' rx="1"');
+    /* smudges of old lessons */
+    let smudge = ""; for(let i = 0; i < 7; i++) smudge += '<ellipse cx="' + bnF(BX + 20 + rnd() * (BW - 40)) + '" cy="' + bnF(BY + 14 + rnd() * (BH - 28)) + '" rx="' + bnF(16 + rnd() * 26) + '" ry="' + bnF(5 + rnd() * 8) + '" fill="#E8F0E8" opacity=".035"/>';
+    const CH = "#ECF2EA";
+    /* the fire triangle */
+    const T0 = [250, 40], T1 = [214, 104], T2 = [286, 104];
+    const tri = '<path d="M' + T0.join(" ") + ' L' + T1.join(" ") + ' L' + T2.join(" ") + ' Z" fill="none" stroke="' + CH + '" stroke-width="2" stroke-linejoin="round" opacity=".9"/>' +
+      '<path d="M' + (T0[0] + .8) + ' ' + (T0[1] + 1.4) + ' L' + (T1[0] + 1.6) + ' ' + (T1[1] - .6) + '" stroke="' + CH + '" stroke-width=".6" opacity=".4"/>' +
+      bo2Text("HEAT", 213, 68, 5, CH, 1.05, ' opacity=".9"') + bo2Text("OXYGEN", 291, 68, 5, CH, 1.05, ' opacity=".9"') + bo2Text("FUEL", 250, 113, 5, CH, 1.05, ' opacity=".9"') +
+      bo2Text("FIRE TRIANGLE", 250, 29, 4.6, "#FFE9A0", 1, ' opacity=".9"');
+    /* (384.161) the flame in the triangle is its own layer, so it flickers ("Make sure the banners animate well") */
+    const flame = '<path d="M250 98 C240 96 240 86 246 80 C246 85 249 86 250 84 C249 78 252 72 256 70 C255 76 262 80 260 90 C259 95 255 98 250 98 Z" fill="#FF9A4A" opacity=".85"/>' +
+      '<path d="M250 97 C246 95 246 90 249 86 C250 89 252 89 253 87 C255 91 254 96 250 97 Z" fill="#FFE07A" opacity=".9"/>';
+    /* the five classes */
+    const CLY = 52, xs = [336, 364, 392, 420, 448];
+    const hex = (cx, cy, r) => { let d = ""; for(let i = 0; i < 6; i++){ const a = Math.PI / 6 + i * Math.PI / 3; d += (i ? "L" : "M") + bnF(cx + Math.cos(a) * r) + " " + bnF(cy + Math.sin(a) * r) + " "; } return d + "Z"; };
+    const cls = '<path d="M' + xs[0] + ' ' + (CLY - 11) + ' L' + (xs[0] - 11) + ' ' + (CLY + 8) + ' L' + (xs[0] + 11) + ' ' + (CLY + 8) + ' Z" fill="#3FBF6A" opacity=".85"/>' +
+      fbR(xs[1] - 9.5, CLY - 9.5, 19, 19, "#E5443A", ' opacity=".85"') + fbC(xs[2], CLY, 10.5, "#3D7FE0", ' opacity=".85"') +
+      '<path d="' + fbStarPath(xs[3], CLY + 1, 12, .45) + '" fill="#EDC33A" opacity=".9"/>' + '<path d="' + hex(xs[4], CLY, 10.6) + '" fill="#101814" stroke="' + CH + '" stroke-width="1.1" opacity=".95"/>' +
+      bo2Text("A", xs[0], CLY + 1.6, 6, "#FFFFFF", 1.4) + bo2Text("B", xs[1], CLY, 7, "#FFFFFF", 1.4) + bo2Text("C", xs[2], CLY, 7, "#FFFFFF", 1.4) + bo2Text("D", xs[3], CLY + 1, 5.6, "#3A2A08", 1.3) + bo2Text("K", xs[4], CLY, 7, "#FFFFFF", 1.4) +
+      bo2Text("IFC 906", 392, 29, 4.6, "#FFE9A0", 1, ' opacity=".9"');
+    let notes = ""; for(let i = 0; i < 3; i++){ const ny = 78 + i * 9; let d = 'M' + (322 + (i ? 6 : 0)) + ' ' + ny, xx = 0; const len = 80 + rnd() * 34 - i * 14;
+      while(xx < len){ const s = 2 + rnd() * 2.4; d += ' q' + bnF(s / 2) + ' ' + bnF((rnd() < .5 ? -1 : 1) * (1 + rnd() * 1.4)) + ' ' + bnF(s) + ' 0'; xx += s; if(rnd() < .1){ d += ' m3 0'; xx += 3; } }
+      notes += d + ' '; }
+    const chalk = '<path d="' + notes + '" fill="none" stroke="' + CH + '" stroke-width=".8" stroke-linecap="round" opacity=".6"/>' +
+      '<path d="M322 107 L380 107" stroke="#FFE9A0" stroke-width="1" opacity=".7"/>';
+    /* the desks: two dark rows behind, the front desk with the notebook and the hat */
+    const desk = (x, y, w, tone) => '<path d="M' + x + ' ' + y + ' L' + (x + w) + ' ' + y + ' L' + (x + w + 10) + ' ' + (y + 12) + ' L' + (x - 10) + ' ' + (y + 12) + ' Z" fill="' + tone + '"/>' +
+      fbR(x - 10, y + 12, w + 20, 3, "#06080C") + fbR(x - 6, y + 15, 3, 40, "#0A0C12") + fbR(x + w + 3, y + 15, 3, 40, "#0A0C12") +
+      '<path d="M' + x + ' ' + y + ' L' + (x + w) + ' ' + y + '" stroke="#5A6A8A" stroke-width=".8" opacity=".6"/>';
+    const FD = 300;
+    const front = '<path d="M' + FD + ' 150 L480 150 L480 180 L' + (FD - 26) + ' 180 Z" fill="url(#' + u + 'desk)"/><path d="M' + FD + ' 150 L480 150" stroke="#B8C6E6" stroke-width="1" opacity=".55"/>' +
+      /* the notebook open on it, a pencil */
+      '<path d="M318 160 L356 156 L362 172 L320 177 Z" fill="#E8ECF2"/><path d="M356 156 L392 160 L396 176 L362 172 Z" fill="#F4F6FA"/><path d="M356 156 L362 172" stroke="#9AA2B0" stroke-width=".7"/>' +
+      '<path d="M322 163 L354 159.6 M323 166.4 L355 163 M324 169.8 L356 166.4 M362 162 L390 165 M363 165.4 L391 168.4" stroke="#7A8AB0" stroke-width=".5"/>' +
+      '<path d="M326 162.6 q2 -1.4 4 0 t4 0 t4 0 t4 0 M327 166 q2 -1.4 4 0 t4 0 t4 0 M366 163.8 q2 -1.4 4 0 t4 0 t4 0 t4 0" fill="none" stroke="#1A2E6A" stroke-width=".55"/>' +
+      '<path d="M372 176 L404 168" stroke="#E8B830" stroke-width="2.4" stroke-linecap="round"/><path d="M402 168.5 L406.6 167.3" stroke="#F2D0A0" stroke-width="2.4" stroke-linecap="round"/>' +
+      fbGearHat(436, 162, 1.06, { rot: -4 });
     const defs = '<defs>' +
-      bnLin(u + "ceil", [[0, "#1A1E2C"], [1, "#262A3A"]]) +
-      bnLin(u + "wall", [[0, "#1E2236"], [1, "#12141F"]]) +
-      bnLin(u + "night", [[0, "#060A20"], [1, "#1A1E48"]]) +
-      bnRad(u + "mg", [[0, "#E6EDFF", 0.45], [1, "#E6EDFF", 0]]) +
-      bnLin(u + "base", [[0, "#F2F4F8"], [1, "#B4BAC6"]]) +
-      bnLin(u + "cap", [[0, "#FFFFFF"], [1, "#C9CED8"]]) +
-      bnLin(u + "wood", [[0, "#5A3E2C"], [1, "#2E2018"]]) +
-      bnLin(u + "beam", [[0, "#C9D6FF", 0.16], [1, "#C9D6FF", 0]]) +
-      bnRad(u + "led", [[0, "#3BFF8A", 0.95], [0.3, "#3BFF8A", 0.4], [1, "#3BFF8A", 0]]) +
-      bnLin(u + "floor", [[0, "#1A1C28"], [1, "#0C0D14"]]) +
+      bnLin(u + "wall", [[0, "#0E1826"], [1, "#0A111C"]]) + bnLin(u + "sky", [[0, "#050A1E"], [1, "#1C2152"]]) + bnRad(u + "mg", [[0, "#E6EDFF", 0.45], [1, "#E6EDFF", 0]]) +
+      bnLin(u + "slate", [[0, "#22402F"], [1, "#152A1F"]], 0, 0, 1, 1) + bnLin(u + "frame", [[0, "#8A6A44"], [1, "#4E3A24"]]) +
+      bnLin(u + "desk", [[0, "#3A3046"], [1, "#151220"]]) +
+      bnLin(u + "beam", [[0, "#C9D6FF", 0.16], [1, "#C9D6FF", 0]], 0, 0, 1, 1) +
+      bnRad(u + "vig", [[0.55, "#000", 0], [1, "#000", .5]]) +
       '</defs>';
+    let dust = ""; for(let i = 0; i < 22; i++){ const t = rnd(); dust += fbC(60 + t * 200 + (rnd() - .5) * 40, 60 + t * 80 + (rnd() - .5) * 30, .5 + rnd() * .6, "#E6EEFF", ' opacity="' + bnF(.3 + rnd() * .5) + '"'); }
     return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'wall)"/>' +
-          '<path d="M0 0 L480 0 L480 ' + CY0 + ' L0 ' + CY0 + ' Z" fill="url(#' + u + 'ceil)"/><rect x="0" y="' + CY0 + '" width="480" height="3" fill="#2E3246"/>' +
-          '<rect x="0" y="160" width="480" height="20" fill="url(#' + u + 'floor)"/>' + win + city.body + city.win },
-      { svg: stars, cls: "bl-tw", style: "animation-duration:3.6s" },
-      /* the moonlight across the room, under the window's frame and curtains */
-      { svg: '<path d="M' + WX + ' ' + (WY + WH) + ' L' + (WX + WW) + ' ' + (WY + WH) + ' L' + (WX + WW + 110) + ' 180 L' + (WX + 40) + ' 180 Z" fill="url(#' + u + 'beam)"/>', box: [WX, WY + WH, WW + 110, 180 - WY - WH], o: [WX + 66, WY + WH], cls: "bl-breathe", style: "animation-duration:6s" },
-      { svg: frame + stand + clk },
-      { svg: colon, box: [NX + 40, NY - 21, 6, 12], cls: "bl-blink", style: "animation-duration:2s" },
-      { svg: alarm },
-      { svg: '<circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="7" fill="url(#' + u + 'led)"/><circle cx="' + (AX + 38) + '" cy="' + (AY + 3) + '" r="1.5" fill="#B8FFD0"/>',
-        box: [AX + 30, AY - 5, 16, 16], cls: "bl-blink", style: "animation-duration:3.2s" }
+      { svg: defs + fbR(0, 0, 480, 180, "url(#" + u + "wall)") + fbR(0, 0, 480, 3, "#06090F") + win + clock + board + smudge + tri + cls + chalk +
+          desk(40, 132, 92, "#1C1A28") + desk(170, 136, 96, "#1E1C2C") },
+      { svg: wstars, cls: "bl-tw", style: "animation-duration:3.6s" },
+      { svg: '<path d="M' + (WX + 2) + ' ' + (WY + 36) + ' L' + (WX + WW - 2) + ' ' + (WY + 36) + ' L330 180 L130 180 Z" fill="url(#' + u + 'beam)"/>', box: [WX, WY + 34, 320, 180 - WY - 34], o: [WX + WW / 2, WY + 36], cls: "bl-breathe", style: "animation-duration:6s" },
+      { svg: dust, box: [20, 30, 300, 150], cls: "bl-mote", style: "animation-duration:6s" },
+      { svg: front },
+      /* (384.161) the triangle's fire, alive: its warm glow flickering like firelight, the flame dancing on its base */
+      { svg: '<defs><radialGradient id="' + u + 'tglow"><stop offset="0" stop-color="#FFB45A" stop-opacity=".6"/><stop offset=".45" stop-color="#FF8A3A" stop-opacity=".24"/><stop offset="1" stop-color="#FF8A3A" stop-opacity="0"/></radialGradient></defs>' +
+          '<circle cx="250" cy="82" r="54" fill="url(#' + u + 'tglow)"/>', box: [196, 28, 108, 108], o: [250, 82], cls: "bl-flick", style: "animation-duration:1.9s" },
+      { svg: flame, box: [236, 66, 28, 34], vb: [236, 66, 28, 34], o: [250, 98], cls: "bl-flame", style: "animation-duration:.8s" },
+      { svg: '<path d="M' + CX + ' ' + (CY + 2) + ' L' + CX + ' ' + (CY - 10.4) + '" stroke="#C0201A" stroke-width=".8" stroke-linecap="round"/><circle cx="' + CX + '" cy="' + CY + '" r="1.2" fill="#C0201A"/>', box: [CX - 14, CY - 14, 28, 28], vb: [CX - 14, CY - 14, 28, 28], o: [CX, CY], cls: "bl-sec", style: "animation-delay:-31s;opacity:0" },
+      fcmSpark(T0[0], T0[1] - 1, 6, "#FFF4C0", 3.6, .8),
+      fcmSpark(xs[3] + 4, CLY - 6, 5, "#FFF4C0", 4.4, 2.6),
+      { svg: '<circle cx="' + (WX + 78) + '" cy="' + (WY + 54) + '" r="22" fill="url(#' + u + 'mg)"/>', box: [WX + 56, WY + 32, 44, 44], o: [WX + 78, WY + 54], cls: "bl-breathe", style: "animation-duration:5s" },
+      { svg: '<rect width="480" height="180" fill="url(#' + u + 'vig)"/>' }
     ];
   },
-  /* HIGH-RISE - After Dark's third rung (25 hundos between 8 PM and midnight). A tower downtown at midnight and, on the wall in front, the
-     building's fire department connection: the brass siamese with its two capped inlets on their chains, the red FDC plate over it,
-     a wall light on it - what an inspector checks, not a truck. Moving: the tower's beacon blinks, its windows flicker, the stars
-     twinkle, the wall light breathes. */
+  /* (384.161) HELISTOP replaces High-Rise ("The helipad one is cool"; option round 2) - 5. HELISTOP - the top of the tower at midnight (IFC chapter 20 covers rooftop helistops): the pad's gold aiming circle and white
+     H, its ring of gold edge lights, the windsock on the parapet, the whole city lit far below to the horizon, the moon. The top of
+     the building is the achievement. Moving: the edge lights run round the pad, the windsock stirs, the city glitters, stars twinkle. */
   late25(u){
-    const rnd = bnRand(5125);
-    const st = bnStarsSplit(rnd, 60, 70);
-    const far = fbBuildings(rnd, 150, "#141A3A", "#FFD9A0", 150, 490, 30, 70, .2);
-    /* the tower */
-    const TX = 300, TW = 70, TT = 18;
-    let tw = "", twLit = "";
-    for(let y = TT + 10; y < 148; y += 6) for(let x = TX + 5; x < TX + TW - 5; x += 7){
-      const r = rnd();
-      if(r < .22) twLit += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#FFE3A8" opacity="' + bnF(.6 + rnd() * .4) + '"/>';
-      else tw += '<rect x="' + x + '" y="' + y + '" width="4.4" height="3.2" fill="#2A3460" opacity=".7"/>';
+    const rnd = bnRand(25702);
+    const st = bnStarsSplit(rnd, 60, 72);
+    const HZ = 84, PAR = 106;                     /* the horizon, the parapet's top */
+    /* the city below: rows of lights that spread out as they come nearer */
+    let cityA = "", cityB = "";
+    for(let r = 0; r < 14; r++){
+      const t = r / 13, y = HZ + 2 + Math.pow(t, 1.5) * (PAR - HZ - 2), gap = 3 + t * 9, sz = .45 + t * .9;
+      for(let x = rnd() * gap; x < 480; x += gap * (.6 + rnd() * .8)){
+        if(rnd() < .55){ const c = fbC(x, y + (rnd() - .5) * 1.4, sz, ["#FFD9A0", "#FFE9C8", "#FFB860", "#CFE0FF"][Math.floor(rnd() * 4)], ' opacity="' + bnF(.5 + rnd() * .5) + '"'); if(rnd() < .3) cityB += c; else cityA += c; }
+      }
     }
-    const tower = '<path d="M' + TX + ' 152 L' + TX + ' ' + (TT + 6) + ' L' + (TX + 8) + ' ' + TT + ' L' + (TX + TW - 8) + ' ' + TT + ' L' + (TX + TW) + ' ' + (TT + 6) + ' L' + (TX + TW) + ' 152 Z" fill="url(#' + u + 'tw)"/>' +
-      '<rect x="' + (TX + TW / 2 - .7) + '" y="' + (TT - 14) + '" width="1.4" height="14" fill="#1A2040"/>' + tw;
-    /* the wall in front: brick, the FDC plate, the siamese, the wall light */
-    const WX = 150;
-    let bricks = "";
-    for(let y = 80; y < 180; y += 6) for(let x = ((y / 6) % 2 ? -8 : -2); x < WX; x += 14)
-      bricks += '<rect x="' + x + '" y="' + y + '" width="13" height="5" fill="#7A3028" opacity="' + bnF(.55 + rnd() * .35) + '"/>';
-    const FX = 78, FY = 128;
-    const cap = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="url(#' + u + 'brass)"/><circle cx="' + x + '" cy="' + y + '" r="6.2" fill="none" stroke="#7A5A1A" stroke-width="1.2"/>' +
-      [0, 1, 2, 3, 4, 5].map(k => { const a = k * Math.PI / 3; return '<circle cx="' + bnF(x + Math.cos(a) * 7.6) + '" cy="' + bnF(y + Math.sin(a) * 7.6) + '" r="1" fill="#6A4A10"/>'; }).join("") +
-      '<circle cx="' + (x - 2.4) + '" cy="' + (y - 2.6) + '" r="2.2" fill="#FFF1C2" opacity=".6"/>';
-    const fdc = '<rect x="' + (FX - 30) + '" y="' + (FY - 50) + '" width="60" height="20" rx="2" fill="#D7262E"/>' + fbText("FDC", FX, FY - 40, 10, "#FFFFFF", 2) +
-      '<path d="M' + (FX - 6) + ' ' + (FY + 22) + ' L' + (FX - 6) + ' ' + (FY + 6) + ' L' + (FX - 18) + ' ' + (FY - 4) + ' L' + (FX - 12) + ' ' + (FY - 12) + ' L' + FX + ' ' + (FY - 2) +
-        ' L' + (FX + 12) + ' ' + (FY - 12) + ' L' + (FX + 18) + ' ' + (FY - 4) + ' L' + (FX + 6) + ' ' + (FY + 6) + ' L' + (FX + 6) + ' ' + (FY + 22) + ' Z" fill="url(#' + u + 'brass)"/>' +
-      '<rect x="' + (FX - 10) + '" y="' + (FY + 18) + '" width="20" height="6" fill="#8A6A2A"/>' +
-      cap(FX - 17, FY - 10) + cap(FX + 17, FY - 10) +
-      '<path d="M' + (FX - 17) + ' ' + (FY - 1) + ' q-2 10 4 14 M' + (FX + 17) + ' ' + (FY - 1) + ' q2 10 -4 14" stroke="#B8A070" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>';
-    const lamp = '<rect x="' + (FX - 6) + '" y="' + (FY - 76) + '" width="12" height="7" rx="1.5" fill="#20242C"/><rect x="' + (FX - 4.5) + '" y="' + (FY - 70) + '" width="9" height="2.4" fill="#FFE3A0"/>';
+    /* towers at the horizon, a few taller than the rest */
+    const far = fbBuildings(rnd, HZ + 4, "#0E1438", "#FFD9A0", -10, 490, 4, 22, .25);
+    let tall = "", tallW = "";
+    [[34, 18, 40], [70, 14, 28], [196, 12, 22], [404, 16, 34], [446, 12, 24]].forEach(([x, w, h]) => {
+      tall += fbR(x, HZ - h, w, h + 4, "#141B44");
+      for(let yy = HZ - h + 4; yy < HZ; yy += 5) for(let xx = x + 2; xx < x + w - 3; xx += 4) if(rnd() < .35) tallW += fbR(xx, yy, 2, 2.4, "#FFE3A8", ' opacity=".8"');
+    });
+    /* the roof: the parapet, the deck, the pad */
+    const PX = 316, PY = 139, PRX = 128, PRY = 31;
+    const E = (rx, ry, th) => [PX + rx * Math.cos(th), PY + ry * Math.sin(th)];
+    const n = 20;
+    let lightsA = "", lightsB = "", lightBase = "";
+    for(let i = 0; i < n; i++){ const p = E(PRX + 8, PRY + 3.2, i / n * Math.PI * 2);
+      lightBase += fbC(p[0], p[1] + .8, 1.8, "#2A2E38") + fbC(p[0], p[1], 1.3, "#FFD25A");
+      const g = '<circle cx="' + bnF(p[0]) + '" cy="' + bnF(p[1]) + '" r="' + bnF(4.4 + (p[1] - PY + PRY) / (2 * PRY) * 3) + '" fill="url(#' + u + 'lamp)"/>';
+      if(i % 2) lightsB += g; else lightsA += g; }
+    const H = '<g transform="translate(' + PX + ' ' + PY + ') scale(1 ' + bnF(PRY / PRX) + ')">' +
+      '<circle r="' + (PRX - 6) + '" fill="url(#' + u + 'pad)"/><circle r="' + (PRX - 10) + '" fill="none" stroke="#E8ECF2" stroke-width="3" opacity=".85"/>' +
+      '<circle r="66" fill="none" stroke="url(#' + u + 'gold)" stroke-width="10"/>' +
+      '<path d="M-26 -40 L-12 -40 L-12 -8 L12 -8 L12 -40 L26 -40 L26 40 L12 40 L12 8 L-12 8 L-12 40 L-26 40 Z" fill="#F4F6FA"/></g>';
+    /* the windsock on its mast at the parapet's corner */
+    const WX = 452, WY = 60;
+    const sock = '<path d="M' + WX + ' ' + (WY + 1) + ' L' + (WX - 40) + ' ' + (WY + 5) + ' L' + (WX - 40) + ' ' + (WY + 11) + ' L' + WX + ' ' + (WY + 15) + ' Z" fill="url(#' + u + 'sock)"/>' +
+      [0, 1, 2, 3].map(i => { const x0 = WX - 10 * i - 5, x1 = x0 - 5; const ins = (xx) => 1 + (WX - xx) / 40 * 4; return '<path d="M' + x0 + ' ' + bnF(WY + ins(x0)) + ' L' + x1 + ' ' + bnF(WY + ins(x1)) + ' L' + x1 + ' ' + bnF(WY + 16 - ins(x1)) + ' L' + x0 + ' ' + bnF(WY + 16 - ins(x0)) + ' Z" fill="#FFFFFF" opacity=".92"/>'; }).join("") +
+      '<ellipse cx="' + WX + '" cy="' + (WY + 8) + '" rx="1.6" ry="7.4" fill="none" stroke="#C9CED6" stroke-width="1"/>';
     const defs = '<defs>' +
-      bnLin(u + "sky", [[0, "#03040E"], [0.6, "#101438"], [1, "#2A2050"]]) +
-      bnLin(u + "tw", [[0, "#1C2450"], [1, "#0E1230"]], 0, 0, 1, 0) +
-      bnLin(u + "brick", [[0, "#3A1612"], [1, "#24100C"]]) +
-      bnLin(u + "brass", [[0, "#FFE08A"], [0.5, "#D9A43A"], [1, "#8A6420"]], 0, 0, 1, 1) +
-      bnRad(u + "pool", [[0, "#FFE3A0", 0.55], [0.5, "#FFE3A0", 0.18], [1, "#FFE3A0", 0]]) +
-      bnRad(u + "red", [[0, "#FF3B3B", 0.8], [1, "#FF3B3B", 0]]) +
-      bnLin(u + "walk", [[0, "#2A2A34"], [1, "#0E0E14"]]) +
+      bnLin(u + "sky", [[0, "#02040E"], [0.6, "#0E1438"], [1, "#2E2458"]]) +
+      bnLin(u + "haze", [[0, "#FFB860", 0], [0.5, "#FFB860", 0.12], [1, "#FFB860", 0.02]]) +
+      bnLin(u + "deck", [[0, "#22262F"], [1, "#0C0D12"]]) +
+      bnRad(u + "pad", [[0, "#3A3F4A"], [1, "#22262E"]]) +
+      bnLin(u + "gold", [[0, "#FFF0B0"], [0.5, "#F2C14E"], [1, "#C8902A"]], 0, 0, 1, 1) +
+      bnRad(u + "lamp", [[0, "#FFE28A", 0.95], [0.35, "#FFD25A", 0.45], [1, "#FFD25A", 0]]) +
+      bnRad(u + "padglow", [[0, "#FFD27A", 0.22], [1, "#FFD27A", 0]]) +
+      bnLin(u + "sock", [[0, "#FF6A2A"], [1, "#E04A10"]]) +
+      bnRad(u + "mg", [[0, "#E6EDFF", 0.4], [1, "#E6EDFF", 0]]) +
+      bnRad(u + "vig", [[0.6, "#000", 0], [1, "#000", .45]]) +
       '</defs>';
     return [
-      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' + st.still + '<circle cx="430" cy="34" r="11" fill="#FFFDF2"/><circle cx="435" cy="31" r="10" fill="#101438"/>' },
+      { svg: defs + fbR(0, 0, 480, 180, "url(#" + u + "sky)") + st.still + fbC(96, 34, 10, "#FFFDF2") + fbC(96, 34, 28, "url(#" + u + "mg)") +
+          fbR(0, HZ - 14, 480, 30, "url(#" + u + "haze)") + tall + tallW + far.body + far.win + fbR(0, HZ + 3, 480, PAR - HZ - 3, "#070A1C") + cityA },
       { svg: st.a, cls: "bl-tw", style: "animation-duration:3.4s" },
-      { svg: far.body + far.win },
-      { svg: tower },
-      { svg: twLit, cls: "bl-tw", style: "animation-duration:6s" },
-      { svg: '<circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="6" fill="url(#' + u + 'red)"/><circle cx="' + (TX + TW / 2) + '" cy="' + (TT - 14) + '" r="1.6" fill="#FF6A6A"/>',
-        box: [TX + TW / 2 - 7, TT - 21, 14, 14], cls: "bl-blink", style: "animation-duration:2.2s" },
-      { svg: '<rect x="-10" y="152" width="500" height="28" fill="url(#' + u + 'walk)"/>' +
-          '<path d="M-10 72 L' + WX + ' 72 L' + WX + ' 180 L-10 180 Z" fill="url(#' + u + 'brick)"/>' + bricks +
-          '<rect x="' + WX + '" y="72" width="3" height="108" fill="#14080A"/>' + fdc + lamp },
-      { svg: '<ellipse cx="' + FX + '" cy="' + (FY - 30) + '" rx="62" ry="60" fill="url(#' + u + 'pool)"/>', box: [FX - 62, FY - 90, 124, 120], o: [FX, FY - 68], cls: "bl-breathe", style: "animation-duration:5s" }
+      { svg: cityB, cls: "bl-tw", style: "animation-duration:2.6s" },
+      { svg: fbR(0, PAR, 480, 182 - PAR, "url(#" + u + "deck)") + fbR(0, PAR - 5, 480, 6, "#1A1D26") + fbR(0, PAR - 5, 480, 1, "#4A5270") +
+          /* the guard rail along the parapet */
+          '<path d="M0 ' + (PAR - 14) + ' L480 ' + (PAR - 14) + '" stroke="#3A4054" stroke-width="1.6"/>' + Array.from({ length: 13 }, (_, i) => fbR(i * 40 + 6, PAR - 14, 2, 10, "#2A3044")).join("") +
+          fbR(WX - 1, WY, 2.2, PAR - WY - 4, "#C9CED6") + fbR(WX - 4, PAR - 6, 8, 3, "#3A4054") + fbC(WX, WY - 2, 1.6, "#FF3B3B") },
+      /* (384.161) the pad's gold glow breathes ("Make sure the banners animate well"); the H and the lights' fittings ride above it, still */
+      { svg: '<ellipse cx="' + PX + '" cy="' + PY + '" rx="' + (PRX + 40) + '" ry="' + (PRY + 14) + '" fill="url(#' + u + 'padglow)"/>',
+        box: [PX - PRX - 40, PY - PRY - 14, (PRX + 40) * 2, (PRY + 14) * 2], vb: [PX - PRX - 40, PY - PRY - 14, (PRX + 40) * 2, (PRY + 14) * 2], o: [PX, PY], cls: "bl-breathe", style: "animation-duration:2.4s" },
+      { svg: H + lightBase },
+      { svg: lightsA, box: [PX - PRX - 16, PY - PRY - 12, (PRX + 16) * 2, (PRY + 12) * 2], vb: [PX - PRX - 16, PY - PRY - 12, (PRX + 16) * 2, (PRY + 12) * 2], cls: "bl-blink", style: "animation-duration:1.2s" },
+      { svg: lightsB, box: [PX - PRX - 16, PY - PRY - 12, (PRX + 16) * 2, (PRY + 12) * 2], vb: [PX - PRX - 16, PY - PRY - 12, (PRX + 16) * 2, (PRY + 12) * 2], cls: "bl-blink", style: "animation-duration:1.2s;animation-delay:-.6s" },
+      { svg: sock, box: [WX - 42, WY - 1, 46, 18], o: [WX, WY + 8], cls: "bl-sway", style: "animation-duration:3.2s" },
+      fcmSpark(PX + 60, PY - 12, 7, "#FFF4C0", 3.4, .6),
+      { svg: '<rect width="480" height="180" fill="url(#' + u + 'vig)"/>' }
     ];
   },
   /* MASTER KEY - Right Answers' third rung in Fire Code (25,000 right). (384.157) Madison: "I don't like the new 'fire marshal' banner at all.
@@ -46319,59 +46407,79 @@ const IFC_BANNER_ART = {
       { svg: pines(-10, 490, 150, 22, 40, "#10142E") },
       { svg: legs + cab },
       { svg: '<circle cx="' + LX + '" cy="51" r="26" fill="url(#' + u + 'cab)"/>', box: [LX - 26, 25, 52, 52], o: [LX, 51], cls: "bl-breathe", style: "animation-duration:4s" },
+      /* (384.161) the red warning light on the cab roof's eave, blinking ("Make sure the banners animate well") */
+      { svg: '<circle cx="' + (LX - 17) + '" cy="43.4" r="3.2" fill="#FF3B30" opacity=".28"/><circle cx="' + (LX - 17) + '" cy="43.4" r="1.1" fill="#FF5A4E"/>',
+        box: [LX - 21, 39.4, 8, 8], vb: [LX - 21, 39.4, 8, 8], cls: "bl-blink", style: "animation-duration:2s" },
       { svg: '<circle cx="' + LX + '" cy="' + (LY - 12) + '" r="22" fill="url(#' + u + 'lamp)"/>', box: [LX - 22, LY - 34, 44, 44], o: [LX, LY - 12], cls: "bl-beaconflash", style: "opacity:.5;animation-duration:8s" },
       { svg: pines(-20, 500, 186, 34, 64, "#070914") }
     ];
   },
-  /* MORNING ROUNDS - Daily Questions' second rung (30 daily questions right): a month of mornings out on the job. A downtown street at
-     sunrise, the buildings catching the light, and in front the hydrant on the corner - red, its chrome bonnet and caps, its chains -
-     the first thing on the rounds. Moving: the sun's light breathes and its rays turn, the birds cross, the clouds slide. */
+  /* (384.161) MORNING ROUNDS, redrawn ("Morning rounds is cool": the option of that name, 2) - MR option 2, MORNING ROUNDS - the rounds themselves: first thing, an inspector in his hat and vest on the sidewalk of a row of
+     shops, the board on his arm, the sun just up at the end of the street and raking gold along the fronts (the diner still in
+     shadow, the café's window lit, its extinguisher by the door), the street lamp not off yet, his long shadow on the walk.
+     Moving: the sun's light breathes, the lamp glows, a glint crosses the café's window, birds cross the sky. */
   daily30(u){
-    const rnd = bnRand(5130);
-    const SX = 330, SY = 74, GY = 150;
-    let rays = "";
-    for(let i = 0; i < 14; i++){
-      const a = i * Math.PI / 7, a2 = a + .09;
-      rays += '<path d="M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 240) + ' ' + bnF(SY + Math.sin(a) * 240) + ' L' + bnF(SX + Math.cos(a2) * 240) + ' ' + bnF(SY + Math.sin(a2) * 240) + ' Z" fill="#FFE7B0" opacity=".09"/>';
-    }
-    const cloud = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="-8" cy="-4" rx="12" ry="6" fill="url(#' + u + 'cl)"/><ellipse cx="8" cy="-5" rx="14" ry="7" fill="url(#' + u + 'cl)"/></g>';
-    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#3A2A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
-    const far = fbBuildings(rnd, GY - 18, "#7A5A8E", "#FFE0A8", 150, 490, 24, 62, .25);
-    const near = fbBuildings(rnd, GY, "#3A2E48", "#FFD08A", 170, 490, 20, 46, .3);
-    /* the hydrant, in front on the left */
-    const HX = 88, HY = GY + 14;
-    const hyd = '<ellipse cx="' + HX + '" cy="' + (HY + 2) + '" rx="30" ry="5" fill="#000" opacity=".3"/>' +
-      '<rect x="' + (HX - 22) + '" y="' + (HY - 8) + '" width="44" height="8" rx="2" fill="url(#' + u + 'red)"/>' +
-      '<path d="M' + (HX - 16) + ' ' + (HY - 8) + ' L' + (HX - 14) + ' ' + (HY - 62) + ' L' + (HX + 14) + ' ' + (HY - 62) + ' L' + (HX + 16) + ' ' + (HY - 8) + ' Z" fill="url(#' + u + 'red)"/>' +
-      '<rect x="' + (HX - 19) + '" y="' + (HY - 66) + '" width="38" height="7" rx="2" fill="url(#' + u + 'red)"/>' +
-      '<path d="M' + (HX - 16) + ' ' + (HY - 66) + ' Q' + HX + ' ' + (HY - 92) + ' ' + (HX + 16) + ' ' + (HY - 66) + ' Z" fill="url(#' + u + 'chrome)"/>' +
-      '<rect x="' + (HX - 3) + '" y="' + (HY - 90) + '" width="6" height="6" fill="url(#' + u + 'chrome)"/>' +
-      /* the side nozzles and the pumper nozzle, capped, on chains */
-      '<rect x="' + (HX - 28) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX - 32) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
-      '<rect x="' + (HX + 14) + '" y="' + (HY - 46) + '" width="14" height="10" rx="2" fill="url(#' + u + 'red)"/><rect x="' + (HX + 27) + '" y="' + (HY - 47) + '" width="5" height="12" rx="1" fill="url(#' + u + 'chrome)"/>' +
-      '<circle cx="' + HX + '" cy="' + (HY - 34) + '" r="9" fill="url(#' + u + 'chrome)"/><circle cx="' + HX + '" cy="' + (HY - 34) + '" r="5" fill="none" stroke="#8A929E" stroke-width="1.2"/>' +
-      '<path d="M' + (HX - 30) + ' ' + (HY - 35) + ' q2 8 10 9 M' + (HX + 30) + ' ' + (HY - 35) + ' q-2 8 -10 9" stroke="#C9CED6" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/>' +
-      '';
-    const lampPost = '<rect x="430" y="' + (GY - 62) + '" width="2.6" height="62" fill="#2A2234"/><path d="M431 ' + (GY - 62) + ' q10 -4 16 2" stroke="#2A2234" stroke-width="2.4" fill="none"/><rect x="443" y="' + (GY - 61) + '" width="8" height="4" rx="1" fill="#2A2234"/>';
+    const rnd = bnRand(30002);
+    const SX = 446, SY = 118, SW = 158, OPEN = 396;          /* the sun; the sidewalk's back edge; where the row of shops ends */
+    /* one shop front: brick or stucco, upper windows, a sign, an awning, the shop window and door */
+    const shop = (x0, x1, top, wall, sign, awn, lit, sdx) => {
+      const w = x1 - x0, mid = (x0 + x1) / 2 + (sdx || 0);
+      let s = '<rect x="' + x0 + '" y="' + top + '" width="' + w + '" height="' + (SW - top) + '" fill="' + wall + '"/>' +
+        '<rect x="' + (x0 - 2) + '" y="' + top + '" width="' + (w + 4) + '" height="5" fill="#000" opacity=".3"/>';
+      for(let x = x0 + 12; x < x1 - 18; x += 30) s += '<rect x="' + x + '" y="' + (top + 14) + '" width="18" height="26" fill="' + (lit && rnd() < .5 ? "url(#" + u + "up)" : "#1C1828") + '" stroke="#120E1A" stroke-width="1.2"/><rect x="' + (x - 2) + '" y="' + (top + 40) + '" width="22" height="2.4" fill="#000" opacity=".25"/>';
+      s += '<rect x="' + (mid - 26) + '" y="78" width="52" height="11" rx="1.4" fill="#16121E"/>' + fbText(sign, mid, 83.5, 6, lit ? "#FFD58A" : "#B8A890", 1.1);
+      /* the awning: scalloped stripes */
+      let awnD = "";
+      for(let x = x0 + 4, k = 0; x < x1 - 4; x += 8, k++) awnD += '<path d="M' + x + ' 92 L' + Math.min(x + 8, x1 - 4) + ' 92 L' + Math.min(x + 8, x1 - 4) + ' 102 Q' + bnF(Math.min(x + 4, x1 - 6)) + ' 106 ' + x + ' 102 Z" fill="' + awn[k % 2] + '"/>';
+      s += awnD + '<rect x="' + (x0 + 4) + '" y="90" width="' + (w - 8) + '" height="2.4" fill="#000" opacity=".35"/>';
+      /* the window and the door */
+      s += '<rect x="' + (x0 + 8) + '" y="110" width="' + (w - 46) + '" height="40" fill="url(#' + u + (lit ? "glassL" : "glass") + ')" stroke="#120E1A" stroke-width="1.6"/>' +
+        '<rect x="' + (x1 - 32) + '" y="108" width="22" height="' + (SW - 108) + '" fill="url(#' + u + (lit ? "glassL" : "glass") + ')" stroke="#120E1A" stroke-width="1.6"/><circle cx="' + (x1 - 14) + '" cy="132" r="1.2" fill="#E8C070"/>' +
+        '<rect x="' + (x0 + 6) + '" y="150" width="' + (w - 42) + '" height="3" fill="#000" opacity=".3"/>';
+      return s;
+    };
+    const fronts = shop(-10, 128, 30, "#3E2A32", "DINER", ["#7A2A30", "#B8A898"], false) +
+      shop(128, 262, 20, "#4E4458", "HOTEL", ["#2A3A6A", "#9AA0B8"], false) +
+      shop(262, OPEN, 26, "#6A3E34", "CAFE", ["#1E2C5C", "#E8B84A"], true, 22);
+    /* the extinguisher on the café's wall by its door, in its bracket, the tag on it */
+    const ext = '<rect x="' + (OPEN - 46) + '" y="122" width="5.4" height="15" rx="2.4" fill="#D7262E" stroke="#5A0A0C" stroke-width=".6"/><rect x="' + (OPEN - 45.4) + '" y="119.4" width="4.2" height="3" fill="#1A1A1E"/>' +
+      '<path d="M' + (OPEN - 41) + ' 121 q3 1 2.6 6" stroke="#1A1A1E" stroke-width=".9" fill="none"/><rect x="' + (OPEN - 47) + '" y="131" width="7.4" height="1.6" fill="#8A929E"/><rect x="' + (OPEN - 44.4) + '" y="126" width="2.4" height="3" fill="#F4EEE6"/>';
+    /* the sunlight raking along the fronts from the open end: brighter towards it */
+    const rake = '<rect x="-10" y="0" width="' + (OPEN + 10) + '" height="' + SW + '" fill="url(#' + u + 'rake)"/>';
+    const lamp = '<rect x="' + (OPEN + 8) + '" y="64" width="3" height="' + (176 - 64) + '" fill="#1A1622"/><path d="M' + (OPEN + 9.5) + ' 66 q-2 -8 -10 -8" stroke="#1A1622" stroke-width="2.4" fill="none"/>' +
+      '<path d="M' + (OPEN - 6) + ' 58 L' + (OPEN + 2) + ' 58 L' + (OPEN + 4) + ' 64 L' + (OPEN - 8) + ' 64 Z" fill="#1A1622"/><ellipse cx="' + (OPEN - 2) + '" cy="64.6" rx="5" ry="1.6" fill="#FFE8B0"/>';
+    const OX = 298, OY = 172;
+    const man = fbOfficer(OX, OY, .9, { pose: "clip", gun: true, lit: 1, rim: "#FFD08A", skin: "#B07A54", skinD: "#7A4E32" });
+    const shadow = '<path d="M' + (OX - 8) + ' ' + OY + ' L' + (OX + 10) + ' ' + OY + ' L' + (OX - 120) + ' ' + (OY - 7) + ' L' + (OX - 150) + ' ' + (OY - 9) + ' L' + (OX - 140) + ' ' + (OY - 3) + ' Z" fill="#0A0812" opacity=".45"/>';
+    const bird = (x, y, s) => '<path d="M' + x + ' ' + y + ' q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0 q' + bnF(3 * s) + ' ' + bnF(-3 * s) + ' ' + bnF(6 * s) + ' 0" stroke="#2A2040" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
     const defs = '<defs>' +
-      bnLin(u + "sky", [[0, "#24306E"], [0.35, "#6A5A9E"], [0.62, "#E5867A"], [0.82, "#FFB27A"], [1, "#FFD99A"]]) +
-      bnRad(u + "sun", [[0, "#FFFBEA"], [0.6, "#FFE9A8"], [1, "#FFD27A"]]) +
-      bnRad(u + "halo", [[0, "#FFF3C4", 0.75], [0.3, "#FFD08A", 0.35], [1, "#FFB27A", 0]]) +
-      bnRad(u + "cl", [[0, "#FFD6C2", 0.85], [1, "#F2A0A0", 0.1]]) +
-      bnLin(u + "red", [[0, "#FF5A4A"], [0.55, "#D7262E"], [1, "#7A0E14"]], 0, 0, 1, 0) +
-      bnLin(u + "chrome", [[0, "#FFFFFF"], [0.5, "#C9CED6"], [1, "#7A828E"]], 0, 0, 1, 0) +
-      bnLin(u + "walk", [[0, "#B49A9A"], [1, "#5A4A52"]]) +
+      bnLin(u + "sky", [[0, "#26306E"], [0.4, "#7A5A9A"], [0.7, "#F29A7A"], [1, "#FFD99A"]]) +
+      bnRad(u + "sun", [[0, "#FFFCEE"], [0.6, "#FFEAB0"], [1, "#FFCF7A"]]) +
+      bnRad(u + "halo", [[0, "#FFF3C4", 0.85], [0.3, "#FFD08A", 0.4], [1, "#FFB27A", 0]]) +
+      bnLin(u + "rake", [[0, "#000", 0.38], [0.45, "#FF9A5A", 0], [0.8, "#FFB070", 0.12], [1, "#FFD08A", 0.3]], 0, 0, 1, 0) +
+      bnLin(u + "glass", [[0, "#3A3A5E"], [0.5, "#2A2840"], [1, "#16141E"]], 0, 0, 1, 1) +
+      bnLin(u + "glassL", [[0, "#FFE2A8"], [0.5, "#E8A05A"], [1, "#7A4A2A"]], 0, 0, 1, 1) +
+      bnLin(u + "up", [[0, "#FFE2A8"], [1, "#C8804A"]]) +
+      bnLin(u + "walk", [[0, "#B8988A"], [0.5, "#7A6070"], [1, "#3A2E3E"]]) +
+      bnLin(u + "glare", [[0, "#FFD99A", 0], [1, "#FFD99A", 0.4]], 0, 0, 1, 0) +
+      bnLin(u + "swell", [[0, "#FFB070", 0], [0.55, "#FFB070", 0.05], [1, "#FFD08A", 0.3]], 0, 0, 1, 0) +
+      bnRad(u + "lampg", [[0, "#FFE8B0", 0.6], [1, "#FFE8B0", 0]]) +
       '</defs>';
     return [
       { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'sky)"/>' },
-      { svg: rays, box: [SX - 240, SY - 240, 480, 480], vb: [SX - 240, SY - 240, 480, 480], o: [SX, SY], cls: "bl-spin", style: "animation-duration:140s" },
-      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="80" fill="url(#' + u + 'halo)"/>', box: [SX - 80, SY - 80, 160, 160], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
-      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="20" fill="url(#' + u + 'sun)"/>' },
-      { svg: cloud(60, 34, 1.1) + cloud(260, 24, .8) + cloud(420, 40, 1) + cloud(540, 34, 1.1) + cloud(740, 24, .8) + cloud(900, 40, 1), box: [0, 0, 960, 180], vb: [0, 0, 960, 180], cls: "bl-slide", style: "animation-duration:120s" },
-      { svg: far.body + far.win },
-      { svg: near.body + near.win + lampPost },
-      { svg: '<rect x="-10" y="' + GY + '" width="500" height="30" fill="url(#' + u + 'walk)"/><rect x="-10" y="' + GY + '" width="500" height="1.4" fill="#FFE3B8" opacity=".6"/>' + hyd },
-      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 50, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:30s;animation-delay:-8s" }
+      { svg: '<path d="' + (() => { let d = ""; for(let i = 0; i < 14; i++){ const a = i * Math.PI / 7, a2 = a + .1; d += 'M' + SX + ' ' + SY + ' L' + bnF(SX + Math.cos(a) * 200) + ' ' + bnF(SY + Math.sin(a) * 200) + ' L' + bnF(SX + Math.cos(a2) * 200) + ' ' + bnF(SY + Math.sin(a2) * 200) + ' Z '; } return d; })() + '" fill="#FFE7B0" opacity=".14"/>',
+        box: [SX - 200, SY - 200, 400, 400], vb: [SX - 200, SY - 200, 400, 400], o: [SX, SY], cls: "bl-spin", style: "animation-duration:60s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="110" fill="url(#' + u + 'halo)"/>', box: [SX - 110, SY - 110, 220, 220], o: [SX, SY], cls: "bl-breathe", style: "animation-duration:5.5s" },
+      { svg: '<circle cx="' + SX + '" cy="' + SY + '" r="15" fill="url(#' + u + 'sun)"/><path d="M' + OPEN + ' 150 L490 146 L490 ' + SW + ' L' + OPEN + ' ' + SW + ' Z" fill="#2A2038" opacity=".7"/>' },
+      { svg: fronts + ext + rake + '<rect x="-10" y="' + SW + '" width="500" height="' + (180 - SW) + '" fill="url(#' + u + 'walk)"/>' +
+          '<rect x="-10" y="' + SW + '" width="500" height="' + (180 - SW) + '" fill="url(#' + u + 'glare)"/><path d="M-10 ' + SW + ' L490 ' + SW + '" stroke="#FFE3B8" stroke-width="1" opacity=".5"/>' +
+          '<path d="M-10 177 L490 177" stroke="#2A2030" stroke-width="2"/>' + lamp + shadow },
+      { svg: '<circle cx="' + (OPEN - 2) + '" cy="66" r="16" fill="url(#' + u + 'lampg)"/>', box: [OPEN - 18, 50, 32, 32], o: [OPEN - 2, 66], cls: "bl-glow", style: "animation-duration:2.6s" },
+      { svg: '<path d="M-10 0 L' + OPEN + ' 0 L' + OPEN + ' ' + SW + ' L-10 ' + SW + ' Z" fill="url(#' + u + 'swell)"/>', box: [-10, 0, OPEN + 10, SW], cls: "bl-glow", style: "animation-duration:3.2s" },
+      fcmGlint(u, "wg", [270, 110, 92, 40], "#FFFFFF", .5, 4.2, .8),
+      { svg: man.svg },
+      { svg: bird(0, 8, 1) + bird(12, 3, .8) + bird(22, 10, .9), box: [470, 6, 34, 16], vb: [0, 0, 34, 16], cls: "bl-fly", style: "animation-duration:26s;animation-delay:-6s" },
+      fcmSpark(OX + 9, OY - 64, 4, "#FFFFFF", 3, .5), fcmSpark(OPEN - 2, 64, 4.5, "#FFFFFF", 2.8, 1.8)
     ];
   },
   /* CERTIFIED (was Headquarters; this one is for finishing 100 full-length tests) - the marshal's office after hours. Round 2 (Madison:
@@ -48234,6 +48342,31 @@ const IFC_BANNER_ART = {
     return L;
   }
 };
+/* (384.161, Night Class and Helistop) the sign-writer's capitals with what the options need that FB_GLYPH has not: the other digits,
+   P K G B V W Y, a colon, a dash, a percent sign. FB_GLYPH itself is not touched, so no shipped lettering changes. */
+const BO2_GLYPH = Object.assign({}, FB_GLYPH, {
+  "0": "1 0 3 0 4 1 4 5 3 6 1 6 0 5 0 1 1 0", "4": "3 6 3 0 0 4 4 4", "5": "4 0 0 0 0 2.6 3 2.6 4 3.6 4 5 3 6 1 6 0 5",
+  "6": "3.6 0 1.6 0 0 1.8 0 5 1 6 3 6 4 5 4 3.8 3 2.8 1 2.8 0 3.6", "7": "0 0 4 0 1.4 6",
+  "8": "1 2.8 0 1.8 0 1 1 0 3 0 4 1 4 1.8 3 2.8 1 2.8 0 3.8 0 5 1 6 3 6 4 5 4 3.8 3 2.8", "9": "4 2.4 3 3.2 1 3.2 0 2.2 0 1 1 0 3 0 4 1 4 4.2 2.4 6 0.6 6",
+  P: "0 6 0 0 3 0 4 1 4 2 3 3 0 3", K: "0 0 0 6|4 0 0 3.6|1.4 2.6 4 6", G: "4 1 3 0 1 0 0 1 0 5 1 6 3 6 4 5 4 3.4 2.2 3.4",
+  B: "0 3 0 0 2.8 0 3.8 1 3.8 2 2.8 3 0 3 0 6 3 6 4 5 4 4 3 3", V: "0 0 2 6 4 0", W: "0 0 1 6 2 2.4 3 6 4 0", Y: "0 0 2 3 4 0|2 3 2 6",
+  ":": "0 1.6 0 1.9|0 4.4 0 4.7", "-": "0.6 3 3.4 3", "%": "0 6 4 0|0.4 0.4 1.2 0.4 1.2 1.6 0.4 1.6 0.4 0.4|2.8 4.4 3.6 4.4 3.6 5.6 2.8 5.6 2.8 4.4"
+});
+function bo2Text(str, cx, cy, h, col, sw, extra){
+  const k = h / 6, gap = 1.7;
+  const total = (str.split("").reduce((a, ch) => a + fbGlyphW(ch) + gap, 0) - gap) * k;
+  let x = cx - total / 2, d = "";
+  const y0 = cy - h / 2;
+  str.split("").forEach(ch => {
+    const g = BO2_GLYPH[ch];
+    if(g) g.split("|").forEach(line => {
+      const n = line.split(" ").map(Number);
+      for(let i = 0; i < n.length; i += 2) d += (i ? "L" : "M") + bnF(x + n[i] * k) + " " + bnF(y0 + n[i + 1] * k) + " ";
+    });
+    x += (fbGlyphW(ch) + gap) * k;
+  });
+  return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + bnF(sw || h * .17) + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + '/>';
+}
 /* THE FLARE TEAM'S SCENE: o.c the colour, o.sky three stops, o.roof, o.flares [[x, y, colour, size]],
    o.fig(X, G) the member's own shape added to the squad silhouette, o.moon / o.snow / o.bang extras */
 function fbSquadScene(u, o){
@@ -48400,8 +48533,8 @@ const IFC_BANNER_LOOK = {
   completionist: ["Completionist", "#FFC83D", "#E5332A"],
   /* (384.156) the tracks' new rungs */
   /* (Madison: "we don't use fire trucks at our office ... Don't do that" - none of them is a truck) */
-  correct25000: ["Master Key", "#F2C94C", "#B0181C"], late10: ["Smoke Alarm", "#3BFF8A", "#5468C8"],
-  late25: ["High-Rise", "#D9A43A", "#4A5AB8"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#E5867A", "#D7262E"]
+  correct25000: ["Master Key", "#F2C94C", "#B0181C"], late10: ["Night Class", "#3FBF6A", "#F2C14E"],
+  late25: ["Helistop", "#F2C14E", "#3D5A9E"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#FFB070", "#2D5DAA"]
 };
 if(IFC_ART_ON){
   Object.keys(IFC_BANNER_ART).forEach(id => {
@@ -87618,10 +87751,10 @@ function cameoPlace(kind, g, opt){
 /* where each drawing's shoulders are (by kind, in the box's units: left pivot, right pivot, height): measured off the drawings'
    own ink (tools/check-b384-cameo.py (J) holds it: every arm's top is under its shoulder) - a little inside the ink's edge over the
    rows round the pivot, so the top of the arm is always hidden however the shoulder slopes */
-var CAMEO_SHOULDER = {alien: [0.273, 0.725, 0.93], clown: [0.258, 0.74, 0.93], detective: [0.18, 0.818, 0.93], fcchief3: [0.188, 0.81, 0.93], fccomet: [0.155, 0.843, 0.93], fcdispatch3: [0.188, 0.81, 0.93], fcdrone2: [0.275, 0.723, 0.93], fchazmat: [0.188, 0.81, 0.93], fcinspector5: [0.162, 0.835, 0.93], fcnebula: [0.188, 0.81, 0.93], fcopt_exit: [0.193, 0.805, 0.93], fcopt_plain: [0.188, 0.81, 0.93], fcranger: [0.188, 0.81, 0.93], fcrecon: [0.188, 0.81, 0.93], fcscba: [0.188, 0.81, 0.93], fcspill: [0.215, 0.783, 0.93], fcsprinkler2: [0.237, 0.76, 0.93], fcstrobe: [0.205, 0.793, 0.93], fcwhiteout2: [0.2, 0.8, 0.93], forge: [0.247, 0.75, 0.93], frost: [0.28, 0.718, 0.93], genesis: [0.175, 0.823, 0.93], ghost: [0.36, 0.64, 0.74], grizzly: [0.24, 0.758, 0.93], hacker: [0.175, 0.823, 0.93], hive: [0.188, 0.81, 0.93], inferno: [0.36, 0.64, 0.96], koi: [0.265, 0.733, 0.93], lunar: [0.258, 0.74, 0.93], marksman: [0.19, 0.807, 0.93], masked: [0.193, 0.805, 0.93], oracle: [0.34, 0.658, 0.93], ronin: [0.232, 0.713, 0.93], sheriff: [0.198, 0.8, 0.93], singularity: [0.213, 0.785, 0.93], solar: [0.285, 0.713, 0.93], starblade: [0.175, 0.818, 0.93], tempest: [0.285, 0.713, 0.93], timekeeper: [0.325, 0.673, 0.93], umbra: [0.255, 0.743, 0.93], voidwalker: [0.245, 0.753, 0.93], zenith: [0.222, 0.775, 0.93], zeus: [0.2, 0.798, 0.84]};
+var CAMEO_SHOULDER = {fcsignal: [0.17, 0.83, 0.93], alien: [0.273, 0.725, 0.93], clown: [0.258, 0.74, 0.93], detective: [0.18, 0.818, 0.93], fcchief3: [0.188, 0.81, 0.93], fccomet: [0.155, 0.843, 0.93], fcdrone2: [0.275, 0.723, 0.93], fchazmat: [0.188, 0.81, 0.93], fcinspector5: [0.162, 0.835, 0.93], fcnebula: [0.188, 0.81, 0.93], fcopt_plain: [0.188, 0.81, 0.93], fcranger: [0.188, 0.81, 0.93], fcrecon: [0.188, 0.81, 0.93], fcscba: [0.188, 0.81, 0.93], fcspill: [0.215, 0.783, 0.93], fcsprinkler2: [0.237, 0.76, 0.93], fcstrobe: [0.205, 0.793, 0.93], fcwhiteout2: [0.2, 0.8, 0.93], forge: [0.247, 0.75, 0.93], frost: [0.28, 0.718, 0.93], genesis: [0.175, 0.823, 0.93], ghost: [0.36, 0.64, 0.74], grizzly: [0.24, 0.758, 0.93], hacker: [0.175, 0.823, 0.93], hive: [0.188, 0.81, 0.93], inferno: [0.36, 0.64, 0.96], koi: [0.265, 0.733, 0.93], lunar: [0.258, 0.74, 0.93], marksman: [0.19, 0.807, 0.93], masked: [0.193, 0.805, 0.93], oracle: [0.34, 0.658, 0.93], ronin: [0.232, 0.713, 0.93], sheriff: [0.198, 0.8, 0.93], singularity: [0.213, 0.785, 0.93], solar: [0.285, 0.713, 0.93], starblade: [0.175, 0.818, 0.93], tempest: [0.285, 0.713, 0.93], timekeeper: [0.325, 0.673, 0.93], umbra: [0.255, 0.743, 0.93], voidwalker: [0.245, 0.753, 0.93], zenith: [0.222, 0.775, 0.93], zeus: [0.2, 0.798, 0.84]};
 /* where a drawing's body ends, when it is not the foot of its box (Zeus's bust stands on a plinth: his torso runs on from the
    marble of his chest instead, and the plinth is not drawn) */
-var CAMEO_CUT = { zeus: .885, fcopt_exit: .978 };
+var CAMEO_CUT = { zeus: .885, fctenfour: .84, fcsignal: .959 };   /* (384.161) Ten-Four's torso runs on from the radio's plain shell under its grille (the star on the join; the lit keypad is not drawn); Signal's from above the last scan line */
 var CAMEO_PAL = {};
 function cameoRgb(c){
   c = String(c || "").trim();
@@ -87719,8 +87852,8 @@ var CAMEO_SIG = {
   fcopt_plain:  { move: "glitch",  prop: "magnifier",  say: "slips in unnoticed, magnifying glass in hand" },
   fchazmat:     { move: "walk",    prop: "extinguisher", say: "walks in carrying an extinguisher" },
   fcspill:      { move: "ooze",    prop: "bubbles",    say: "oozes up out of a puddle, toxic bubbles rising", bubble: "#9BE34A" },
-  fcdispatch3:  { move: "glitch",  prop: "radio",      say: "patches in like a radio call, radio in hand" },
-  fcopt_exit:   { move: "glitch",  prop: "arrow",      say: "flickers on like a sign, points the way out" },
+  fctenfour:    { move: "glitch",  prop: "radio",      say: "crackles in on channel, radio in hand" },
+  fcsignal:     { move: "beam",    prop: "star",       say: "beams up off the console, a hologram of light" },
   fcdrone2:     { move: "walk",    prop: "drone",      say: "walks in, a little drone hovering by" },
   fcsprinkler2: { move: "hop",     prop: "droplets",   say: "pops up with a spray of water" },
   fcnebula:     { move: "flame",   prop: "nebula",     say: "flares in, a little nebula beside" },
