@@ -44954,3 +44954,18 @@ swiping to the next question"
   >= 200px wide stepped 0 -> 16ms: first frame 0.4-1.6x the finger for tabs (slow and a flick), a question, the swipe back and the
   flash card; under 0.25px/ms from a finger at rest for tabs, a question and the swipe back. ALL PASS; --against d43b123 FAILS (1)-(7).
   Chromium here renders in software (~30fps after a lift), so the feel itself can only be judged on a phone.
+- THE VIEWER'S FOOT BUTTONS, REDRAWN AND CENTRED (same build). Madison, his screenshot of the foot bar with −/+ circled: "These buttons and
+  the [Done] button could look better, let's improve those, and ensure the stuff within them is centered". Measured on the foot as first
+  built (d0cfda4): the text − and + sat 1.5-2px LOW in their circles (a font's minus and plus are not on the box's middle), Done 1px high
+  on a phone. Now: − and + are drawn (an <svg> path, stroke 2.2, round caps) in ONE pill (.ifc-vz-zoom, 48px tall) with the zoom level
+  between them (.ifc-vz-pct, "100%", updated in apply()); Fit width (where offered) is a matching pill beside it; Done is a solid amber
+  button (#FFC27A -> #FF9A3D, dark ink #241303, 48px) with its word in its own span (.ifc-vz-word). Ink: the readout and the word are
+  trimmed to the capitals (text-box: trim-both cap alphabetic; a translateY(.135em) fallback for the readout where unsupported). Then
+  Madison: "ensure the number 100 and the percentage is centered properly, ensure the word done is centered properly" - measured at each
+  screen's own density (phone in a Chromium at --force-device-scale-factor=3, iPads at 2), the last device pixel is corrected per
+  resolution: 3x Done translateX(-.33px); 2x the readout translate(-.25px,-.5px); 1.5x Done translateY(-.5px); 1x Done translateY(-1px).
+  Result (x, y CSS px): phone − + 100% (0,0), Done (0,-0.17); iPad Done (0,0.25), 100% (0.25,0); laptop 1x/1.5x Done (0,0), 100% one
+  device px at most. Classes .is-out / .is-in / .is-done / .is-fit unchanged.
+  check-b384-viewerdesk (2b): each foot control's INK (screenshot vs. ink hidden) centred within one device pixel, on every desktop size,
+  the phone (now at 3x in its own Chromium) and both iPads (2x, the same). ALL PASS; --against d0cfda4 FAILS it
+  everywhere (−/+ 1.5-2px low).

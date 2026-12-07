@@ -37084,6 +37084,39 @@ html.is-browser{ --fade-paper: transparent; }
     color:var(--ink); font:inherit; font-size:1.2rem; font-weight:700; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .ifc-vz-btn:disabled{ opacity:.35; }
   .ifc-vz-btn.is-done{ font-size:.88rem; font-weight:700; background:rgba(255,122,26,.2); border-color:rgba(255,179,92,.4); color:#FFB35C; }
+  /* (384.161) THE FOOT'S BUTTONS, REDRAWN. Madison: "These buttons and the [Done] button could look better ... ensure the stuff within them
+     is centered". Every button is a flex box centring its content, line-height 1 (no line box to push the ink off the middle); − and +
+     are drawn icons in one pill with the zoom level between them; Done is a solid amber button with dark ink. */
+  .ifc-vz-btn{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .ifc-vz-btn svg{ display:block; flex:none; }
+  .ifc-vz-foot .ifc-vz-ctl{ display:flex; align-items:center; gap:.5rem; }
+  .ifc-vz-zoom{ display:flex; align-items:center; height:48px; padding:0 2px; box-sizing:border-box; border-radius:999px;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .ifc-vz-zoom .ifc-vz-btn{ width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink);
+    transition:background-color .15s ease, transform .15s ease; }
+  .ifc-vz-zoom .ifc-vz-btn:not(:disabled):active{ background:rgba(255,255,255,.12); transform:scale(.92); }
+  @media (hover:hover){ .ifc-vz-zoom .ifc-vz-btn:not(:disabled):hover{ background:rgba(255,255,255,.1); } }
+  .ifc-vz-zoom .ifc-vz-btn:disabled{ opacity:.3; }
+  .ifc-vz-pct{ min-width:3.4em; padding:0 .15rem; text-align:center; font-size:.8rem; font-weight:650; line-height:1; color:var(--soft);
+    font-variant-numeric:tabular-nums; letter-spacing:.01em; user-select:none; -webkit-user-select:none; }
+  /* CENTRED BY THE INK: the readout's and Done's boxes are trimmed to the capitals' top and the baseline (text-box), so the flex row
+     centres the letters themselves, not a line box with the font's own room above and below (it put "100%" 1.75px high at 2x and
+     1.5px low at 1x). Where text-box is not known (iOS before 18.2), the measured nudge stands in. */
+  .ifc-vz-word{ display:block; line-height:1; }
+  /* The last fraction of a pixel, per screen, as measured on each (check-b384-viewerdesk (2b), a Chromium at that scale): a word lands on
+     a whole device pixel, so where the trimmed box's middle falls between two the ink is a pixel off - by a different amount at each
+     density. iPhone (3x): Done 1 device px right; iPad (2x): the readout 1 px low; a laptop at 1.5x / 1x: Done 1 px low. */
+  @media (min-resolution:2.5dppx){ .ifc-vz-word{ transform:translateX(-.33px); } }
+  @media (min-resolution:1.75dppx) and (max-resolution:2.49dppx){ .ifc-vz-pct{ transform:translate(-.25px,-.5px); } }
+  @media (min-resolution:1.25dppx) and (max-resolution:1.74dppx){ .ifc-vz-word{ transform:translateY(-.5px); } }
+  @media (max-resolution:1.24dppx){ .ifc-vz-word{ transform:translateY(-1px); } }
+  .ifc-vz-pct, .ifc-vz-word{ text-box:trim-both cap alphabetic; }
+  @supports not (text-box: trim-both cap alphabetic){ .ifc-vz-pct{ transform:translateY(.135em); } }
+  .ifc-vz-foot .ifc-vz-btn.is-fit{ height:48px; min-height:48px; padding:0 1rem; font-size:.8rem; line-height:1; background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.12); }
+  .ifc-vz-foot .ifc-vz-btn.is-done{ height:48px; min-height:48px; min-width:6rem; padding:0 1.5rem; font-size:.95rem; font-weight:750; line-height:1; letter-spacing:.01em;
+    color:#241303; border:0; background:linear-gradient(180deg, #FFC27A, #FF9A3D); box-shadow:0 6px 18px rgba(255,138,42,.28), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .15s ease, filter .15s ease; }
+  .ifc-vz-foot .ifc-vz-btn.is-done:active{ transform:scale(.96); filter:brightness(.95); }
   .ifc-vz-scroll{ position:relative; flex:1; min-height:0; overflow:hidden; overscroll-behavior:contain; touch-action:none; padding:0; background:rgb(14,15,22); outline:none; }
   .ifc-vz.is-zoomed .ifc-vz-scroll{ cursor:grab; }
   .ifc-vz-scroll.is-drag{ cursor:grabbing !important; }

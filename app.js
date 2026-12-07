@@ -86352,10 +86352,23 @@ async function ifcOpenViewer(opts){
   const ttl = ifcEl("div", "ifc-vz-title");
   ttl.append(ifcEl("strong", null, opts.title || ""), ifcEl("span", null, opts.sub || ""));
   const mk = (cls, label, text) => { const b = ifcEl("button", "ifc-vz-btn " + cls, text); b.type = "button"; b.setAttribute("aria-label", label); return b; };
-  const out = mk("is-out", "Zoom out", "−"), zin = mk("is-in", "Zoom in", "+"), done = mk("is-done", "Close", "Done");
+  /* (384.161) Madison: "These buttons and the [Done] button could look better ... ensure the stuff within them is centered". − and + are
+     drawn (a font's minus and plus sit off the middle of their box - the plus high, the minus low - by a different amount in every
+     font), in one pill with the zoom between them; Done is a solid button. */
+  const glyph = plus => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    g.setAttribute("viewBox", "0 0 20 20"); g.setAttribute("width", "20"); g.setAttribute("height", "20"); g.setAttribute("aria-hidden", "true");
+    g.innerHTML = '<path d="M4.5 10h11' + (plus ? 'M10 4.5v11' : '') + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+    return g;
+  };
+  const out = mk("is-out", "Zoom out", ""), zin = mk("is-in", "Zoom in", ""), done = mk("is-done", "Close", "");
+  done.appendChild(ifcEl("span", "ifc-vz-word", "Done"));   /* its own box, trimmed to the capitals (CSS text-box), so the word is centred by its ink */
+  out.appendChild(glyph(false)); zin.appendChild(glyph(true));
+  const pct = ifcEl("span", "ifc-vz-pct", "100%"); pct.setAttribute("aria-live", "polite");
   const fit = mk("is-fit", "Fit the page to the width", "Fit width"); fit.hidden = true;
   if(fine){ out.title = "Zoom out (−)"; zin.title = "Zoom in (+)"; done.title = "Close (Esc)"; }
-  const ctl = ifcEl("div", "ifc-vz-ctl"); ctl.append(out, zin, fit);
+  const zoom = ifcEl("div", "ifc-vz-zoom"); zoom.append(out, pct, zin);
+  const ctl = ifcEl("div", "ifc-vz-ctl"); ctl.append(zoom, fit);
   /* (384.161) THE BUTTONS ARE AT THE FOOT. Madison, of −, + and Done in the title bar's right corner: "Feels like these buttons are in an
      awkward spot, could they better and maybe near the bottom or something?" The title has the top to itself; the zoom (and Fit) sit
      at the left of a bar along the card's foot and Done at its right, where a thumb already is. */
@@ -86415,6 +86428,7 @@ async function ifcOpenViewer(opts){
   const apply = () => {
     clampT(); pages.style.transform = "translate3d(" + tx + "px," + ty + "px,0) scale(" + z + ")";
     out.disabled = z <= 1.001; zin.disabled = z >= ZMAX - 0.001;
+    const zp = Math.round(z * 100) + "%"; if(pct.textContent !== zp) pct.textContent = zp;
     root.classList.toggle("is-zoomed", z > 1.001);
     const atW = fitW > 1.03 && Math.abs(z - fitW) < 0.03;
     fit.textContent = atW ? "Fit page" : "Fit width"; fit.setAttribute("aria-label", atW ? "Fit the whole page in the window" : "Fit the page to the width");
