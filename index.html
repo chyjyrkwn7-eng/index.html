@@ -24009,6 +24009,18 @@
      frame measured 106ms against 15ms on a phone (software compositor, 4x CPU). Its fill is the solid #0F1115 just above, so the blur shows
      nowhere; the sheet is the same picture without it and its cost no longer grows with the window. */
   [data-layout="modern"] .unitoptions-modal-sheet.is-setup{ backdrop-filter:none; -webkit-backdrop-filter:none; will-change:transform; }
+  /* (384.161) THE SHEET REACHES THE BOTTOM OF THE SCREEN, WHATEVER THE PHONE CALLS THE BOTTOM. Madison, a screenshot of Test settings on
+     his iPhone (installed): "Look at the very bottom of the screen, looks like the box that pulls up comes up a smidge too high" - the
+     page's chapter cards showed in a strip ~10pt tall under the sheet's foot. In Chromium the sheet ends on the screen's last pixel
+     (956 of 956); on his phone (Safari at 85% page zoom, 518x1125 CSS px on a 440x956pt screen) the fixed box's bottom is not the
+     glass's. The sheet's own fill now carries on 200px below its edge (a box-shadow: drawn outside the box, so its overflow:hidden does
+     not clip it; the colour of the sheet's last row, no blur, no offset sideways), so there is never a gap under it; where the sheet
+     already meets the bottom it is off the screen and changes nothing. It moves with the sheet (a drag down, the slide in and out). */
+  /* the fill is FIRST in the list: shadows paint first-on-top, and under the drop shadow it read a shade darker than the sheet */
+  .unitoptions-modal .unitoptions-modal-sheet.is-setup{ box-shadow:0 200px 0 0 #0F1115, 0 -8px 32px rgba(0,0,0,.3); }
+  [data-layout="modern"] .unitoptions-modal .unitoptions-modal-sheet.is-setup{
+    box-shadow:0 200px 0 0 #14161A, 0 -10px 44px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -40px 60px -40px rgba(255,255,255,.05); }
+  /* #14161A: the sheet's last row (#0F1115 under its faint white glow along the foot, measured rgb(20,22,26)), so the join does not show */
   /* (384.26) THE TEST SETTINGS SHEET IS SOLID AGAIN. 384.25 gave it the pop-ups' frosted glass on a phone or tablet; on Madison's iPhone it read as a
      washed-out grey slab ("Change this back what the hell??") and is put back to the dark solid sheet it was (#0F1115, no backdrop-filter): it was
      opaque on purpose in 384 r15 (a window-wide blur re-sampled on every frame of the slide and of a drag). */

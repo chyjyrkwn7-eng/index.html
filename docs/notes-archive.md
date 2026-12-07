@@ -44969,3 +44969,16 @@ swiping to the next question"
   check-b384-viewerdesk (2b): each foot control's INK (screenshot vs. ink hidden) centred within one device pixel, on every desktop size,
   the phone (now at 3x in its own Chromium) and both iPads (2x, the same). ALL PASS; --against d0cfda4 FAILS it
   everywhere (−/+ 1.5-2px low).
+- THE TEST SETTINGS SHEET REACHES THE BOTTOM (same build). Madison, a screenshot of Test settings on his iPhone (installed, Fire Code):
+  "Look at the very bottom of the screen, looks like the box that pulls up comes up a smidge too high". Read off his screenshot (1186x2576,
+  the 440x956 screen): the sheet's foot ended ~10pt above the glass and the page's chapter cards showed in the strip under it. In Chromium
+  the sheet ends on the last pixel (956 of 956) - his phone runs Safari's page zoom at 85% (518x1125 CSS px, notes 384.95), and its fixed
+  box's bottom is not the glass's. Not reproducible here, so made robust rather than re-placed: the sheet's fill carries on 200px below
+  its own edge, a box-shadow `0 200px 0 0` (outside the box, so overflow:hidden does not clip it; FIRST in the list, or the drop shadow
+  paints over it a shade darker) in the colour of the sheet's last row, #14161A (#0F1115 under the foot's faint white inset glow,
+  measured rgb(20,22,26); #0F1115 in the classic layout, no glow). Where the sheet already meets the bottom it is off the screen; it moves
+  with the sheet in a drag and the slide in and out. Scoped to .is-setup (the Test settings sheet); the Virtual Room's Match settings
+  sheet shares the base class and is untouched.
+  tools/check-b384-sheetfoot.py: the modal lifted 12px (his phone's gap): the strip under the sheet is one flat fill in its last row's
+  colour (spread 0, seam 0), both classes; at rest the sheet ends on the last pixel. ALL PASS; --against aa1f015 FAILS (1)/(2) (spread
+  14 / 210 levels: the page).
