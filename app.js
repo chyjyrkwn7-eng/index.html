@@ -77051,10 +77051,11 @@ function startChatDock(){
          translateY(102%) the closed class rests at, so handing back to the
          class moves nothing. Closed at once (the sound, the state); the
          flat fill stays on until the slide ends. */
-      const ms = Math.round(Math.max(180, Math.min(300, (ph - dragDy) / Math.max(1.6, dragVel || 0))));
       /* (384.156) a curve that carries on at the finger's pace rather than leaping in its first frames (.3,.6 was half the way in a
-         quarter of the time; with the close no longer in the way that read as a jump, check-b327z10 B) */
-      panel.style.transition = "transform " + ms + "ms cubic-bezier(.3,.4,.45,1)";
+         quarter of the time; with the close no longer in the way that read as a jump, check-b327z10 B). (384.161) exactly at it:
+         swipeFlingEase, the one finish every drag now shares. */
+      const fl = swipeFlingEase(ph * 1.02 - dragDy, recent ? dragVel : 0), ms = fl.ms;
+      panel.style.transition = "transform " + ms + "ms " + fl.ease;
       panel.style.transform = "translate3d(0,102%,0)";
       /* build 380: the close's own work (state, sound, the dock's classes) two frames later, so the slide's first frames are its own - run
          in the same task it held the transition's start back, and the sheet's first visible frame was already half way down; a frame
@@ -86355,7 +86356,12 @@ async function ifcOpenViewer(opts){
   const fit = mk("is-fit", "Fit the page to the width", "Fit width"); fit.hidden = true;
   if(fine){ out.title = "Zoom out (−)"; zin.title = "Zoom in (+)"; done.title = "Close (Esc)"; }
   const ctl = ifcEl("div", "ifc-vz-ctl"); ctl.append(out, zin, fit);
-  bar.append(ttl, ctl, done);
+  /* (384.161) THE BUTTONS ARE AT THE FOOT. Madison, of −, + and Done in the title bar's right corner: "Feels like these buttons are in an
+     awkward spot, could they better and maybe near the bottom or something?" The title has the top to itself; the zoom (and Fit) sit
+     at the left of a bar along the card's foot and Done at its right, where a thumb already is. */
+  const foot = ifcEl("div", "ifc-vz-foot");
+  foot.append(ctl, done);
+  bar.append(ttl);
   const scroll = ifcEl("div", "ifc-vz-scroll"); scroll.tabIndex = 0;
   const pages = ifcEl("div", "ifc-vz-pages");
   const thumb = ifcEl("div", "ifc-vz-thumb"); thumb.setAttribute("aria-hidden", "true");
@@ -86367,7 +86373,8 @@ async function ifcOpenViewer(opts){
   const HINT = fine ? "Scroll to move · + / − or Ctrl + scroll to zoom · Esc to close" : "Pinch or double-tap to zoom";
   const hint = ifcEl("p", "ifc-vz-hint", HINT);
   hint.setAttribute("aria-live", "polite");
-  card.append(bar, scroll, hint);
+  scroll.appendChild(hint);   /* (384.161) over the foot of the page, just above the buttons' bar */
+  card.append(bar, scroll, foot);
   root.append(dim, card);
   const opener = document.activeElement;
   const v = { root, still, obs: null, key: null, onKey: e => {
@@ -89074,6 +89081,14 @@ function qBezier(x1, y1, x2, y2){
 const qEaseSlide = qBezier(.3, .7, .2, 1);
 const qEaseSlideWide = qBezier(.35, .45, .25, 1);
 const qEaseReturn = qBezier(.22, 1, .36, 1);
+/* (384.161) A DRAGGED QUESTION GOES ON AT THE FINGER'S SPEED (see swipeFlingEase: "ensure every single page swiping, test swiping ...
+   is smooth as can be"). A commit or a spring-back after a drag used one fixed curve, whose first stretch runs at 2-4.5x its average
+   speed: let go of a slow drag past the line and the question leapt ahead of the finger. The same curve with its first handle set so
+   the move starts at the finger's speed (`v`, px/ms in the move's own direction; 0 = from rest) and keeps its landing. */
+function qFlingEase(x1, x2, y2, distPx, v, dur){
+  const slope = Math.max(0, v || 0) * dur / Math.max(1, distPx);
+  return qBezier(x1, Math.min(.95, slope * x1), x2, y2);
+}
 function qSmoothstep(a, b, x){ const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 /* The blurred copy's strength while it is dragged in: dimmer while it is
    mostly off to the side, full from the line on. Nothing of the sharp copy
@@ -89247,7 +89262,7 @@ function qDragVelocity(x, ts){
   return dt > 0 ? -(b.x - a.x) / dt : 0;
 }
 /* Short of the line: back where it was, on the flashcards' spring. */
-function swipeDragRelease(){
+function swipeDragRelease(v){
   const s = qDrag; qDrag = null;
   if(!s) return;
   if(!s.live || !s.panel.isConnected){
@@ -89256,12 +89271,14 @@ function swipeDragRelease(){
     return;
   }
   const from = s.p, dur = Q_RETURN_MS, push = s.push;
-  const anims = [qRun(s.panel, p => qOutFrame(p, push), from, 0, dur, qEaseReturn)];
+  /* back toward 0 is to the right: the finger's speed that way is -v */
+  const ease = qFlingEase(.22, .36, 1, Math.abs(from) * push, -(v || 0), dur);
+  const anims = [qRun(s.panel, p => qOutFrame(p, push), from, 0, dur, ease)];
   if(s.pair){
-    anims.push(qRun(s.pair.wrap, p => qInFrame(p, push), from, 0, dur, qEaseReturn),
-      qRun(s.pair.soft, p => ({ opacity: qSoftAlpha(p).toFixed(4) }), from, 0, dur, qEaseReturn));
+    anims.push(qRun(s.pair.wrap, p => qInFrame(p, push), from, 0, dur, ease),
+      qRun(s.pair.soft, p => ({ opacity: qSoftAlpha(p).toFixed(4) }), from, 0, dur, ease));
   }
-  const r = { panel: s.panel, pair: s.pair, rect: s.rect, push, from, dur, anims };
+  const r = { panel: s.panel, pair: s.pair, rect: s.rect, push, from, dur, anims, ease };
   r.timer = setTimeout(() => qReturnEnd(r), dur + 20);
   qReturning = r;
 }
@@ -89279,7 +89296,7 @@ function qReturnHalt(){
   qReturning = null; clearTimeout(r.timer);
   const a = r.anims[0];
   const k = a && a.currentTime != null ? Math.min(1, a.currentTime / r.dur) : 1;
-  const p = r.from + (0 - r.from) * qEaseReturn(k);
+  const p = r.from + (0 - r.from) * (r.ease || qEaseReturn)(k);
   const f = qOutFrame(p, r.push);
   r.panel.style.transform = f.transform; r.panel.style.opacity = f.opacity;
   if(r.pair){ r.pair.wrap.style.transform = qInFrame(p, r.push).transform; r.pair.mix(0, qSoftAlpha(p)); }
@@ -89362,6 +89379,10 @@ function advanceWithSlide(fromDx, opts){
   const p0 = live ? Math.max(0, Math.min(1, s.p)) : 0;
   const push = live ? s.push : Math.round(rect.width + SLIDE_GAP);
   const dur = p0 > 0 ? qCommitMs(p0, push, opts.v) : qSlideMsFor(push);
+  /* a drag let go: on from the finger's speed (a slide from a tap or a key keeps its own curve) */
+  const ease = p0 > 0 && opts.v != null
+    ? (push > Q_PUSH_PHONE ? qFlingEase(.35, .25, 1, (1 - p0) * push, opts.v, dur) : qFlingEase(.3, .2, 1, (1 - p0) * push, opts.v, dur))
+    : qEaseFor(push);
   /* A fixed copy of the outgoing question, carried off on the clock.
      Ids stripped: two id="nextbtn" in the document for the length of a
      slide picked the dead copy more than once. animation:none because a
@@ -89377,7 +89398,7 @@ function advanceWithSlide(fromDx, opts){
       "pointer-events:none; will-change:opacity, transform; transform-origin:100% 40%;";
     return c;
   };
-  if(live && s.pair){ qCommitFromPreview(s, p0, dur, makeClone); return; }
+  if(live && s.pair){ qCommitFromPreview(s, p0, dur, makeClone, ease); return; }
   if(live){ qDropPair(s.pair); }
   qSyncHold = pos < order.length - 1;
   const clone = makeClone();
@@ -89392,20 +89413,20 @@ function advanceWithSlide(fromDx, opts){
   incoming.style.animation = "none";
   incoming.style.willChange = "opacity, transform";
   const anims = [
-    qRun(clone, p => qOutFrame(p, push), p0, 1, dur, qEaseFor(push)),
-    qRun(incoming, p => ({ transform: qInFrame(p, push).transform, opacity: qInAlpha(p).toFixed(4) }), p0, 1, dur, qEaseFor(push))
+    qRun(clone, p => qOutFrame(p, push), p0, 1, dur, ease),
+    qRun(incoming, p => ({ transform: qInFrame(p, push).transform, opacity: qInAlpha(p).toFixed(4) }), p0, 1, dur, ease)
   ];
   if(live) qClearPanel(s.panel);
   setTimeout(() => qSlideDone(clone, null, incoming, anims), dur + 30);
 }
 /* A committed swipe: the stand-in that was already showing carries on
    at once, and the real question takes its place a frame later. */
-function qCommitFromPreview(s, p0, dur, makeClone){
+function qCommitFromPreview(s, p0, dur, makeClone, ease){
   const outgoing = s.panel, pair = s.pair, push = s.push;
   const pSharp = p0 + (1 - p0) * .8;
   const sharpAt = p => qSmoothstep(p0, pSharp, p);
   const softAt = p => (1 - sharpAt(p)) * qSoftAlpha(p);
-  const run = (el, frame) => qRun(el, frame, p0, 1, dur, qEaseFor(push));
+  const run = (el, frame) => qRun(el, frame, p0, 1, dur, ease || qEaseFor(push));
   const aOut = run(outgoing, p => qOutFrame(p, push));
   const pre = [run(pair.wrap, p => qInFrame(p, push)),
     run(pair.sharp, p => ({ opacity: sharpAt(p).toFixed(4) })),
@@ -120617,13 +120638,13 @@ function attachSheetSwipe(sheet, onDismiss){
     const flick = recent && vel > 0.6 && dy > Math.max(36, h * 0.12);
     const back = recent && vel < -0.3;
     if(!back && (dy > h * 0.4 || flick)){
-      /* out at about the finger's own speed: never under .18s or over .3s */
-      const ms = Math.round(Math.max(180, Math.min(300, (h - dy) / Math.max(1.6, vel || 0))));
-      sheet.style.transition = "transform " + ms + "ms cubic-bezier(.3,.6,.4,1)";
+      /* out at the finger's own speed (384.161, swipeFlingEase: the old fixed curve started at twice it) */
+      const fl = swipeFlingEase(h + 24 - dy, recent ? vel : 0), ms = fl.ms;
+      sheet.style.transition = "transform " + ms + "ms " + fl.ease;
       sheet.style.transform = "translate3d(0," + Math.ceil(h + 24) + "px,0)";
       /* the dim lifts over the same time, on the same curve, from now */
       const sc = scrimOf();
-      if(sc){ sc.style.transition = "opacity " + ms + "ms cubic-bezier(.3,.6,.4,1)"; sc.style.opacity = "0"; }
+      if(sc){ sc.style.transition = "opacity " + ms + "ms " + fl.ease; sc.style.opacity = "0"; }
       setTimeout(() => {
         if(g !== gen) return;
         onDismiss();
@@ -120632,15 +120653,17 @@ function attachSheetSwipe(sheet, onDismiss){
         requestAnimationFrame(() => { if(g === gen) sheet.style.transition = ""; });
       }, ms + 30);
     } else {
-      sheet.style.transition = "transform .32s cubic-bezier(.2,.9,.25,1)";
+      /* home from the finger's speed up (a finger at rest: from rest) */
+      const bk = swipeFlingEase(dy, recent ? -vel : 0, ".25,1", 320), ms = bk.ms;
+      sheet.style.transition = "transform " + ms + "ms " + bk.ease;
       sheet.style.transform = "translate3d(0,0,0)";
       const sc = scrimOf();
-      if(sc){ sc.style.transition = "opacity .32s cubic-bezier(.2,.9,.25,1)"; sc.style.opacity = "1"; }
+      if(sc){ sc.style.transition = "opacity " + ms + "ms " + bk.ease; sc.style.opacity = "1"; }
       setTimeout(() => {
         if(g !== gen || y0 !== null) return;
         sheet.classList.remove("is-dragging"); sheet.style.transition = ""; sheet.style.transform = "";
         if(sc){ sc.style.transition = ""; sc.style.opacity = ""; }
-      }, 360);
+      }, ms + 40);
     }
   };
   sheet.addEventListener("touchend", end);
@@ -124742,12 +124765,18 @@ window.addEventListener("resize", () => { const c = document.querySelector(".fc-
    still be scrolled. Swiping left is the next card, right the last. */
 const FC_SWIPE_COMMIT = 0.42;
 function fcWireDrag(mover, card, scene){
-  let sx = 0, sy = 0, id = null, dragging = false, width = 1, armed = false, dx = 0;
+  let sx = 0, sy = 0, id = null, dragging = false, width = 1, armed = false, dx = 0, trail = [];
+  /* (384.161) the finger's speed over its last ~100ms, px/ms (+ = right), so the throw or the return goes on at it (swipeFlingEase) */
+  const speedX = () => {
+    const b = trail[trail.length - 1]; if(!b || performance.now() - b.t > 90) return 0;
+    let a = trail.find(q => q.t >= b.t - 100); if(a === b && trail.length > 1) a = trail[trail.length - 2];
+    return a && b.t > a.t ? (b.x - a.x) / Math.max(8, b.t - a.t) : 0;
+  };
   const canGo = d => fc && (d > 0 || fc.pos > 0);
   const setP = p => scene.style.setProperty("--p", String(Math.max(0, Math.min(1, p))));
   mover.addEventListener("pointerdown", e => {
     if(e.button > 0 || fcThrowing) return;
-    sx = e.clientX; sy = e.clientY; id = e.pointerId; dragging = false; armed = false; dx = 0;
+    sx = e.clientX; sy = e.clientY; id = e.pointerId; dragging = false; armed = false; dx = 0; trail = [];
     width = mover.offsetWidth || 1;
     mover.classList.remove("is-returning");
   });
@@ -124760,6 +124789,7 @@ function fcWireDrag(mover, card, scene){
       dragging = true;
       try{ mover.setPointerCapture(id); }catch(err){}
     }
+    trail.push({ t: performance.now(), x: e.clientX }); if(trail.length > 8) trail.shift();
     const d = mx < 0 ? 1 : -1;
     /* Toward a card that is not there (back from the first) it only
        gives a little, like pulling against a stop. */
@@ -124778,8 +124808,11 @@ function fcWireDrag(mover, card, scene){
     card.dataset.swiped = "1";
     setTimeout(() => { delete card.dataset.swiped; }, 0);
     mover.classList.remove("is-armed");
-    const d = dx < 0 ? 1 : -1;
-    if(armed && canGo(d)){ fcGo(d, dx); return; }
+    const d = dx < 0 ? 1 : -1, vx = speedX();
+    if(armed && canGo(d)){ fcGo(d, dx, -d * vx); return; }
+    const bk = swipeFlingEase(dx, dx > 0 ? -vx : vx, ".36,1", 340);
+    if(!resultsMotionOff()) mover.style.transition = "transform " + bk.ms + "ms " + bk.ease;
+    clearTimeout(mover._retT); mover._retT = setTimeout(() => { if(!mover.classList.contains("is-throwing")) mover.style.transition = ""; }, bk.ms + 40);
     mover.classList.add("is-returning");
     scene.classList.add("is-settling");
     clearTimeout(scene._settleT); scene._settleT = setTimeout(() => scene.classList.remove("is-settling"), 380);
@@ -124795,7 +124828,7 @@ function fcWireDrag(mover, card, scene){
    second tap while a card is still in the air finishes that move at
    once and starts the next, so tapping quickly never loses a card. */
 let fcThrowing = null;
-function fcGo(d, fromX){
+function fcGo(d, fromX, speed){
   if(!fc) return;
   if(fc.pos + d < 0) return;
   if(fcThrowing){ const t = fcThrowing; fcThrowing = null; clearTimeout(t.timer); fcStep(t.d); if(!fc || fc.pos + d < 0) return; }
@@ -124804,12 +124837,18 @@ function fcGo(d, fromX){
   const w = mover.offsetWidth || 300;
   const x = (d > 0 ? -1 : 1) * (w * 1.15 + Math.abs(fromX || 0));
   mover.classList.remove("is-returning", "is-armed");
+  /* (384.161) a throw from a drag leaves at the finger's speed (the class's ease-in started it from a standstill: the card hung, then went) */
+  let ms = 300;
+  if(speed != null){
+    const fl = swipeFlingEase(Math.abs(x - (fromX || 0)), speed, ".6,1", 300); ms = fl.ms;
+    mover.style.transition = "transform " + ms + "ms " + fl.ease + ", opacity " + ms + "ms ease-in";
+  }else mover.style.transition = "";
   mover.classList.add("is-throwing");
   const scene = mover.parentElement; if(scene) scene.style.setProperty("--p", "1");
   requestAnimationFrame(() => { mover.style.transform = "translate3d(" + x.toFixed(0) + "px,-10px,0) rotate(" + (d > 0 ? -14 : 14) + "deg)"; });
   const t = { d: d, timer: 0 };
   playSound("test.next");
-  t.timer = setTimeout(() => { if(fcThrowing === t){ fcThrowing = null; fcStep(d); } }, 300);
+  t.timer = setTimeout(() => { if(fcThrowing === t){ fcThrowing = null; fcStep(d); } }, ms);
   fcThrowing = t;
 }
 function fcStep(d){
@@ -127702,6 +127741,24 @@ function swipeBackEnd(e, cancelled){
   sbDrag.dx = dx; swipeBackPlace();
   if(sbDrag) swipeBackSettle(go, v, s.btn);
 }
+/* (384.161) THE SLIDE GOES ON AT THE FINGER'S SPEED. Madison, a recording of Profile's tabs: "When swiping tabs here it lags", and "ensure
+   every single page swiping, test swiping, swiping feature anywhere works perfectly and is smooth as can be". Measured frame by frame: the
+   strip followed the finger (~12px a frame), then on the lift jumped 90px, then 79px - the finish was one fixed ease-out whatever the
+   finger had been doing (its first stretch ~4x its average speed), so every swipe ended in a lurch. Every drag-then-let-go (tabs, the
+   swipe back, both ways) now finishes with this: the curve's first handle is set so its slope at 0 is (speed x duration / distance), the
+   duration from the distance left (200-320ms, or the caller's cap) and shortened only for a throw faster than the curve can start (slope at most 2.4). A
+   finger at rest starts it from rest. `tail` is the second handle (the landing): ".25,1" soft, ".45,1.2" a small bounce past and home. */
+function swipeFlingEase(dist, speed, tail, maxMs){
+  const D = Math.max(1, Math.abs(dist)), v = Math.max(0, speed || 0);
+  /* x1 .4, not .2: a handle that short turned away from its tangent inside the first frame, so the first 16ms still ran at ~2x the
+     finger (a slow drag, check-b384-fling (1)) and a finger at rest started at 0.3px/ms; with .4 the first frame is the finger's speed */
+  const x1 = .4, top = .95 / x1;
+  let ms = Math.round(Math.max(200, Math.min(maxMs || 320, 160 + D * .4)));
+  let slope = v * ms / D;
+  if(slope > top){ ms = Math.max(120, Math.round(top * D / v)); slope = v * ms / D; }
+  const y1 = Math.min(.95, slope * x1);
+  return { ms, ease: "cubic-bezier(" + x1 + "," + y1.toFixed(3) + "," + (tail || ".25,1") + ")" };
+}
 function swipeBackSettle(go, v, btn){
   const d = sbDrag;
   if(!d) return;
@@ -127709,16 +127766,16 @@ function swipeBackSettle(go, v, btn){
   const from = { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)" };
   if(!go){
     /* back where it was, with a small overshoot past it and home (the bounce) */
-    const ms = Math.round(Math.min(SWIPE_BACK.back, 220 + d.x * 0.4));
+    const bk = swipeFlingEase(d.x, -v, ".45,1.2", SWIPE_BACK.back), ms = bk.ms;
     swipeBackAnimate([d.shade], { transform: d.shade.style.transform, opacity: d.shade.style.opacity || "0" }, { transform: "translate3d(-26px,0,0)", opacity: "0" }, ms, "ease-out", () => {});
-    swipeBackAnimate(d.els, from, { transform: "translate3d(0,0,0)" }, ms, "cubic-bezier(.3,1.35,.5,1)", () => { sbBusy = false; if(sbDrag === d) swipeBackClear(); });
+    swipeBackAnimate(d.els, from, { transform: "translate3d(0,0,0)" }, ms, bk.ease, () => { sbBusy = false; if(sbDrag === d) swipeBackClear(); });
     return;
   }
   /* carried off to the right: never slower than the finger that threw it */
   const rest = Math.max(0, d.W - d.x);
-  const ms = Math.max(140, Math.min(SWIPE_BACK.out, v > 0 ? Math.round(1.8 * rest / v) : SWIPE_BACK.out));
-  swipeBackAnimate([d.shade], { transform: d.shade.style.transform, opacity: d.shade.style.opacity || "0" }, { transform: "translate3d(" + (d.W - 26) + "px,0,0)", opacity: "0" }, ms, "cubic-bezier(.25,.8,.35,1)", () => {});
-  swipeBackAnimate(d.els, from, { transform: "translate3d(" + d.W + "px,0,0)" }, ms, "cubic-bezier(.25,.8,.35,1)", () => {
+  const fl = swipeFlingEase(rest, v, null, SWIPE_BACK.out), ms = fl.ms;
+  swipeBackAnimate([d.shade], { transform: d.shade.style.transform, opacity: d.shade.style.opacity || "0" }, { transform: "translate3d(" + (d.W - 26) + "px,0,0)", opacity: "0" }, ms, fl.ease, () => {});
+  swipeBackAnimate(d.els, from, { transform: "translate3d(" + d.W + "px,0,0)" }, ms, fl.ease, () => {
     const st = document.getElementById("stage");
     /* the old panel stays off to the side until the button has put the next screen up (it may also ask first, and stay) */
     d.els.forEach(el => { el.style.transform = "translate3d(" + d.W + "px,0,0)"; });
@@ -127873,8 +127930,8 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     /* (384.156) a caller whose neighbour is only put on the page for the drag (the Leaderboard's next board) takes it off again */
     if(opts.peekDone){ try{ opts.peekDone(pk.el); }catch(e){} }
   };
-  const peekAnimate = (pk, fromX, toX, ms) => {
-    try{ pk.anim = pk.el.animate([{ transform: "translate3d(" + fromX.toFixed(1) + "px,0,0)" }, { transform: "translate3d(" + toX.toFixed(1) + "px,0,0)" }], { duration: ms, easing: EASE, fill: "forwards" }); }catch(e){}
+  const peekAnimate = (pk, fromX, toX, ms, ease) => {
+    try{ pk.anim = pk.el.animate([{ transform: "translate3d(" + fromX.toFixed(1) + "px,0,0)" }, { transform: "translate3d(" + toX.toFixed(1) + "px,0,0)" }], { duration: ms, easing: ease || EASE, fill: "forwards" }); }catch(e){}
   };
   const clearDrag = () => {
     if(!drag) return;
@@ -127928,11 +127985,11 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     const off = f >= 0 ? f * d.seg.next : -f * d.seg.prev;
     d.seg.sl.style.translate = off.toFixed(1) + "px 0";
   };
-  const segFinish = (d, toDir, ms) => {
+  const segFinish = (d, toDir, ms, ease) => {
     if(!d || !d.seg) return;
     const sl = d.seg.sl, from = sl.style.translate || "0px 0";
     const to = toDir > 0 ? d.seg.next : toDir < 0 ? d.seg.prev : 0;
-    try{ const a = sl.animate([{ translate: from }, { translate: to + "px 0" }], { duration: ms, easing: EASE, fill: "forwards" });
+    try{ const a = sl.animate([{ translate: from }, { translate: to + "px 0" }], { duration: ms, easing: ease || EASE, fill: "forwards" });
       a.finished.then(() => { if(toDir){ sl._landed = true; } sl.style.translate = ""; try{ a.cancel(); }catch(e){} }).catch(() => {}); }
     catch(e){ sl.style.translate = ""; }
   };
@@ -127961,8 +128018,8 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     if(drag){ drag.dx = dx; if(!drag.raf) drag.raf = requestAnimationFrame(place); }
   };
   host.addEventListener("touchmove", onMove, { passive: false });
-  const settle = (els, from, to, ms, done) => {
-    const anims = els.map(el => { try{ return el.animate([from, to], { duration: ms, easing: EASE, fill: "forwards" }); }catch(e){ return null; } });
+  const settle = (els, from, to, ms, done, ease) => {
+    const anims = els.map(el => { try{ return el.animate([from, to], { duration: ms, easing: ease || EASE, fill: "forwards" }); }catch(e){ return null; } });
     let fin = false;
     const end = () => { if(fin) return; fin = true; if(settling === end) settling = null; anims.forEach(a => { try{ if(a) a.cancel(); }catch(e){} }); done(); };
     settling = end;
@@ -127996,10 +128053,11 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
       && (Math.abs(dx) > d.W * 0.33 || (speed > 0.35 && Math.abs(dx) > 24)) && wasAxis === "x";
     const cur = { transform: "translate3d(" + d.x.toFixed(1) + "px,0,0)", opacity: d.els[0].style.opacity || "1" };
     if(!commit){
-      /* back where it was, eased from where it is (and the tab it was showing back off its side) */
-      segFinish(d, 0, 260);
-      if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, 260);
-      settle(d.els, cur, { transform: "translate3d(0,0,0)", opacity: "1" }, 260, () => { if(drag === d) clearDrag(); });
+      /* back where it was, eased from where it is (and the tab it was showing back off its side) - at the speed the finger was going back */
+      const bk = swipeFlingEase(d.x, d.x < 0 ? v : -v);
+      segFinish(d, 0, bk.ms, bk.ease);
+      if(d.peek) peekAnimate(d.peek, d.x + d.peek.dir * d.peek.span, d.peek.dir * d.peek.span, bk.ms, bk.ease);
+      settle(d.els, cur, { transform: "translate3d(0,0,0)", opacity: "1" }, bk.ms, () => { if(drag === d) clearDrag(); }, bk.ease);
       return;
     }
     /* (384.154) committed with the next tab already beside it: the two finish the slide together (never slower than the finger that
@@ -128007,14 +128065,14 @@ function attachTabSwipe(panel, order, getCurrent, select, opts){
     if(d.peek && d.peek.dir === dir){
       busy = true;
       const rest = Math.max(0, d.peek.span - Math.abs(d.x));
-      const ms = Math.max(150, Math.min(280, speed > 0 ? Math.round(1.8 * rest / speed) : 280));
-      segFinish(d, dir, ms);
-      peekAnimate(d.peek, d.x + dir * d.peek.span, 0, ms);
+      const fl = swipeFlingEase(rest, speed), ms = fl.ms;
+      segFinish(d, dir, ms, fl.ease);
+      peekAnimate(d.peek, d.x + dir * d.peek.span, 0, ms, fl.ease);
       settle(d.els, cur, { transform: "translate3d(" + (-dir * d.peek.span) + "px,0,0)", opacity: "1" }, ms, () => {
         clearDrag();
         if(panel.isConnected) select(order[next]);
         busy = false;
-      });
+      }, fl.ease);
       return;
     }
     busy = true;
@@ -136541,7 +136599,7 @@ SWIPE_SURFACE.addEventListener("touchend", (e) => {
       return;
     }
   }
-  swipeDragRelease();
+  swipeDragRelease(v);
 }, { passive: true });
 
 /* Swipe-between-tabs, iOS-style. Built on pointer events rather than

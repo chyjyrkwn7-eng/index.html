@@ -44910,3 +44910,47 @@ swiping to the next question"
   check-b384-fcbanner-motion: every Fire Code banner now passes (1) and (2) but for the 0.0 readings of tiles idled offscreen
   (the gate's own, the same on 384.160); check-b384-banners ALL PASS. Every pick he made this round is in: Ten-Four, Signal, Night
   Class, Helistop, Morning Rounds, The Vault.
+- THE PAGE VIEWER'S BUTTONS AT THE FOOT (same build). Madison, his screenshot of the viewer with −, + and Done circled in the title bar's
+  right corner: "Feels like these buttons are in an awkward spot, could they better and maybe near the bottom or something?"
+  ifcOpenViewer: the title has the top bar to itself (.ifc-vz-bar, min-height 3.4rem); a new .ifc-vz-foot along the card's foot holds the
+  zoom group (−, +, Fit width where shown) at its left and Done at its right (48px buttons, Done 1.3rem padding, a hairline over it);
+  the hint pill moved into .ifc-vz-scroll so it sits over the page's foot just above the bar. Same buttons, classes and handlers (every
+  gate that taps .ifc-vz-btn.is-in / .is-done still finds them). The footer takes ~60px of the card's height: an upright iPad's page
+  (letter, 1.29 tall) now fits the view by its HEIGHT (766px wide, was 792 fitted to the width) and so offers Fit width, as a computer
+  does when the page is narrower than its room; a phone's page is as it was.
+  check-b384-viewerdesk (2) is the two bars now (title slim at the top; the buttons' bar at the card's foot, Done at its bottom right, the
+  zoom at its left); the upright iPad asserts the page whole and centred between the bars instead of 792px. ALL PASS (--quick, with the
+  book); --against d43b123 FAILS (2) everywhere and the phone's / iPad's footer check.
+- THE DOTS A TOUCH LOWER (same build). Madison, his drill with chat and Pause circled: "I feel like these two buttons are a smidge too close
+  to the progress blocks for the questions. Can we SLIGHTLY move the progress down? Just a tiny tiny bit? Ensure that's everywhere, daily
+  question and wherever else so it's cohesive". Measured with the gates' installed-device harness (insets): the dots' top was 8.4px (SE)
+  / 8.8px (Pro Max) under the lower of Pause and chat; on an iPad the bar sat BESIDE them and ran under both (portrait: to x 810 under a
+  chat button at 645; landscape 16px under it) - the buttons are fixed in the corner from 40rem up, the bar is in the column.
+  Phone (< 40rem): .wrap:has(.qnumrow, .pausepanel, .fc-screen) > .meter margin-top .9rem + 6px - now 14.4 / 14.8px under, the same paused
+  and on the flash cards. Tablet and up: that meter's margin-right = max(0, Pause's inset + 165px (Pause, the gap, chat) + 14px - (100vw -
+  100%) / 2): it gives up only what overlaps - ends 14px before chat on an iPad either way, nothing on a 1366 laptop (70px clear).
+  The daily question has no dots (one question): its header is untouched. The race line's dots (#meter moved into .vroom-racebar while
+  pinned) keep their own margins. check-b384-b161 (4): phones' dots > 10px under the buttons (drill and paused), iPads' bar ends short of
+  chat and not under it; FAILS on d43b123.
+- EVERY DRAG GOES ON AT THE FINGER'S SPEED (same build). Madison, a screen recording of Fire Code's Profile/Stats tabs: "When swiping
+  tabs here it lags, ensure every single page swiping, test swiping, swiping feature anywhere works perfectly and is smooth as can be,
+  flawless". Frame by frame from his recording: the strip followed the finger (~12px a frame), then on the lift jumped ~90px, then 79px.
+  Every release handed the move to one fixed curve whatever the finger was doing (tabs EASE .2,.8; swipe back .25,.8 out and .3,1.35
+  home; a question's .3,.7 at a time set only for fast fingers; the flash card's throw an EASE-IN that hung, then went; sheets .3,.6 /
+  .2,.9). Measured first frame after the lift, finger at 0.5px/ms: tabs 3.4, swipe back 3.1, question 1.9, flash card 0.07 (a stall);
+  a finger at rest let go short of the line: tabs 1.1, question 1.4, swipe back 1.5px/ms.
+  swipeFlingEase(dist, speed, tail, maxMs) (global, above swipeBackSettle): duration 200-320ms from the distance left (or the caller's
+  cap), the curve cubic-bezier(.4, y1, tail) with y1 set so its slope at 0 is speed x duration / distance - the move starts at the
+  finger's speed, from rest if the finger was at rest, and a throw faster than the curve can start (slope 2.4) shortens the duration
+  instead. x1 is .4 on purpose: with .2 the handle turned away inside the first frame and the first 16ms still ran at 2x the finger.
+  Used by: attachTabSwipe (commit with the peek, and the spring home - every top-tab strip and the Leaderboard's boards), the swipe
+  back (out, and home with a small bounce, tail .45,1.2), attachSheetSwipe (out and home), the chat dock's swipe-down close, the flash
+  card (throw - fcGo takes the speed; tail .6,1 - and the return; fcWireDrag now keeps a trail of moves). The question swipe has its own
+  JS curves (qRun bakes them into keyframes): qFlingEase(x1, x2, y2, distPx, v, dur) - the commit (both qCommitFromPreview and the plain
+  path) and the spring-back (swipeDragRelease(v); qReturnHalt uses the curve that was running). A Next tap, a key or auto-advance keep
+  their own curves. Not changed: the bottom tab bar's glass (it lands on a tab, a snap not a throw), the chat sheet's spring home (its
+  class transition).
+  tools/check-b384-fling.py: real touch (pointer for the flash card) at a steady known speed, then every animation moving something
+  >= 200px wide stepped 0 -> 16ms: first frame 0.4-1.6x the finger for tabs (slow and a flick), a question, the swipe back and the
+  flash card; under 0.25px/ms from a finger at rest for tabs, a question and the swipe back. ALL PASS; --against d43b123 FAILS (1)-(7).
+  Chromium here renders in software (~30fps after a lift), so the feel itself can only be judged on a phone.

@@ -18,7 +18,11 @@ question".
      in every frame while a question slides (html.q-sliding) - slowing this CPU does not do it: the cost of a swipe is drawing, off the
      main thread. Three such swipes turn html.fx-lite on and record "on|slides ..."; the same three without the work, in a fresh page,
      do not.
-Run:  TMPDIR=/tmp python3 tools/check-b384-b161.py      (--against REV: fails (1), (2) and (3) on 384.160)
+ (4) THE DOTS CLEAR CHAT AND PAUSE. Madison: "I feel like these two buttons are a smidge too close to the progress blocks ... SLIGHTLY move
+     the progress down ... Ensure that's everywhere". A drill on a phone (SE 375x667, Pro Max 440x956): the dots' top is more than 10px
+     under the lower of the two buttons (it was 8.4-8.8), the same paused; on an iPad (834x1194, 1194x834) the bar - which sits beside
+     the two, fixed in the corner - ends short of the chat button instead of running under it (it ran 165px / 16px under).
+Run:  TMPDIR=/tmp python3 tools/check-b384-b161.py      (--against REV: fails (1), (2) and (3) on 384.160, (4) on d43b123)
 """
 import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, io, json, os, subprocess, sys, tarfile, tempfile
@@ -139,6 +143,29 @@ with sync_playwright() as pw:
     chk("(3) SLOW SWIPES PUT IT ON (a graphics card named, 30ms a frame while sliding, three swipes to question %d): on %s, %r; at full speed (to %d): on %s, %r"
         % (S["pos"] + 1, S["on"], S["key"][:60], Q["pos"] + 1, Q["on"], Q["key"][:60]),
         S["on"] and S["key"].startswith("on|slides ") and not Q["on"] and not Q["key"] and S["pos"] >= 3 and Q["pos"] >= 3, res)
+    # ---- (4) the dots under / beside chat and Pause, a drill and paused
+    GAP = """()=>{ const R = s => { const e = document.querySelector(s); if(!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
+      const m = R('.wrap > .meter:not([hidden])'), p = R('#pausebtn'), c = R('#chatdock-btn');
+      const bot = Math.max(p ? p.bottom : -1, c ? c.bottom : -1);
+      return { v: m && bot > 0 ? +(m.top - bot).toFixed(1) : null, h: m && c ? +(c.left - m.right).toFixed(1) : null, under: !!(m && c && m.top < c.bottom && m.bottom > c.top && m.right > c.left && m.left < c.right) }; }"""
+    meas = {}
+    for name, w, h in (("SE", 375, 667), ("Pro Max", 440, 956), ("iPad", 834, 1194), ("iPad landscape", 1194, 834)):
+        ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        ctx.add_init_script(rl.init_script(rl.SEED, "")); ctx.add_init_script("try{ localStorage.setItem('class26e.season','normal'); }catch(e){}")
+        pg = ctx.new_page(); pg.goto("http://127.0.0.1:%d/index.html" % port); pg.wait_for_timeout(3500); rl.settle(pg)
+        pg.evaluate("()=>showHome()"); pg.wait_for_timeout(500)
+        pg.evaluate("""()=>{ const top = classTopics()[0]; const ids = QUESTIONS.map((q,i)=>i).filter(i=>QUESTIONS[i].topic===top).slice(0,60);
+          cfg.source='all'; cfg.mode='drill'; cfg.units=[top]; beginRun(ids); }"""); pg.wait_for_selector('.qpanel .choice', timeout=30000); pg.wait_for_timeout(1200)
+        a1 = pg.evaluate(GAP)
+        pg.evaluate("()=>document.getElementById('pausebtn').click()"); pg.wait_for_timeout(1000)
+        meas[name] = (a1, pg.evaluate(GAP)); ctx.close()
+    phones = [meas["SE"], meas["Pro Max"]]
+    chk("(4) THE DOTS CLEAR CHAT AND PAUSE on a phone: their top is more than 10px under the buttons (SE %s / paused %s, Pro Max %s / paused %s px)"
+        % (meas["SE"][0]["v"], meas["SE"][1]["v"], meas["Pro Max"][0]["v"], meas["Pro Max"][1]["v"]),
+        all(x and x["v"] is not None and x["v"] > 10 for pair in phones for x in pair), meas)
+    chk("(4) ...and on an iPad the bar ends short of the chat button, not under it (portrait %s px, landscape %s px; under: %s)"
+        % (meas["iPad"][0]["h"], meas["iPad landscape"][0]["h"], [meas[k][0]["under"] for k in ("iPad", "iPad landscape")]),
+        all(meas[k][0]["h"] is not None and meas[k][0]["h"] >= 10 and not meas[k][0]["under"] for k in ("iPad", "iPad landscape")), meas)
     chk("(2)(3) ...and no page errors", not any(x["errs"] for x in list(seen.values()) + list(res.values())), [x["errs"] for x in list(seen.values()) + list(res.values())])
     br.close()
 srv.shutdown()
