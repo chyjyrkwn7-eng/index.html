@@ -46292,75 +46292,81 @@ const IFC_BANNER_ART = {
       { svg: '<rect width="480" height="180" fill="url(#' + u + 'vig)"/>' }
     ];
   },
-  /* MASTER KEY - Right Answers' third rung in Fire Code (25,000 right). (384.157) Madison: "I don't like the new 'fire marshal' banner at all.
-     Change that." The fire department's key box on a building's brick wall at night - what the code puts on a building so the fire
-     service can get in - its door swung open and the master key glowing on its hook inside, under a wall light. Moving: the box's light
-     and rays breathe, a glint crosses the key, gold dust rises, sparks catch on it, the wall light's cone breathes. */
+  /* (384.161) THE VAULT replaces the Master Key (Madison: "The vault"; option round 3) - MK option 3, THE VAULT - the records vault at the end of the line: its round steel door swung open on its hinge, the bolts
+     out, and the gold light of the room full of files pouring out across the floor over an inspector in his hat, seen from
+     behind, standing in the doorway. Moving: the light breathes, its rays turn slowly, dust drifts in it, a glint crosses the
+     door, sparks. */
   correct25000(u){
-  const rnd = bnRand(25257);
-  const BX = 226, BY = 52, BW = 62, BH = 76;          /* the key box on the wall */
-  /* the brick wall */
-  let bricks = "";
-  for(let r = 0, y = 0; y < 180; r++, y += 14){
-    for(let x = (r % 2 ? -22 : 0); x < 480; x += 44){
-      const t = .75 + rnd() * .35;
-      bricks += '<rect x="' + bnF(x + 1) + '" y="' + bnF(y + 1) + '" width="42" height="12" rx="1.2" fill="#4A1E16" opacity="' + bnF(t) + '"/>';
-    }
-  }
-  /* the open door of the box, swung out to the right on its hinge */
-  const DX = BX + BW;
-  const door = '<path d="M' + DX + ' ' + (BY + 2) + ' L' + (DX + 34) + ' ' + (BY + 12) + ' L' + (DX + 34) + ' ' + (BY + BH - 10) + ' L' + DX + ' ' + (BY + BH - 2) + ' Z" fill="url(#' + u + 'door)" stroke="#0A0B0E" stroke-width="1.2"/>' +
-    '<path d="M' + (DX + 6) + ' ' + (BY + 12) + ' L' + (DX + 28) + ' ' + (BY + 18) + ' L' + (DX + 28) + ' ' + (BY + BH - 16) + ' L' + (DX + 6) + ' ' + (BY + BH - 12) + ' Z" fill="none" stroke="#5A5E66" stroke-width="1" opacity=".6"/>' +
-    '<circle cx="' + (DX + 24) + '" cy="' + (BY + BH / 2 + 2) + '" r="3.4" fill="#1A1C22" stroke="#8A8E96" stroke-width="1"/>' +
-    '<rect x="' + (DX - 3) + '" y="' + (BY + 10) + '" width="4" height="9" rx="1" fill="#6A6E76"/><rect x="' + (DX - 3) + '" y="' + (BY + BH - 20) + '" width="4" height="9" rx="1" fill="#6A6E76"/>';
-  /* the box: heavy steel, its plate, the lit inside */
-  const box = '<rect x="' + (BX - 4) + '" y="' + (BY + 4) + '" width="' + (BW + 8) + '" height="' + (BH + 4) + '" rx="4" fill="#000" opacity=".45"/>' +
-    '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" rx="3" fill="url(#' + u + 'steel)" stroke="#0A0B0E" stroke-width="1.4"/>' +
-    '<rect x="' + (BX + 7) + '" y="' + (BY + 8) + '" width="' + (BW - 14) + '" height="' + (BH - 16) + '" rx="2" fill="url(#' + u + 'inside)"/>' +
-    '<rect x="' + (BX + 7) + '" y="' + (BY + 8) + '" width="' + (BW - 14) + '" height="' + (BH - 16) + '" rx="2" fill="none" stroke="#0A0B0E" stroke-width="1"/>' +
-    /* the hook and the key on it */
-    '<rect x="' + (BX + BW / 2 - 6) + '" y="' + (BY + 13) + '" width="12" height="3" rx="1" fill="#6A5A2A"/>' +
-    '<path d="M' + (BX + BW / 2) + ' ' + (BY + 16) + ' L' + (BX + BW / 2) + ' ' + (BY + 22) + '" stroke="#8A7A3A" stroke-width="1.6"/>';
-  const KX = BX + BW / 2, KY = BY + 30;
-  const key = '<circle cx="' + KX + '" cy="' + KY + '" r="8" fill="none" stroke="url(#' + u + 'gold)" stroke-width="4"/>' +
-    '<circle cx="' + KX + '" cy="' + KY + '" r="2.4" fill="url(#' + u + 'inside)"/>' +
-    '<rect x="' + (KX - 2) + '" y="' + (KY + 7) + '" width="4" height="26" rx="1.4" fill="url(#' + u + 'gold)"/>' +
-    '<path d="M' + (KX + 2) + ' ' + (KY + 23) + ' h6 v3 h-3 v2 h3 v3 h-6 Z" fill="url(#' + u + 'gold)"/>' +
-    '<path d="M' + (KX - 6) + ' ' + (KY - 4) + ' Q' + KX + ' ' + (KY - 9) + ' ' + (KX + 6) + ' ' + (KY - 4) + '" fill="none" stroke="#FFF6D0" stroke-width="1.2" opacity=".8" stroke-linecap="round"/>';
-  /* the plate over it */
-  const plate = '<rect x="' + (BX + 4) + '" y="' + (BY - 22) + '" width="' + (BW - 8) + '" height="14" rx="2" fill="#B0181C" stroke="#5A0A0C" stroke-width="1"/>' +
-    fbText("FIRE DEPT", BX + BW / 2, BY - 15, 6.4, "#FFFFFF", 1.1);
-  /* the wall light above, on its arm */
-  const LX = 120, LY = 34;
-  const lamp = '<rect x="' + (LX - 3) + '" y="' + (LY - 14) + '" width="6" height="10" rx="1.5" fill="#1A1C22"/>' +
-    '<path d="M' + (LX - 14) + ' ' + LY + ' L' + (LX + 14) + ' ' + LY + ' L' + (LX + 9) + ' ' + (LY - 6) + ' L' + (LX - 9) + ' ' + (LY - 6) + ' Z" fill="#22252C"/>' +
-    '<ellipse cx="' + LX + '" cy="' + (LY + 1) + '" rx="12" ry="2.4" fill="#FFE8B0"/>';
-  const rays = [];
-  for(let i = 0; i < 9; i++){ const a = -Math.PI * .92 + i * Math.PI * .23, r1 = 30, r2 = 132;
-    rays.push('M' + bnF(KX + Math.cos(a - .05) * r1) + ' ' + bnF(KY + 10 + Math.sin(a - .05) * r1) + ' L' + bnF(KX + Math.cos(a) * r2) + ' ' + bnF(KY + 10 + Math.sin(a) * r2) + ' L' + bnF(KX + Math.cos(a + .05) * r1) + ' ' + bnF(KY + 10 + Math.sin(a + .05) * r1) + ' Z'); }
-  const defs = '<defs>' +
-    bnLin(u + "wall", [[0, "#2A0E0A"], [0.6, "#1C0806"], [1, "#0E0403"]]) +
-    bnLin(u + "steel", [[0, "#4A4E56"], [0.5, "#2A2D34"], [1, "#16181D"]], 0, 0, 1, 1) +
-    bnLin(u + "door", [[0, "#3A3E46"], [1, "#16181D"]], 0, 0, 1, 0) +
-    bnRad(u + "inside", [[0, "#FFE9A8"], [0.55, "#E8A83A"], [1, "#6A3A0A"]]) +
-    bnLin(u + "gold", [[0, "#FFF4C0"], [0.4, "#F2C94C"], [0.75, "#C8902A"], [1, "#8A5E14"]], 0, 0, 1, 1) +
-    bnRad(u + "pool", [[0, "#FFD27A", 0.5], [1, "#FFD27A", 0]]) +
-    bnLin(u + "cone", [[0, "#FFE8B0", 0.32], [1, "#FFE8B0", 0]]) +
-    bnLin(u + "walk", [[0, "#1A0C08"], [1, "#050202"]]) +
-    '</defs>';
-  return [
-    { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'wall)"/>' + bricks + '<rect x="0" y="150" width="480" height="30" fill="url(#' + u + 'walk)"/>' },
-    { svg: '<path d="M' + (LX - 12) + ' ' + (LY + 2) + ' L' + (LX + 12) + ' ' + (LY + 2) + ' L' + (LX + 70) + ' 160 L' + (LX - 70) + ' 160 Z" fill="url(#' + u + 'cone)"/>', box: [LX - 70, LY, 140, 160 - LY], o: [LX, LY], cls: "bl-breathe", style: "animation-duration:6s" },
-    { svg: '<ellipse cx="' + KX + '" cy="' + (KY + 10) + '" rx="120" ry="96" fill="url(#' + u + 'pool)"/>', box: [KX - 120, KY - 86, 240, 192], o: [KX, KY + 10], cls: "bl-breathe", style: "animation-duration:4.4s" },
-    { svg: '<g fill="#FFE2A0" opacity=".22">' + rays.map(d => '<path d="' + d + '"/>').join("") + '</g>', box: [KX - 132, KY - 122, 264, 264], o: [KX, KY + 10], cls: "bl-breathe", style: "animation-duration:3.2s" },
-    { svg: lamp + plate + box + door },
-    { svg: key },
-    fcmGlint(u, "gl", [KX - 10, KY - 10, 20, 46], "#FFFFFF", .7, 3.6, 0, 0),
-    { svg: fbEmberSheet(rnd, 160, 90, 14, ["#FFE08A", "#FFF6D8"]), box: [KX - 80, 0, 160, 180], vb: [0, 0, 160, 180], cls: "bl-rise", style: "animation-duration:12s;opacity:.75" },
-    fcmSpark(KX + 7, KY - 6, 4.5, "#FFFFFF", 3, 0),
-    fcmSpark(KX - 3, KY + 30, 3.5, "#FFFFFF", 3, 1.4)
-  ];
-},
+    const rnd = bnRand(25003);
+    const VX = 292, VY = 86, VR = 56, FL = 150;             /* the opening; the floor */
+    /* the steel wall: panels, seams, rivets */
+    let seams = "", rivets = "";
+    for(let x = 0; x <= 480; x += 64){ seams += 'M' + x + ' 0 L' + x + ' ' + FL + ' '; for(let y = 8; y < FL; y += 20) rivets += '<circle cx="' + (x + 4) + '" cy="' + y + '" r="1.1"/><circle cx="' + (x - 4) + '" cy="' + y + '" r="1.1"/>'; }
+    /* inside the opening: shelves of binders running back to the lit far wall */
+    let shelves = "";
+    [52, 72, 92, 112].forEach((y, k) => {
+      const hw = Math.sqrt(Math.max(0, VR * VR - (y - VY) * (y - VY))) - 2;
+      shelves += '<rect x="' + bnF(VX - hw) + '" y="' + y + '" width="' + bnF(hw * 2) + '" height="2" fill="#6A4210" opacity=".55"/>';
+      for(let x = VX - hw + 2; x < VX + hw - 4;){ const w = 2.6 + rnd() * 2.6, h = 10 + rnd() * 6; if(Math.abs(x - VX) > 14 || k === 3)
+          shelves += '<rect x="' + bnF(x) + '" y="' + bnF(y - h) + '" width="' + bnF(w) + '" height="' + bnF(h) + '" fill="' + (rnd() < .5 ? "#8A5414" : "#A86A1E") + '" opacity="' + bnF(.4 + rnd() * .3) + '"/>';
+        x += w + .6; }
+    });
+    /* the frame round the opening: a thick steel ring, its bolt holes */
+    let holes = "";
+    for(let i = 0; i < 16; i++){ const a = i * Math.PI / 8; holes += '<circle cx="' + bnF(VX + Math.cos(a) * (VR + 7)) + '" cy="' + bnF(VY + Math.sin(a) * (VR + 7)) + '" r="2.2"/>'; }
+    const frame = '<circle cx="' + VX + '" cy="' + VY + '" r="' + (VR + 14) + '" fill="#000" opacity=".4"/>' +
+      '<circle cx="' + VX + '" cy="' + VY + '" r="' + (VR + 7) + '" fill="none" stroke="url(#' + u + 'steel)" stroke-width="14"/>' +
+      '<circle cx="' + VX + '" cy="' + VY + '" r="' + (VR + .6) + '" fill="none" stroke="#FFE2A0" stroke-width="1.4" opacity=".8"/>' +
+      '<circle cx="' + VX + '" cy="' + VY + '" r="' + (VR + 13.6) + '" fill="none" stroke="#05070D" stroke-width="1"/>' +
+      '<g fill="#0A0D16">' + holes + '</g>';
+    /* the door, swung out towards us on its hinge at the right: its inside face (an ellipse), its thickness, the bolts out of its edge */
+    const DX = 408, DRX = 25, DRY = 68;
+    let bolts = "";
+    for(let i = 0; i < 9; i++){ const t = -1.2 + i * .3, bx = DX - 9 - DRX * Math.cos(t) * .9, by = VY + DRY * .88 * Math.sin(t);
+      bolts += '<rect x="' + bnF(bx - 15) + '" y="' + bnF(by - 3.4) + '" width="17" height="6.8" rx="3.2" fill="url(#' + u + 'bolt)" stroke="#05070D" stroke-width=".6"/>'; }
+    let rings = "";
+    [.82, .62, .4].forEach(k => { rings += '<ellipse cx="' + (DX + 2) + '" cy="' + VY + '" rx="' + bnF(DRX * k) + '" ry="' + bnF(DRY * k) + '" fill="none" stroke="#05070D" stroke-width="1" opacity=".7"/>' +
+      '<ellipse cx="' + (DX + 1.4) + '" cy="' + bnF(VY - .8) + '" rx="' + bnF(DRX * k) + '" ry="' + bnF(DRY * k) + '" fill="none" stroke="#8A94A8" stroke-width=".6" opacity=".5"/>'; });
+    const door = '<path d="M' + (VX + VR + 12) + ' ' + (VY - 10) + ' L' + (DX - 4) + ' ' + (VY - 12) + ' L' + (DX - 4) + ' ' + (VY + 12) + ' L' + (VX + VR + 12) + ' ' + (VY + 10) + ' Z" fill="url(#' + u + 'steel)" stroke="#05070D" stroke-width="1"/>' +
+      bolts +
+      '<ellipse cx="' + (DX - 9) + '" cy="' + VY + '" rx="' + DRX + '" ry="' + DRY + '" fill="url(#' + u + 'edge)" stroke="#05070D" stroke-width="1"/>' +
+      '<ellipse cx="' + DX + '" cy="' + VY + '" rx="' + DRX + '" ry="' + DRY + '" fill="url(#' + u + 'face)" stroke="#05070D" stroke-width="1.2"/>' + rings +
+      '<ellipse cx="' + (DX + 2) + '" cy="' + VY + '" rx="7" ry="17" fill="url(#' + u + 'gold)" stroke="#6A4410" stroke-width=".7"/>' +
+      '<path d="' + fbStarPath(DX + 2, VY + .6, 7.4, .42) + '" fill="#8A5E14" transform="translate(' + (DX + 2) + ' 0) scale(.42 1) translate(' + -(DX + 2) + ' 0)"/>' +
+      '<path d="M' + (DX - 9) + ' ' + (VY - DRY + 4) + ' Q' + (DX - 22) + ' ' + VY + ' ' + (DX - 9) + ' ' + (VY + DRY - 4) + '" fill="none" stroke="#FFE2A0" stroke-width="1.4" opacity=".55"/>';
+    let rays = "";
+    for(let i = 0; i < 18; i++){ const a = i * Math.PI / 9 + .1, a2 = a + .08;
+      rays += 'M' + VX + ' ' + VY + ' L' + bnF(VX + Math.cos(a) * 240) + ' ' + bnF(VY + Math.sin(a) * 240) + ' L' + bnF(VX + Math.cos(a2) * 240) + ' ' + bnF(VY + Math.sin(a2) * 240) + ' Z '; }
+    let motes = "";
+    for(let i = 0; i < 26; i++){ const x = VX - 90 + rnd() * 180, y = 40 + rnd() * 120; motes += '<circle cx="' + bnF(x) + '" cy="' + bnF(y) + '" r="' + bnF(.5 + rnd() * .9) + '" fill="#FFF3D0" opacity="' + bnF(.35 + rnd() * .5) + '"/>'; }
+    const man = fbOfficerBack(VX - 20, 178, .7, { pose: "belt", tone: "#FFD27A", lit: 1, gun: true, skin: "#5A3A26" });
+    const defs = '<defs>' +
+      bnLin(u + "wall", [[0, "#141C30"], [0.6, "#0E1424"], [1, "#080B14"]]) +
+      bnRad(u + "room", [[0, "#FFF8E0"], [0.3, "#FFE6A0"], [0.7, "#F2B84A"], [1, "#9A6218"]]) +
+      bnRad(u + "glow", [[0, "#FFE2A0", 0.6], [0.4, "#F2C14E", 0.22], [1, "#F2C14E", 0]]) +
+      bnLin(u + "steel", [[0, "#7A8498"], [0.45, "#3E4658"], [1, "#1A1F2C"]], 0, 0, 1, 1) +
+      bnLin(u + "face", [[0, "#5A6478"], [0.6, "#2E3544"], [1, "#171B26"]], 0, 0, 1, 0) +
+      bnLin(u + "edge", [[0, "#1A1F2C"], [1, "#3A4254"]], 0, 0, 1, 0) +
+      bnLin(u + "bolt", [[0, "#E4E8EE"], [0.5, "#9AA4B4"], [1, "#4A5262"]], 0, 0, 0, 1) +
+      bnLin(u + "gold", [[0, "#FFF4C0"], [0.4, "#F2C94C"], [1, "#8A5E14"]], 0, 0, 1, 1) +
+      bnLin(u + "floor", [[0, "#1A1E2A"], [1, "#06080E"]]) +
+      bnLin(u + "spill", [[0, "#FFE2A0", 0.55], [1, "#FFE2A0", 0]]) +
+      bnLin(u + "vig", [[0, "#000", 0.6], [0.3, "#000", 0], [1, "#000", 0.2]], 0, 0, 1, 0) +
+      '</defs>';
+    return [
+      { svg: defs + '<rect width="480" height="180" fill="url(#' + u + 'wall)"/><path d="' + seams + '" stroke="#05070D" stroke-width="1.4" opacity=".8"/><g fill="#3A4458" opacity=".7">' + rivets + '</g>' +
+          '<rect x="0" y="' + FL + '" width="480" height="' + (180 - FL) + '" fill="url(#' + u + 'floor)"/><path d="M0 ' + FL + ' L480 ' + FL + '" stroke="#2A3246" stroke-width="1.4"/>' },
+      { svg: '<path d="' + rays + '" fill="#FFE2A0" opacity=".08"/>', box: [VX - 240, VY - 240, 480, 480], vb: [VX - 240, VY - 240, 480, 480], o: [VX, VY], cls: "bl-spin", style: "animation-duration:150s" },
+      { svg: '<ellipse cx="' + VX + '" cy="' + VY + '" rx="170" ry="120" fill="url(#' + u + 'glow)"/>', box: [VX - 170, VY - 120, 340, 240], o: [VX, VY], cls: "bl-breathe", style: "animation-duration:4.2s" },
+      { svg: '<circle cx="' + VX + '" cy="' + VY + '" r="' + VR + '" fill="url(#' + u + 'room)"/>' + shelves +
+          '<path d="M' + (VX - 40) + ' ' + (VY + 40) + ' L' + (VX + 40) + ' ' + (VY + 40) + ' L' + (VX + 140) + ' 180 L' + (VX - 140) + ' 180 Z" fill="url(#' + u + 'spill)"/>' + frame + door },
+      { svg: motes, box: [VX - 90, 40, 180, 120], cls: "bl-mote", style: "animation-duration:5.5s" },
+      { svg: man },
+      fcmGlint(u, "dg", [DX - 34, VY - DRY, 60, DRY * 2], "#FFFFFF", .35, 4.6, 1.2),
+      fcmSpark(VX - 30, VY - 30, 5, "#FFFFFF", 2.8, 0), fcmSpark(VX + 34, VY - 18, 4, "#FFFFFF", 3.2, 1.4), fcmSpark(DX + 2, VY - 14, 4, "#FFFFFF", 3, 2.3),
+      { svg: '<rect width="480" height="180" fill="url(#' + u + 'vig)"/>' }
+    ];
+  },
   /* LOOKOUT - Retakes' second rung (250 missed questions answered again): the watch that keeps coming back round. A fire lookout on
      its tower above the pines at nightfall, the cab lit, its searchlight turning over the forest, a far ridge and the first stars.
      Moving: the beam turns (out, round at you in a flash, away), the cab's light breathes, the stars twinkle. */
@@ -48533,7 +48539,7 @@ const IFC_BANNER_LOOK = {
   completionist: ["Completionist", "#FFC83D", "#E5332A"],
   /* (384.156) the tracks' new rungs */
   /* (Madison: "we don't use fire trucks at our office ... Don't do that" - none of them is a truck) */
-  correct25000: ["Master Key", "#F2C94C", "#B0181C"], late10: ["Night Class", "#3FBF6A", "#F2C14E"],
+  correct25000: ["The Vault", "#F2C14E", "#3E4658"], late10: ["Night Class", "#3FBF6A", "#F2C14E"],
   late25: ["Helistop", "#F2C14E", "#3D5A9E"], retake250: ["Lookout", "#4A3A6A", "#FFE3A0"], daily30: ["Morning Rounds", "#FFB070", "#2D5DAA"]
 };
 if(IFC_ART_ON){

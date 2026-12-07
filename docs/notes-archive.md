@@ -44903,3 +44903,10 @@ swiping to the next question"
   the gate reading tiles the page has idled offscreen (rk-idle, by design), the same on 384.160.
   GATES changed on purpose: check-b384-r9-chars (KEPT without hacker; H = Signal; M = Ten-Four; K names), check-b384-fcchars2 B,
   check-b384-fcchars3 A, check-b384-r3-chars, check-b382-ifcart's need list.
+- THE VAULT (same build). Madison: "The vault". correct25000 (Right Answers' gold tier, 25,000 right) draws art-bn1's opt_correct25000_c: the
+  records vault's round door swung open, gold light and shelves of files inside, an inspector in his hat in the doorway; ["The Vault",
+  "#F2C14E", "#3E4658"]. The old Master Key drawing (its body indented at the function's own level, so an end-of-function search by
+  indentation stopped inside it - the swap is done by brace matching, and the academy's correct25000 is untouched) is gone.
+  check-b384-fcbanner-motion: every Fire Code banner now passes (1) and (2) but for the 0.0 readings of tiles idled offscreen
+  (the gate's own, the same on 384.160); check-b384-banners ALL PASS. Every pick he made this round is in: Ten-Four, Signal, Night
+  Class, Helistop, Morning Rounds, The Vault.
