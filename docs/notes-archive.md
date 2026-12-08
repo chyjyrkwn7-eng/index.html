@@ -45147,3 +45147,10 @@ stories, waterflow alarm, standpipe R-3 exemption, smoke alarm 20 ft from cookin
 levels, door landings, riser variation, corridor widths, stair ID signs, panic hardware; Ch 1 +8 - open burning approvals, battery
 equipment 300 Wh, cryogenic oxygen, scrap tires, construction permits for gates / EV chargers / fire alarms; Ch 3 +6, Ch 5 +6,
 Ch 4 +4, Ch 50/57 +6, 11/31/33/35/App D +7, Harris County amendment add-ons +5, Finder +4, Ch 6-8 +3). Gate (2) allows 150-350.
+
+384.164, for the job (Dec 8): "this position is for the Operational permit Sgt", then "Permits won't be the only thing, it's gonna
+be everything" and "Go ahead and push when done". 408: every Chapter 1 operational permit question (gate 2c: all 79 that say
+"operational permit", and all 91 of 105.5), the permit rules around them (applications, time limits, extensions, re-inspection fees,
+final inspection, impairment notice, records), the permitted operations - fireworks stands and displays (56, 15), tents (31, 12),
+LP-gas (61, 10), hot work (35, 9), fuel dispensing (23, 9), high-piled storage (32, 8), mobile food - and the rest of the code kept
+(9 and 10 at 37 each, 5 at 26, 3 at 27, 4 at 16, 50 at 15). Merged to main with 384.163 on his go.
