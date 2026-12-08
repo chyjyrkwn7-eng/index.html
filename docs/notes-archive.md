@@ -45122,3 +45122,8 @@ occupant-load maths.
   not `runTrackable`: no XP, hundo, badge or unit progress. The save slot (resume) and retaking the misses still work.
 - Gate: `tools/check-b384-sgt.py` (fails on 384.163: no card).
 - To remove it later: delete the card call in showSetupBuild, the two functions and the two constants, and the `.sgt-card` CSS.
+
+384.164, final set: then "We need our best. If you had a Sgt test on this tomorrow at 9am and you studied for it in a single test,
+I want that." The keyword cut was replaced by a hand pick, question by question, across Chapters 1-11, 31, 33, 35, 50, 57,
+Appendices B and D and the Finder: 396 questions (47 of them quick "which chapter" ones). The picks are listed by bank index in the
+session scratchpad, not the repo; the app holds the hashes. Gate (2) allows 150-450.
