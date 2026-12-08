@@ -125204,7 +125204,12 @@ function buildRankRewardTiles(key, taps){
   BANNERS.filter(b => b.rank === key && !b.retired).slice(0, 1).forEach(b => {
     const th = document.createElement("span");
     th.className = "pf-rw-banner";
-    afterFirstPaint(() => { try{ th.appendChild(buildBannerArt(b.id)); }catch(e){} });
+    /* (384.162) NEVER AN EMPTY TILE. Madison's recording of Profile ("Pages and things aren't loading perfectly"): the Banner tile came in
+       empty and its art arrived a beat later - the art is 10-17ms to build (40-70ms at 4x), so it waits in afterFirstPaint's queue, out of
+       the tap. The tile now has the banner's own two colours from its first frame (free: bannerTintOf), and the art fades in over them. */
+    try{ const tn = bannerTintOf(b.id); if(tn && tn[0]) th.style.background = "linear-gradient(135deg, " + tn[0] + ", " + (tn[1] || tn[0]) + ")"; }catch(e){}
+    afterFirstPaint(() => { try{ const art = buildBannerArt(b.id); th.appendChild(art);
+      if(!ringMotionOff()) art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); }catch(e){} });
     tile(th, "Banner", "is-banner", () => bannerDetail(b.id));
   });
   return row;

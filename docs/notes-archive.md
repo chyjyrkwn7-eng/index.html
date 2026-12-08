@@ -45024,3 +45024,16 @@ Madison, a screenshot of a 145-question Fire Code drill on his phone (live 384.1
 immediately". 384.157's review pass (".meter:has(> .tick:nth-child(41))") laid the ticks of any run over 40 edge to edge in one flat 6px
 bar - no blocks, no gaps. Removed: every question has its own block again, wrapping into rows as on 384.156. Shipped on his word alone.
 Do not bring a long-run bar back without asking him.
+
+## 384.163 (in progress) - the Nov 29 recording, re-read on the live build
+Madison's recording (11-29, live 384.153): "Do you see how bad the loading times are? Pages and things aren't loading perfectly ...
+opening all the tabs is laggy ... Bottom tab was lagging a good bit". Read frame by frame against 384.162:
+- THE TAB BAR: check-b384-tabbutter ALL PASS on 384.162 (every device; ~18ms of main thread a tab change at 1x-eq, worst task 53-87ms).
+- PROFILE'S RANK LADDER stepped in dot by dot (.pfr-anim .pfr-ld-node, staggered) as it scrolled into view: gone since 384.154 (pfrArm marks
+  every row .is-still and returns before arming).
+- THE LEADERBOARD's blank screens were the back-to-top glide through every row: fixed in 384.157 (jump to a screen from the top, then glide).
+  A fast flick in Chromium shows no undrawn row at any wake margin (240px, 100%, 200%); a larger margin costs idle frames (48 -> 72ms at 4x,
+  more rows' characters animating), so the 240px stays.
+- THE BANNER TILE on Profile's next-rank card came in empty, its art a beat later (buildBannerArt is 10-17ms, 40-70ms at 4x, so it waits in
+  afterFirstPaint). Now the tile has the banner's two colours from its first frame (bannerTintOf, as a gradient) and the art fades in over
+  them (220ms, opacity only; none with Reduce motion).
