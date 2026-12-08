@@ -34114,7 +34114,14 @@ function qcalcBuild(){
   const read = document.createElement("div"); read.className = "qcalc-read";
   const line = document.createElement("div"); line.className = "qcalc-line"; line.setAttribute("aria-hidden", "true");
   const val = document.createElement("output"); val.className = "qcalc-val"; val.setAttribute("aria-live", "polite");
-  read.append(line, val); screen.append(x, read);
+  read.append(line, val); screen.append(read);
+  /* (384.161) THE CLOSE IS ITS OWN, AT THE TOP RIGHT. Madison: "When the calculator is up, the x button isn't that apparent, make that
+     better, maybe it needs to be on the top right corner of it? ... the x within the math box isn't it, it blends in". It sat inside
+     the readout's dark well in the readout's grey. Now a head row over the readout: the panel's name at its left, and the close at
+     its right - a raised round button in the ink colour, the same as the Test settings sheet's close. */
+  const head = document.createElement("div"); head.className = "qcalc-head";
+  const ttl = document.createElement("span"); ttl.className = "qcalc-title"; ttl.textContent = "Calculator";
+  head.append(ttl, x);
   const keys = document.createElement("div"); keys.className = "qcalc-keys";
   [["7"], ["8"], ["9"], ["/", "÷", "Divide", "is-op"], ["C", "C", "Clear", "is-fn"],
    ["4"], ["5"], ["6"], ["*", "×", "Multiply", "is-op"], ["back", null, "Delete last digit", "is-fn"],
@@ -34128,7 +34135,7 @@ function qcalcBuild(){
     b.addEventListener("click", () => { qcalcPress(k); qcalcPaint(k === "=" || (k in QCALC_OPS)); });
     keys.appendChild(b);
   });
-  el.append(screen, keys);
+  el.append(head, screen, keys);
   return el;
 }
 /* outside the panel and its button: close, and let the tap go on to whatever it was on */
@@ -82993,6 +83000,9 @@ function nslBusy(){
   if(a){ NSL.active = null; const fns = [...NSL.after]; NSL.after.clear(); fns.forEach(fn => { try{ fn(); }catch(e){} }); }
   return false;
 }
+/* (384.161) leaving the app with a finger on a slider (a screenshot, the app switcher, a call) lets the slider go */
+["blur", "pagehide"].forEach(t => window.addEventListener(t, () => { const a = NSL.active; if(a && a.drop) a.drop(); }));
+document.addEventListener("visibilitychange", () => { if(document.hidden){ const a = NSL.active; if(a && a.drop) a.drop(); } });
 function nslCalm(){
   return document.documentElement.dataset.reduceMotion === "true"
     || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -83043,8 +83053,12 @@ function novaSlider(slider){
   const apply = () => {
     st.raf = 0;
     if(!st.rect || st.id == null) return;
-    const W = st.rect.width, tw = st.tw, span = Math.max(1, W - tw);
-    const raw = (st.x - st.rect.left - tw / 2 - st.grabDx) / span;
+    /* (384.161) over the line less the GROWN glass (st.tp): its middle under the finger, its ends on the line's at 0 and 1 */
+    const W = st.rect.width, tw = st.tp || st.tw, span = Math.max(1, W - tw);
+    /* where the finger took the knob (st.grabDx, as it was seen at rest), plus the knob's carry-in as it swelled (st.grabPress), which
+       eases out over the first 24px of the drag: no value change on the touch, then the glass's middle under the finger as grabbed */
+    const g = st.grabDx + (st.grabPress || 0) * Math.max(0, 1 - Math.abs(st.x - st.startX) / 24);
+    const raw = (st.x - st.rect.left - tw / 2 - g) / span;
     const f = Math.max(0, Math.min(1, raw));
     const over = raw < 0 ? raw * span : raw > 1 ? (raw - 1) * span : 0;
     stretch(nslCalm() ? 0 : Math.sign(over) * rubber(Math.abs(over)));
@@ -83080,13 +83094,22 @@ function novaSlider(slider){
     st.paint();
   };
   host.addEventListener("pointerdown", e => {
-    if(slider.disabled || st.id != null || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if(slider.disabled || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    /* (384.161) A DRAG WHOSE END NEVER CAME IS OVER. Madison: "I took a screenshot while using it and then it froze and I couldn't change
+       it unless I backed out". iOS took the touch for its screenshot and the slider heard neither a pointerup nor a pointercancel, so
+       st.id stayed set and every later press was turned away (st.id != null) until the screen was rebuilt. A new primary press means
+       the old one has ended: it is let go where it was, and this one is taken. */
+    if(st.id != null){ if(e.pointerId === st.id) return; end(false); }
     st.rect = host.getBoundingClientRect();
     /* (384.153) the knob's width in the same space as the pointer and the rect (at a page zoom it is not 37) */
     st.tw = (st.rect.width / Math.max(1, host.offsetWidth)) * NSL.thumbW || NSL.thumbW;
+    st.tp = st.tw * (nslCalm() ? 1 : 1.5);   /* the glass's width once grown (.nsl.is-pressed .nsl-knob: scale 1.5) */
     st.id = e.pointerId; st.x = e.clientX; st.startX = e.clientX; st.startY = e.clientY;
-    const W = st.rect.width, tw = st.tw, thumbC = st.rect.left + tw / 2 + valueF() * Math.max(1, W - tw);
-    st.grabDx = Math.abs(e.clientX - thumbC) <= NSL.grab ? e.clientX - thumbC : 0;
+    const W = st.rect.width, f0 = valueF();
+    const restC = st.rect.left + st.tw / 2 + f0 * Math.max(1, W - st.tw), pressC = st.rect.left + st.tp / 2 + f0 * Math.max(1, W - st.tp);
+    const onKnob = Math.abs(e.clientX - restC) <= NSL.grab;
+    st.grabDx = onKnob ? e.clientX - restC : 0;
+    st.grabPress = onKnob ? restC - pressC : 0;
     st.dragF = valueF();
     clearTimeout(st.settleT); host.classList.remove("is-settling");
     host.classList.add("is-pressed");
@@ -83111,6 +83134,8 @@ function novaSlider(slider){
   });
   host.addEventListener("pointerup", e => { if(e.pointerId === st.id){ st.x = e.clientX; end(true); } });
   host.addEventListener("pointercancel", e => { if(e.pointerId === st.id) end(false); });
+  /* and the app going to the background (the screenshot's flash, the app switcher) lets go of a drag at once */
+  st.drop = () => { if(st.id != null) end(true); };
   host.addEventListener("lostpointercapture", e => { if(e.pointerId === st.id && st.decided) end(true); });
   /* THE SLIDER ANSWERS TAPS, so a tap at its edge is its own: Chromium's touch adjustment and WebKit's tap fuzzing give a tap to
      the nearest element that responds to clicks, and a plain div does not - a tap on the volume's top edge clicked the Sound
@@ -86861,6 +86886,12 @@ async function ifcRemoveBook(){
    A wrong first try still opens it by itself without changing what is remembered. */
 const IFC_CODE_OPEN_KEY = "class26e.codeopen";
 function ifcCodeOpenPref(){ try{ return localStorage.getItem(IFC_CODE_OPEN_KEY) === "1"; }catch(e){ return false; } }
+/* (384.161) HIS CHOICE WINS, A WRONG ANSWER INCLUDED. Madison: "if I answer a question, hit show code, it will always be the way when I
+   go a question after I answer. But if I hit the drop down on any question to hide the code, the next question and so on would keep
+   the drop down closed when it comes up. That would save test to test too." Open-or-shut was remembered, but a wrong first try opened
+   the code by itself whatever he had chosen (the notes left that "to decide with him"). Now once the drop-down has been opened or shut
+   by hand (the key is set), every answer after comes as he left it, right or wrong; only before any choice does a miss open it. */
+function ifcCodeOpenChosen(){ try{ const v = localStorage.getItem(IFC_CODE_OPEN_KEY); return v === "1" || v === "0"; }catch(e){ return false; } }
 function ifcCodeOpenSet(on){ try{ localStorage.setItem(IFC_CODE_OPEN_KEY, on ? "1" : "0"); }catch(e){} }
 function ifcSlideStill(){ try{ return ringMotionOff(); }catch(e){ return false; } }
 /* what is remembered applies where one question is shown at a time - a question, the Tug's answer, a flash card - not to a list
@@ -86874,7 +86905,7 @@ function ifcApplyCodePref(box){
     const d = box.querySelector("details.ifc-code");
     if(!d || !box.isConnected || (ifcDropRun && ifcDropRun.chrome === box) || d.classList.contains("is-closing")) return;
     const want = ifcCodeOpenPref();
-    if(d.open === want || (d.open && box.dataset.autoOpened)) return;
+    if(d.open === want || (d.open && box.dataset.autoOpened && !ifcCodeOpenChosen())) return;
     const scope = box.closest("#stage > *") || document;
     if(scope.querySelectorAll(".ifc-ref").length > 1) return;
     d.open = want;
@@ -87252,7 +87283,7 @@ function buildIfcRef(item){
   const cached = ifcNodeCache.get(key);
   if(cached){
     const d = cached.querySelector("details");
-    if(missed && !cached.dataset.autoOpened){ cached.dataset.autoOpened = "1"; if(d && !d.open) d.open = true; }
+    if(missed && !cached.dataset.autoOpened && !ifcCodeOpenChosen()){ cached.dataset.autoOpened = "1"; if(d && !d.open) d.open = true; }
     else ifcApplyCodePref(cached);
     return cached;
   }
@@ -87301,7 +87332,7 @@ function buildIfcRef(item){
   box._ifcCounty = county;   /* (384 crops) drawn ahead without the book: the booklet ships with the app */
   ifcDrawAhead(box, fill);
   box.appendChild(det);
-  if(missed){ box.dataset.autoOpened = "1"; det.open = true; }
+  if(missed && !ifcCodeOpenChosen()){ box.dataset.autoOpened = "1"; det.open = true; }
   else ifcApplyCodePref(box);   /* (384 review) opened by hand before: every answer after shows it */
   ifcNodeCache.set(key, box);
   if(ifcNodeCache.size > 12) ifcNodeCache.delete(ifcNodeCache.keys().next().value);

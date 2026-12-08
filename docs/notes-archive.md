@@ -44982,3 +44982,39 @@ swiping to the next question"
   tools/check-b384-sheetfoot.py: the modal lifted 12px (his phone's gap): the strip under the sheet is one flat fill in its last row's
   colour (spread 0, seam 0), both classes; at rest the sheet ends on the last pixel. ALL PASS; --against aa1f015 FAILS (1)/(2) (spread
   14 / 210 levels: the page).
+- THE SLIDER'S GLASS ON THE LINE, ITS GOLD IN THE GLASS'S MIDDLE (same build). Madison, a recording of Test settings' How many on his
+  iPhone: "The sliding bar is still messed up? It go behind the end and the beginning, and the end of the point (the orange part here)
+  while swiping changes." Frame by frame (and measured, 0fbc56f): pressed, the knob swelled 1.5x about its own middle, so at 0 / 1 the
+  glass hung 9.25px past the line's start / end; and --fo (384.157) slid the gold's end from the glass's middle out to its edge over the
+  last stretch at each end - 18.5px off under the glass, 27.75px in the lens at the ends, ~5px at 10% / 90% - so it drifted under the
+  finger. Now (index.html .nsl): pressed, the knob's own transform carries it in by 9.25px x (1 - 2f) as it swells
+  (translateX(9.25px - f x 18.5px) scale(1.5, 1.42): eased with the swell, on the compositor), so the grown glass starts on the line's
+  start at 0 and ends on its end at 1; the finger is mapped over the line less the GROWN glass (novaSlider st.tp = 1.5 x the knob), so
+  the glass's middle is under the finger (check-b384-sliders C). --pk (1 while .is-pressed and through the .is-settling after it, never
+  animated: it changes only under the solid knob) puts the gold's end at f(W-37) + 18.5 + pk x (9.25 - 18.5f) = the glass's middle, and
+  in the lens at the knob's middle; --fo x (1 - pk), so at rest 0 is empty and 100 full as before. Reduce motion: no swell, --pk 0.
+  (A first try animated a registered --pk and swelled about f instead: it failed check-b384-sliders E1/E2 - a custom property animated
+  on the main thread - and C, the glass up to 5.5px off the finger.)
+- A SLIDER NEVER FREEZES ON A LOST TOUCH (same build). Madison: "I took a screenshot while using it and then it froze and I couldn't
+  change it unless I backed out to the main menu and came back." The drag's pointerup / pointercancel never came (iOS took the touch
+  for the screenshot), st.id stayed set and every later press was turned away (`st.id != null`). Now a new primary press ends the old
+  one first, and blur / pagehide / visibilitychange (hidden) let go of the active slider (st.drop).
+  tools/check-b384-slidelens.py: (1) pressed at 11 values the glass never past the line (worst 0.00px), (2) the gold under the glass and
+  in the lens at the glass's middle (0.00 / 0.00), (3) at rest 0 empty, 100 full, (4) a press that never ends then a new finger moves
+  it, (5) hidden mid-drag lets go. ALL PASS; --against 0fbc56f FAILS (1) 9.25px, (2) 18.5 / 27.75px, (4) stuck at 28 of 138, (5).
+- THE CODE DROP-DOWN: HIS CHOICE WINS, A WRONG ANSWER INCLUDED (same build). Madison: "if I answer a question, hit show code, it will
+  always be the way when I go a question after I answer. But if I hit the drop down on any question to hide the code, the next question
+  and so on would keep the drop down closed ... That would save test to test too." Open-or-shut was already remembered
+  (class26e.codeopen, 384 review; check-b384-codeslide (2)/(4) pass), but a question missed on the first try opened the code by itself
+  whatever he had chosen - the notes had left that "to decide with him". ifcCodeOpenChosen(): once the drop-down has been opened or shut
+  by hand, every answer after comes as he left it, right or wrong, in every drill after (localStorage); only before any choice does a
+  miss open it. check-b384-codeslide (7) shut, a missed question comes shut; (8) a new drill comes as left (shut, then open after
+  opening, a missed answer included). ALL PASS; (7) FAILS on 0fbc56f.
+- THE CALCULATOR'S CLOSE AT ITS TOP RIGHT (same build). Madison: "When the calculator is up, the x button isn't that apparent, make that
+  better, maybe it needs to be on the top right corner of it? ... the x within the math box isn't it, it blends in". The × sat inside
+  the readout's dark well in the readout's grey. qcalcBuild: a head row (.qcalc-head) over the readout - "CALCULATOR" (.qcalc-title,
+  .78rem caps, soft) at its left and .qcalc-close at its right: a raised 32px disc (::before, --surface-lift, a 1px light rim and a
+  small shadow) with the × in the ink colour, stroke 2.2, its button a real 44x44 box (check-b384-calc G) with -6px margins above and below so the row stays 32px. The readout's
+  well has the full width. Kept compact (the row 32px, the keys 44px - the tap minimum - gaps .38rem) so the panel is about as tall as
+  before: the first try was 46px taller and covered the last answer choice on a phone (check-b384-calc B: the page can lift the
+  choices only as far as the question's top under Pause and chat).

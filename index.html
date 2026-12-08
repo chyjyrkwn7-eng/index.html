@@ -9890,8 +9890,19 @@
      f x its width from its left edge - and the glass magnifies that 1.5x about the knob's middle, so in the glass the gold ran on well past
      the middle (to 3/4 of the way across at 80%) while outside it stopped under the knob's left edge: two lines. Now both end at the knob's
      middle, as iOS's do, and only at the very ends of the range do they run out to the knob's edge (--fo), so 0% is empty and 100% is full. */
-  .nsl-fill{ transform:translateX(calc((var(--f) - 1) * 100% - var(--f) * 37px + 18.5px + var(--fo, 0px))); }
-  .nsl-lens-fill{ transform:translateX(calc(-100% + 18.5px + var(--fo, 0px))); }
+  /* (384.161) THE GLASS STAYS ON THE LINE, AND THE GOLD ENDS IN ITS MIDDLE ALL THE WAY. Madison, a recording of How many on his iPhone:
+     "It go behind the end and the beginning, and the end of the point (the orange part here) while swiping changes". Frame by frame:
+     the knob swells 1.5x about its own middle, so at either end of the range the glass hung 9px past the line's end; and --fo (above)
+     slid the gold's end from the glass's middle out to its edge over the last stretch at each end, so under a finger it drifted.
+     While the glass is up the knob is carried in by 9.25px x (1 - 2f) as it swells (part of its own pressed transform, so it moves
+     with the swell's own easing, on the compositor): at 0 the grown glass starts on the line's start, at 1 it ends on its end, never
+     past either; and the finger is mapped over the line less the GROWN glass (novaSlider: st.tp), so the glass's middle is under the
+     finger. The gold ends in the glass's middle at every value (no --fo while --pk is 1: pressed, and the settle after it), the same
+     point inside the lens (the knob's own middle). At rest nothing changes: the solid knob over the gold's end, 0 empty, 100 full.
+     (--pk is never animated: it changes only under the solid knob - the press is a fade from it, the settle ends with it back.) */
+  .nsl-fill{ transform:translateX(calc((var(--f) - 1) * 100% - var(--f) * 37px + 18.5px + var(--fo, 0px) * (1 - var(--pk))
+    + var(--pk) * (9.25px - var(--f) * 18.5px))); }
+  .nsl-lens-fill{ transform:translateX(calc(-100% + 18.5px + var(--fo, 0px) * (1 - var(--pk)))); }
   .nsl-thumb{
     position:absolute; left:0; top:50%; width:37px; height:24px; margin-top:-12px; pointer-events:none;
     transform:translateX(var(--os));
@@ -9900,7 +9911,9 @@
     position:absolute; inset:0; border-radius:999px; overflow:visible;
     transition:transform var(--glass-shrink) var(--glass-settle-ease);
   }
-  .nsl.is-pressed .nsl-knob{ transform:scale(1.5, 1.42); transition-duration:var(--glass-grow); transition-timing-function:var(--glass-ease); }
+  .nsl.is-pressed .nsl-knob{ transform:translateX(calc(9.25px - var(--f) * 18.5px)) scale(1.5, 1.42); transition-duration:var(--glass-grow); transition-timing-function:var(--glass-ease); }
+  .nsl{ --pk:0; }
+  .nsl.is-pressed, .nsl.is-settling{ --pk:1; }
   .nsl-solid, .nsl-glass{ position:absolute; inset:0; border-radius:inherit; }
   .nsl-solid{ background:var(--nsl-knob); box-shadow:var(--nsl-knob-shadow); transition:opacity var(--glass-out) ease-out; }
   .nsl.is-pressed .nsl-solid{ opacity:0; transition-duration:var(--glass-in); }
@@ -9921,9 +9934,11 @@
   }
   @media (prefers-reduced-motion:reduce){
     .nsl .nsl-knob, .nsl .nsl-solid, .nsl .nsl-glass, .nsl.is-settling *{ transition:none; }
+    .nsl.nsl{ --pk:0; }
     .nsl.is-pressed .nsl-knob{ transform:none; }
   }
   [data-reduce-motion="true"] .nsl.is-pressed .nsl-knob{ transform:none; }
+  [data-reduce-motion="true"] .nsl.nsl{ --pk:0; }   /* no swell: the glass is the knob's size, its middle the knob's */
   /* their own layers from the start: a press that promoted them (the first transition on the thumb) re-laid the page's layers
      and repainted the sheet under it - a 130ms paint at 4x CPU on the Virtual Room's sheet (check-b384-sliders H) */
   .nsl-run, .nsl-thumb, .nsl-knob, .nsl-fill, .nsl-lens-fill{ will-change:transform; }
@@ -42146,6 +42161,20 @@ html.is-browser{ --fade-paper: transparent; }
     color:var(--soft); cursor:pointer; -webkit-tap-highlight-color:transparent;
   }
   @media (hover:hover){ .qcalc-close:hover{ background:rgba(255,255,255,.07); color:var(--ink); } }
+  /* (384.161) the head row and its close (qcalcBuild): the readout's well has the full width, the close is a raised disc at the top right */
+  /* compact (check-b384-calc B): the row is the disc's own 32px tall (the button is a real 44x44 box, its 6px above and below taken
+     back by negative margins: into the padding above and the gap below), the keys 44px (the tap minimum), so the panel is ~as tall as before and the page still lifts the last choice clear */
+  .qcalc-head{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; height:32px; margin:-.1rem -.15rem .35rem .55rem; }
+  .qcalc-title{ font-size:.78rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--soft); line-height:1; }
+  .qcalc-head .qcalc-close{ position:relative; align-self:center; width:44px; height:44px; margin:-6px 0; color:var(--ink); background:transparent; border-radius:0; }
+  .qcalc-head .qcalc-close::before{ content:""; position:absolute; inset:6px; border-radius:50%;
+    background:var(--surface-lift, rgba(255,255,255,.12)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), 0 1px 3px rgba(0,0,0,.3);
+    transition:background-color .15s ease, transform .15s ease; }
+  .qcalc-head .qcalc-close .qcalc-ic{ position:relative; width:1.05rem; height:1.05rem; stroke-width:2.2; }
+  @media (hover:hover){ .qcalc-head .qcalc-close:hover{ background:transparent; } .qcalc-head .qcalc-close:hover::before{ background:rgba(255,255,255,.2); } }
+  @media (prefers-reduced-motion:no-preference){ .qcalc-head .qcalc-close:active::before{ transform:scale(.92); } }
+  .qcalc-screen{ padding-left:.85rem; }
+  .qcalc-head ~ .qcalc-keys{ grid-auto-rows:44px; gap:.38rem; }
   .qcalc-ic{ width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .qcalc-read{ flex:1; min-width:0; text-align:right; }
   .qcalc-line{ min-height:1.15rem; font-size:.8rem; line-height:1.15rem; color:var(--soft); white-space:nowrap; overflow:hidden; }
