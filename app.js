@@ -57316,7 +57316,14 @@ function buildBackLink(label, onClick){
   fillBackLabel(link, label);
   /* blurred first, as the tabs are: iOS can keep a pressed look on a
      button whose screen is replaced under the finger (327z15) */
-  link.addEventListener("click", () => { try{ link.blur(); }catch(e){} });
+  /* (lobby audit) NOT THE SECOND TAP OF A DOUBLE TAP. Every back link sits in the same place, so the second tap of a quick
+     double tap on one landed on the NEXT screen's - the lobby's "Virtual Room" went on through Virtual Room to the mode list.
+     A tap in the first 300ms of a link's life was meant for the screen it replaced. */
+  const bornAt = performance.now();
+  link.addEventListener("click", e => {
+    if(performance.now() - bornAt < 300){ e.stopImmediatePropagation(); return; }
+    try{ link.blur(); }catch(e2){}
+  });
   link.addEventListener("click", onClick);
   return link;
 }
@@ -108781,6 +108788,21 @@ try{
   }).observe(stage, { childList: true });
 }catch(e){}
 
+/* (lobby audit) READY IS FOR SOMEBODY WHO IS LOOKING. A phone closed, reloaded (an update reloads it) or put away in the
+   lobby wrote nothing that landed, so its row stayed "Ready" on every other device until presence gave up on it
+   (PRESENCE_STALE_MS, two and a half minutes) - and the host's own Ready then started a match against nobody. Going hidden in
+   a lobby that is still waiting takes this device's ready back; coming back, the button says Ready up again. */
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "hidden") return;
+  try{
+    if(!vroomCode || !vroomMyKey || !vroomDb() || vroomTestStarted) return;
+    if(!document.querySelector("#stage > .screen-vroom-lobby")) return;
+    const d = vroomLastDoc && vroomLastDoc.code === vroomCode ? vroomLastDoc.data : null;
+    const me = d && d.participants && d.participants[vroomMyKey];
+    if(!d || d.status !== "waiting" || !me || !me.ready) return;
+    vroomDb().collection("vrooms").doc(vroomCode).update({ ["participants." + vroomMyKey + ".ready"]: false }).catch(() => {});
+  }catch(e){}
+});
 /* The banner the others get. Keyed on the timestamp this device last
    announced, so a re-render, a reconnect or a second listener cannot
    announce the same departure twice - and so somebody who joins later
@@ -111088,6 +111110,8 @@ function beginTugMatch(data){
     renderTugScreen(d);
     if(syncVroomHost(d)) tugCheckOver(d);
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  tugUnsub = trackVroomHandle(tugUnsub);
   /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
   clearTimeout(tugCapTimer);
   tugCapTimer = setTimeout(function tugCap(){
@@ -112044,6 +112068,8 @@ function beginBattleMatch(data){
     renderBattleScreen(d);
     if(syncVroomHost(d)) battleCheckOver(d);
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  battleUnsub = trackVroomHandle(battleUnsub);
   /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
   clearTimeout(battleCapTimer);
   battleCapTimer = setTimeout(function battleCap(){
@@ -113757,6 +113783,29 @@ function showVirtualRoomLobby(){
      rather than up beside vroomUnsubscribe. Each mount's listener
      closes over its own. */
   let shownShape = "";
+  /* (lobby audit) the summary's and the ready states' own signatures - see drawLobbyRoster */
+  let shownSummary = "";
+  let shownReady = "";
+  /* "Ready" / "Readying" (Nova, build 324) / "Not ready", on a row's badge - drawn here when a row is built, and in place by
+     paintLobbyReady when only somebody's ready changed */
+  function paintReadyBadge(badge, p){
+    const prepping = !p.ready && !!p.prep;
+    const cls = "vroom-ready-badge" + (p.ready ? " is-ready" : "") + (prepping ? " is-prep" : "");
+    if(badge.className !== cls) badge.className = cls;
+    const word = p.ready ? "Ready" : prepping ? "Readying" : "Not ready";
+    if(badge.textContent !== word) badge.textContent = word;
+  }
+  function paintLobbyReady(entries){
+    const byKey = {};
+    list.querySelectorAll(".vroom-row[data-key]").forEach(r => { byKey[r.dataset.key] = r; });
+    entries.forEach(([key, p]) => {
+      const row = byKey[key];
+      if(!row) return;
+      row.classList.toggle("is-ready", !!p.ready);
+      const badge = row.querySelector(".vroom-ready-badge");
+      if(badge) paintReadyBadge(badge, p);
+    });
+  }
   /* Both reset fresh every time this screen opens, not just once ever
      \u2014 otherwise a second lobby later in the same session (finish one
      Virtual Room test, then create or join another without a full
@@ -114174,7 +114223,17 @@ function showVirtualRoomLobby(){
       /* the sliders mark and the words (build 325 - see the CSS) */
       setBtn.innerHTML = "<span class=\"vroom-bar-icon\" aria-hidden=\"true\">" + VROOM_BAR_ICONS.sliders + "</span><span>Match settings</span>";
       setBtn.disabled = !!running;
-      setBtn.addEventListener("click", () => showVirtualRoomSetup(data));
+      setBtn.addEventListener("click", () => {
+        /* (lobby audit) a host editing the match is not ready for it: left ready, the others readying up started the match
+           from under the open Match settings */
+        if(amReady && vroomDb() && vroomCode && vroomMyKey){
+          amReady = false; paintReady();
+          vroomDb().collection("vrooms").doc(vroomCode).update({
+            ["participants." + vroomMyKey + ".ready"]: false
+          }).catch(() => {});
+        }
+        showVirtualRoomSetup(data);
+      });
       hostBar.appendChild(setBtn);
 
       testSummary.appendChild(hostBar);
@@ -114193,7 +114252,11 @@ function showVirtualRoomLobby(){
      only redraws if something changed (the shape signature). Only the
      drawing runs from it - never the ready, start or host logic. */
   function drawLobbyRoster(data){
-    const entries = Object.entries(presentParticipants(data.participants || {}) || {});
+    /* (384.163, lobby audit) IN JOIN ORDER, on every phone: a map's keys are not an order (the server's copy and the first local
+       frame could list them differently - rows that swap places as the room settles, and two phones showing different orders).
+       Join order is what the race line, the teams and the colours already go by. */
+    const entries = Object.entries(presentParticipants(data.participants || {}) || {})
+      .sort(([ka, a], [kb, b]) => ((Number(a && a.joinedAt) || 0) - (Number(b && b.joinedAt) || 0)) || (ka < kb ? -1 : ka > kb ? 1 : 0));
     /* somebody new in the room (leaving is announceVroomLeave's) */
     const sndKeys = entries.map(([k]) => k);
     if(sndLobbyKeys && sndKeys.some(k => k !== vroomMyKey && sndLobbyKeys.indexOf(k) < 0)) playSound("vr.join");
@@ -114218,7 +114281,16 @@ function showVirtualRoomLobby(){
        button, the auto-start gate, the start branch - still runs on
        every snapshot, because those are cheap and some of them are
        what make the room start at all. */
-    const shape = entries.map(([key, p]) => [key, p.name, p.ready ? 1 : p.prep ? "p" : 0,
+    /* (lobby audit) THREE SIGNATURES, NOT ONE. A single one covered the summary, the rows AND everybody's ready state, so one
+       person tapping Ready rebuilt the whole screen on every device: the summary (and the host's Match settings button) and
+       every row (banner, avatar, flip-book) were destroyed and made again. A finger already down on Match settings or on a
+       row lost its tap (the element under it was gone before the click), and every avatar's animation restarted. Ready is
+       painted in place now (paintLobbyReady); the rows are rebuilt only when who is in them or how they look changes, and
+       the summary only when the match does. */
+    const readySig = entries.map(([key, p]) => key + ":" + (p.ready ? 1 : p.prep ? "p" : 0)).join("|");
+    const summarySig = (data.units || []).join(",") + "|" + JSON.stringify(roomVersionsOf(data)) + "|" + (data.timeLimit || 0)
+      + "|" + (data.count || 0) + "|" + (data.game || "") + "|" + (vroomIsHost ? "h" : "") + "|" + (data.status || "") + "|" + (roomClassOf(data) || "");
+    const shape = entries.map(([key, p]) => [key, p.name,
       p.level || 0, p.badges || 0, faceCharFor(p, key, ROOM_FACE) + "@" + faceFor(p, key, ROOM_FACE).art, p.banner || ""].join("~")).join("|")
       + "||" + (data.units || []).join(",") + "|" + JSON.stringify(roomVersionsOf(data)) + "|" + (data.timeLimit || 0)
       /* `count`, the field Match settings writes. This read
@@ -114229,10 +114301,18 @@ function showVirtualRoomLobby(){
       + "|" + (vroomIsHost ? "h" : "");
     /* (384 pin) and each member's pinned badge: a pin or an unpin redraws the roster */
     const shapePb = shape + "|pb:" + entries.map(([key, p]) => vroomPinFor(p, key, roomClassOf(data))).join(",");
+    if(summarySig !== shownSummary){
+      shownSummary = summarySig;
+      renderTestSummary(data);
+    }
+    if(shapePb === shownShape && readySig !== shownReady){
+      shownReady = readySig;
+      paintLobbyReady(entries);
+    }
     if(shapePb !== shownShape){
       shownShape = shapePb;
+      shownReady = readySig;
       if(arrive) setTimeout(arrive, 0);
-      renderTestSummary(data);
       list.replaceChildren();
       /* A FULL ROOM IS DRAWN SMALLER (build 313). Every person had a row
          88px tall, so with twenty in the room Ready up sat almost two
@@ -114242,6 +114322,7 @@ function showVirtualRoomLobby(){
       entries.forEach(([key, p]) => {
       const row = document.createElement("div");
       row.className = "lb-row vroom-row" + (p.ready ? " is-ready" : "");
+      row.dataset.key = key;
       /* THEIR BANNER, behind their row - "shown in the lobby person
          box". Read off the room document, so an id this build does not
          know simply draws nothing. */
@@ -114325,9 +114406,7 @@ function showVirtualRoomLobby(){
       const badge = document.createElement("span");
       /* "GETTING READY" (build 324): "When he joins make him delay the
          ready up." His few seconds are said on his row on every device. */
-      const prepping = !p.ready && !!p.prep;
-      badge.className = "vroom-ready-badge" + (p.ready ? " is-ready" : "") + (prepping ? " is-prep" : "");
-      badge.textContent = p.ready ? "Ready" : prepping ? "Readying" : "Not ready";
+      paintReadyBadge(badge, p);
       if(isNovaVrEntry(key, p)) row.classList.add("is-nova");
       /* ---- AND TAPPING ONE OPENS THE SAME CARD ----
          "If you click their profile while in a lobby, or after a test
@@ -114387,7 +114466,11 @@ function showVirtualRoomLobby(){
       });
       return;
     }
-    vroomUnsubscribe = onSnapshotResilient(vroomDb().collection("vrooms").doc(vroomCode), docSnap => {
+    /* (lobby audit) TRACKED, so coming back to the app wakes it (trackVroomHandle / vroomLiveHandles). Only the room's chat
+       was: a lobby left on screen through a lock or an app switch kept a listener iOS had frozen, which never errors, so the
+       backoff never ran - nobody else's ready, join or leave arrived again, and a host's phone in that state never saw
+       "everyone is ready", which is the one thing that starts the match. */
+    vroomUnsubscribe = trackVroomHandle(onSnapshotResilient(vroomDb().collection("vrooms").doc(vroomCode), docSnap => {
       if(!docSnap.exists) return;
       droppedToastShown = false;
       const data = docSnap.data();
@@ -114416,6 +114499,8 @@ function showVirtualRoomLobby(){
          in the middle of a race must never remove a real player from
          the arithmetic. */
       const { entries, readyN, totalN } = drawLobbyRoster(data);
+      /* (lobby audit) the snapshot before this one, for "did the match change under a ready" below */
+      const prevDoc = (vroomLastDoc && vroomLastDoc.code === vroomCode) ? vroomLastDoc.data : null;
       vroomLastDoc = { code: vroomCode, data: data };
       /* Keeps this device's own button/label in sync with what's
          actually stored (e.g. after a page reload, or if this same
@@ -114426,6 +114511,18 @@ function showVirtualRoomLobby(){
       if(myData){
         amReady = !!myData.ready;
         paintReady();
+      }
+      /* (lobby audit) A READY IS FOR THE MATCH YOU SAW. Somebody who readied up for a Race stayed ready when the host made it a
+         Battle (or other units, or another count), so the host's own Ready started a match they had never agreed to. A change
+         to what the match is takes this device's ready back, by its owner, as every other un-ready is written. */
+      const matchSig = d => [(d.units || []).join(","), JSON.stringify(roomVersionsOf(d)), Number(d.count) || 0, d.game || ""].join("|");
+      if(myData && amReady && prevDoc && prevDoc.status === "waiting" && data.status === "waiting"
+         && matchSig(prevDoc) !== matchSig(data) && vroomDb() && vroomCode && vroomMyKey){
+        amReady = false; paintReady();
+        vroomDb().collection("vrooms").doc(vroomCode).update({
+          ["participants." + vroomMyKey + ".ready"]: false
+        }).catch(() => {});
+        showToast("Match settings changed. Ready up again.");
       }
       readyCount.textContent = readyN + " of " + totalN + " ready";
       readyInfo.set(readyCount.textContent, data.game ? (VROOM_GAME_NAME[data.game] || "Race") : "No game yet");
@@ -114614,7 +114711,7 @@ function showVirtualRoomLobby(){
       }
     }, { onError: () => {
       if(!droppedToastShown){ droppedToastShown = true; showToast("Live updates paused \u2014 reconnecting\u2026"); }
-    } });
+    } }));
   }
   attachLobbyListener();
 }
@@ -116295,6 +116392,8 @@ function startVroomRaceListener(){
       raceMarkersEl.appendChild(marker);
     });
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  vroomRaceUnsubscribe = trackVroomHandle(vroomRaceUnsubscribe);
 }
 function stopVroomRaceListener(){
   if(vroomRaceUnsubscribe){ vroomRaceUnsubscribe(); vroomRaceUnsubscribe = null; }

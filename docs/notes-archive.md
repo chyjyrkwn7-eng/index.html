@@ -45074,3 +45074,27 @@ video game right now".
    (announceChatMessage); the inbox ping for the same message was previewed too (previewNewPings -> showChatPreview, .is-ping) and parked
    under it: two boxes. previewNewPings skips the chat whose panel is mounted (code === chatRoomCode && chatPanelCleanup) - the rule
    chatUnreadByTab already counted by. tools/check-b384-chatdup.py (two tabs): ALL PASS; FAILS on 384.162 (two banners).
+7. THE LOBBY (an audit with two tabs on check-vroom's fake Firestore, 60ms and 600ms; scripts were scratch, not kept). Worked already: create,
+   join by code, ready both ways, auto-start, leave/rejoin, the host leaving (the guest promoted, with Invite / Open / Match settings),
+   "Match in progress" for a late joiner, one write for a double Ready. Fixed:
+   - ONE READY REBUILT THE WHOLE LOBBY ON EVERY PHONE: the roster's signature carried everybody's ready flag, so a toggle remade the
+     summary (and the host's Match settings button) and every row (banner, avatar, flip-book): a finger already down on Match settings
+     or a row lost its tap, every avatar restarted. Now three signatures: the summary's (units, versions, limit, count, game, host,
+     status, class), the rows' (who and how they look), and ready (painted in place: paintLobbyReady / paintReadyBadge on rows with
+     data-key).
+   - A PHONE PUT AWAY STAYED READY until presence gave up (2.5 min) and the host's Ready started a match against nobody: going hidden in
+     a waiting lobby takes this device's ready back (a write in a page being unloaded may still not land: helps less on a reload).
+   - THE HOST CHANGED THE MATCH UNDER A READY GUEST (Race -> Battle) and the guest stayed ready: a change to units, versions, count or
+     game takes each device's own ready back ("Match settings changed. Ready up again."); opening Match settings un-readies the host
+     (left ready, the others readying up started the match from under the open settings).
+   - A DOUBLE TAP ON A BACK LINK went on through the next screen's back link (same place): buildBackLink ignores a tap in a link's first
+     300ms.
+   - THE LOBBY'S LISTENER (and Tug's, Battle's and the race line's) is tracked (trackVroomHandle) so coming back to the app wakes it -
+     only the room chat was; iOS freezes a listener silently through a lock (not confirmable in Chromium).
+   - THE ROSTER IN JOIN ORDER on every phone (a map's keys are not an order).
+   Cosmetic, not fixed: Ready shows disabled for one snapshot on entry; a late joiner sees "Ready up" a beat before "Match in progress";
+   "1 of 3 ready" during a match. The fake Firestore can lose concurrent writes from two tabs at 600ms (a harness flake, both builds).
+8. HOME "WHEN COMING BACK": traced at 4x, a tap back to Home is one 230-330ms task, its largest piece syncLoopClock's getAnimations (a
+   forced style pass ~50ms + layout ~80ms of the new Home). Moving that read to the next frame's start was tried and measured WORSE
+   (first frame 359 -> 461ms median, long tasks 255 -> 423ms) and reverted: 384.152's order (sky first, one pass) stands. Asked Madison
+   which "coming back" he means (from a match, a tab, or reopening the app).
