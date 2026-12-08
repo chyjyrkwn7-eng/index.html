@@ -45127,3 +45127,11 @@ occupant-load maths.
 I want that." The keyword cut was replaced by a hand pick, question by question, across Chapters 1-11, 31, 33, 35, 50, 57,
 Appendices B and D and the Finder: 396 questions (47 of them quick "which chapter" ones). The picks are listed by bank index in the
 session scratchpad, not the repo; the app holds the hashes. Gate (2) allows 150-450.
+
+384.164, revised again (Dec 8): "Don't do the fines ... Dont do definitions either ... operational requirement thresholds in a
+table ... Include all those ... Include some of questions from the amendments from the chapters but the best ones ... The MAQ from
+chapter 50." Now 481: Chapter 2 out, the six fine / penalty questions out, all 91 Chapter 1 105.5 operational permit questions in,
+every control area / MAQ question from 50 and 57 in, and 27 of the best Harris County amendment questions from Chapters 3-11
+(generators, mobile food, battery charging, EV chargers, riser rooms, Harris County sprinkler and alarm add-ons, existing A-2 with
+alcohol). The bank has no question on Table 5003.1.1's quantities themselves (e.g. gallons of Class IB per control area); reported to
+Madison, not written (questions are word for word the study guides). Gate (2b): no Chapter 2, no fines; fails on 21f44c4.

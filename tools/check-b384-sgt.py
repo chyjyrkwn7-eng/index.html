@@ -5,7 +5,8 @@ Asked for: "a test called Sgt interview ONLY for me THE USER MADDOG", "combine a
 "No badge or anything or hundo stuff", "Put a disclaimer on there", "put it at the top". On the Fire Code page (iPhone 17 Pro Max):
  (1) the owner's account (by publicId) sees the card on the Drill units screen, above the level tabs and the unit list, with a
      disclaimer and a question count read off the page that matches the set;
- (2) the set is 150-450 questions (a day of study), drawn from at least eight chapters, includes Finder questions and none from the
+ (2) the set is 150-600 questions, with no Chapter 2 definitions and no fines, and every Chapter 1 permit question is a threshold one
+     plus all of 105.5 (operational permits) in; drawn from at least eight chapters, includes Finder questions and none from the
      material-specific hazmat chapters (51-67), and has no occupant-load calculation;
  (3) Start begins a labelled run of every question in the set (shuffled), which is not trackable (no XP / hundo / badge);
  (4) any other account sees no card, in Drill or Exam; the Academy page never shows it;  (5) no page errors.
@@ -42,8 +43,11 @@ with sync_playwright() as pw:
     chaps = {re.match(r"(Chapter \d+|Appendix \w|Chapter and Section Finder)", x["t"] or "").group(1) for x in s if re.match(r"(Chapter \d+|Appendix \w|Chapter and Section Finder)", x["t"] or "")}
     niche = [x["t"] for x in s if re.match(r"Chapter (5[1-6]|5[89]|6\d):", x["t"] or "")]
     calc = [x["q"] for x in s if re.search(r"per occupant|how many occupants|occupant load factor", x["q"], re.I)]
+    defs = [x["q"] for x in s if (x["t"] or "").startswith("Chapter 2:")]
+    fines = [x["q"] for x in s if re.search(r"\bfine (of|range|plus|for)\b|punishable by a fine", x["q"], re.I)]
+    chk("(2b) no definitions (%d) and no fines (%d)" % (len(defs), len(fines)), not defs and not fines, (defs[:2], fines[:2]))
     chk("(2) %d questions from %d chapters, Finder in, no hazmat-material chapters, no occupant-load maths" % (len(s), len(chaps)),
-        150 <= len(s) <= 450 and len(chaps) >= 8 and "Chapter and Section Finder" in chaps and not niche and not calc, (niche[:3], calc[:3]))
+        150 <= len(s) <= 600 and len(chaps) >= 8 and "Chapter and Section Finder" in chaps and not niche and not calc, (niche[:3], calc[:3]))
     if r:
         pg.evaluate("()=>document.querySelector('.sgt-card button').click()"); pg.wait_for_timeout(900)
     run = pg.evaluate("()=>({ label: typeof runLabel !== 'undefined' ? runLabel : null, n: (typeof order !== 'undefined' && order) ? order.length : 0, track: typeof runTrackable !== 'undefined' ? runTrackable : null, first: (order||[]).slice(0,20).join(',') })")
