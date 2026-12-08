@@ -12,7 +12,9 @@ citation (IFC 1004.5 and IFC 1013):
  (1) THE PAGE: its rendered width is no more than min(60rem, the window less margins), its middle is the window's middle (2px), it is
      whole in the window's height (no taller than the window, top and bottom on the screen), the card is in the window and no
      horizontal scroll anywhere;
- (2) THE BAR is in the window, slim, with Done at its top right;
+ (2) THE BARS (384.161: "could they better and maybe near the bottom"): the title's bar is in the window and slim, and the buttons are
+     in a bar along the card's foot - the zoom at its left, Done at its bottom right; (2b) and every control there - the drawn - and +,
+     Done's word, the zoom readout - has its INK centred in its box within one device pixel (the phone measured at 3x, the iPads at 2x) ("ensure the stuff within them is centered");
  (3) THE HIGHLIGHT sits on the cited text: the soft tint's box is inside the page and inside what is on the screen, runs from the cited
      lines' top to their bottom, and the deeper gold (the cited words) is on those words - and it is on them still, in the same place
      on the page, at 2x;
@@ -35,6 +37,8 @@ if not os.path.exists(PDFJS + "build/pdf.min.mjs"):
 HAVE_BOOK = bool(BOOK) and os.path.isfile(BOOK)
 src = open(os.path.join(HERE, "check-b382-test.py")).read().split("\nwith sync_playwright() as pw:")[0]
 G = {"__file__": os.path.join(HERE, "check-b382-test.py"), "__name__": "b384vd"}
+src = src.replace("device_scale_factor=2,", "device_scale_factor=DSF,")   # (384.161) the phone at its own 3x (below)
+G["DSF"] = 2
 exec(src, G)
 g = G["g"]
 if "--against" in sys.argv:
@@ -100,7 +104,7 @@ def open_viewer(pg, which, touch_cdp=None):
 MEASURE = """()=>{ const R = e => { if(!e) return null; const r=e.getBoundingClientRect(); return {l:r.left,t:r.top,w:r.width,h:r.height,r:r.right,b:r.bottom}; };
   const sc=document.querySelector('.ifc-vz-scroll'); const cvs=[...document.querySelectorAll('.ifc-vz-pages canvas')];
   return { vw: innerWidth, vh: innerHeight, rem: parseFloat(getComputedStyle(document.documentElement).fontSize)||16, docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth,
-    card: R(document.querySelector('.ifc-vz-card')), bar: R(document.querySelector('.ifc-vz-bar')), done: R(document.querySelector('.ifc-vz-btn.is-done')), scroll: R(sc),
+    card: R(document.querySelector('.ifc-vz-card')), bar: R(document.querySelector('.ifc-vz-bar')), foot: R(document.querySelector('.ifc-vz-foot')), zin: R(document.querySelector('.ifc-vz-btn.is-in')), done: R(document.querySelector('.ifc-vz-btn.is-done')), scroll: R(sc),
     sw: sc ? [sc.scrollWidth, sc.clientWidth] : null, cv: cvs.map(R), nat: cvs.map(c=>[c.width,c.height]), z: { out: !!document.querySelector('.ifc-vz-btn.is-out:disabled'), in: !!document.querySelector('.ifc-vz-btn.is-in:disabled') },
     fit: (()=>{ const b=document.querySelector('.ifc-vz-btn.is-fit'); return b && !b.hidden ? b.textContent.trim() : null; })(), n: document.querySelectorAll('.ifc-vz').length }; }"""
 def M(pg): return pg.evaluate(MEASURE)
@@ -168,6 +172,39 @@ def check_highlight(pg, idx, county, label, zoomed_ref=None):
     return frac
 def shot(pg, name):
     if SHOOT: pg.screenshot(path=os.path.join(SHOOT, "%s-%s.png" % (TAG, name)))
+# (384.161) "ensure the stuff within them is centered": each foot control's INK (the drawn - and +, Done's word, the zoom readout in its slot
+# between the two) is centred in its box. Screenshot the box, again with the ink hidden (the icon hidden / the words transparent); the
+# difference is the ink. Off by more than 0.5 CSS px either way fails.
+INKBOX = """(sel)=>{ const e = document.querySelector(sel); if(!e || e.hidden) return null; let r = e.getBoundingClientRect();
+  if(sel.endsWith('.ifc-vz-pct')){ const z = e.parentElement.getBoundingClientRect(), a = e.previousElementSibling.getBoundingClientRect(), b = e.nextElementSibling.getBoundingClientRect();
+    r = { left: a.right, right: b.left, top: z.top + 1, bottom: z.bottom - 1 }; }
+  return { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top, dpr: devicePixelRatio }; }"""
+INKHIDE = """([sel, on])=>{ const e = document.querySelector(sel); const g = e.querySelector('svg');
+  if(g) g.style.visibility = on ? 'hidden' : ''; else e.style.setProperty('color', on ? 'transparent' : '', on ? 'important' : ''); }"""
+def ink_centred(pg, label):
+    try:
+        from PIL import Image, ImageChops
+        import io
+    except Exception:
+        return
+    res = {}
+    for name, sel in (("-", ".ifc-vz-foot .ifc-vz-btn.is-out"), ("+", ".ifc-vz-foot .ifc-vz-btn.is-in"), ("Done", ".ifc-vz-foot .ifc-vz-btn.is-done"), ("zoom %", ".ifc-vz-foot .ifc-vz-pct")):
+        b = pg.evaluate(INKBOX, sel)
+        if not b: res[name] = "missing"; continue
+        clip = {"x": b["x"], "y": b["y"], "width": b["w"], "height": b["h"]}
+        A = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+        pg.evaluate(INKHIDE, [sel, True]); pg.wait_for_timeout(60)
+        B = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+        pg.evaluate(INKHIDE, [sel, False])
+        bb = ImageChops.difference(A, B).convert("L").point(lambda v: 255 if v > 14 else 0).getbbox()
+        if not bb: res[name] = "no ink"; continue
+        k = A.size[0] / b["w"]
+        res[name] = (round(((bb[0] + bb[2]) / 2 - A.size[0] / 2) / k, 2), round(((bb[1] + bb[3]) / 2 - A.size[1] / 2) / k, 2))
+    # one device pixel: a line of words and an <svg> land on a whole device pixel, so a centred word can read up to one off (the phone
+    # and the iPads run in a Chromium launched at their own scale, which rounds as they do)
+    dpr = pg.evaluate("()=>devicePixelRatio"); tol = 1 / dpr + .02
+    good = all(isinstance(v, tuple) and abs(v[0]) <= tol and abs(v[1]) <= tol for v in res.values())
+    chk("%s: the foot's controls have their ink centred within %.2f CSS px (x, y off: %s)" % (label, tol, res), good, res)
 def geometry(pg, label, w, h, dpr, whole=True):
     m = M(pg)
     if not m["cv"]:
@@ -181,8 +218,12 @@ def geometry(pg, label, w, h, dpr, whole=True):
     else:
         chk("%s: the picture is no taller than the window (%.0f in %d)" % (label, cv["h"], h), cv["h"] <= h and cv["t"] >= 0 and cv["b"] <= h, m)
     bar, done, card = m["bar"], m["done"], m["card"]
-    chk("%s: the bar is inside the window, slim, with Done at its top right" % label,
-        bar and bar["l"] >= 0 and bar["r"] <= w and bar["t"] >= 0 and bar["h"] <= 80 and done and done["r"] <= bar["r"] and done["l"] > w / 2 and done["t"] >= bar["t"] and done["b"] <= bar["b"], m)
+    foot, zin = m.get("foot"), m.get("zin")
+    chk("%s: the title's bar is inside the window and slim; the buttons are in a bar along the card's foot, Done at its bottom right, the zoom at its left" % label,
+        bar and bar["l"] >= 0 and bar["r"] <= w and bar["t"] >= 0 and bar["h"] <= 80 and foot and abs(foot["b"] - (card["b"] - 1)) <= 2 and foot["b"] <= h
+        and done and done["t"] >= foot["t"] and done["b"] <= foot["b"] and done["r"] <= foot["r"] and done["l"] > (card["l"] + card["r"]) / 2
+        and zin and zin["t"] >= foot["t"] and zin["r"] < (card["l"] + card["r"]) / 2, m)
+    ink_centred(pg, label)
     chk("%s: the card is inside the window and nothing scrolls sideways" % label,
         card["l"] >= 0 and card["r"] <= w and card["t"] >= 0 and card["b"] <= h and m["docW"] <= w and m["bodyW"] <= w and m["sw"][0] <= m["sw"][1] + 1, m)
     return m
@@ -290,14 +331,18 @@ def touch_run(br, label, w, h, ins, ua, kind):
         shot(pg, "%s-hc322-page" % label.replace(" ", "-"))
         chk("%s: the page is the card's width less its 8px (%.0f px; the page of af5725d was %.0f)" % (label, cv["w"], kind["page_w"] or -1),
             kind["page_w"] is None or abs(cv["w"] - kind["page_w"]) <= 1, m)
+        if kind.get("whole"):   # (384.161) with the buttons' bar at the foot an upright iPad's page fits the view's height: whole, centred
+            chk("%s: the page is whole in the view between the two bars and centred in it (%.0f x %.0f in %.0f x %.0f)" % (label, cv["w"], cv["h"], m["scroll"]["w"], m["scroll"]["h"]),
+                cv["t"] >= m["scroll"]["t"] - 1 and cv["b"] <= m["scroll"]["b"] + 1 and abs((cv["l"] + cv["r"]) / 2 - (m["scroll"]["l"] + m["scroll"]["r"]) / 2) <= 2, m)
         chk("%s: the card is inset 12px each side and fills the height less the margins, no horizontal scroll" % label,
             kind.get("wide") or (abs(m["card"]["l"] - 12) <= 1 and abs(m["card"]["r"] - (w - 12)) <= 1 and m["docW"] <= w and m["sw"][0] <= m["sw"][1] + 1), m)
         if kind.get("wide"):
             geometry(pg, label, w, h, 2)
             chk("%s: the page is whole in the window's height (%.0f of %d)" % (label, cv["h"], h), cv["h"] <= h and cv["t"] >= 0 and cv["b"] <= h, m)
         else:
-            chk("%s: the bar is as it was - zoom, Done, and no Fit button (fit %s)" % (label, m["fit"]), m["fit"] is None and m["done"] and m["bar"]["r"] <= w, m)
+            chk("%s: the buttons' bar is zoom and Done along the card's foot, no Fit button on a phone (an upright iPad's page, fitted to the height, may offer Fit width) (fit %s)" % (label, m["fit"]), (m["fit"] is None or kind.get("whole")) and m["done"] and m["foot"] and m["foot"]["r"] <= w and m["done"]["t"] >= m["foot"]["t"], m)
             chk("%s: the card is the whole height less the margins (%.0f)" % (label, m["card"]["h"]), m["card"]["t"] >= 0 and m["card"]["b"] <= h, m)
+            ink_centred(pg, label)
         # touch still works: a double-tap zooms, Done closes
         r = pg.evaluate("()=>{ const r=document.querySelector('.ifc-vz-scroll').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }")
         z = cv["w"]
@@ -348,9 +393,16 @@ with sync_playwright() as pw:
         desk_run(br, w, h, d, [("322", True), ("5609.4.1", True)])
     if not ("--only" in sys.argv):
         PHONE_W = float(os.environ.get("PHONE_PAGE_W", "398"))
-        touch_run(br, "phone 440x956", 440, 956, (62, 0, 34, 0), G["UA"], {"page_w": PHONE_W})
-        touch_run(br, "iPad 834x1194", 834, 1194, (24, 0, 20, 0), G["UA_IPAD"], {"page_w": 792})
-        touch_run(br, "iPad landscape 1194x834", 1194, 834, (24, 0, 20, 0), G["UA_IPAD"], {"page_w": None, "wide": True})
+        # (384.161) the phone at an iPhone's own 3x, in a Chromium launched at that scale (it then rounds words and icons to a device
+        # pixel as the phone does - check-centering's note), so (2b) reads the foot's ink to a third of a pixel
+        br3 = pw.chromium.launch(executable_path=g["CHROME"], args=["--force-device-scale-factor=3"]); G["DSF"] = 3
+        try: touch_run(br3, "phone 440x956", 440, 956, (62, 0, 34, 0), G["UA"], {"page_w": PHONE_W})
+        finally: G["DSF"] = 2; br3.close()
+        br2 = pw.chromium.launch(executable_path=g["CHROME"], args=["--force-device-scale-factor=2"])   # an iPad at its own 2x, the same way
+        try:
+            touch_run(br2, "iPad 834x1194", 834, 1194, (24, 0, 20, 0), G["UA_IPAD"], {"page_w": None, "whole": True})   # (384.161) was 792 wide, fitted to the width
+            touch_run(br2, "iPad landscape 1194x834", 1194, 834, (24, 0, 20, 0), G["UA_IPAD"], {"page_w": None, "wide": True})
+        finally: br2.close()
         if HAVE_BOOK: book_leg(br)
         else: print("SKIP the book legs: IFC_BOOK is not set to the owner's 2021 IFC PDF (the county legs ran)")
     br.close()

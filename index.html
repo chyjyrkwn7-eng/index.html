@@ -9890,8 +9890,19 @@
      f x its width from its left edge - and the glass magnifies that 1.5x about the knob's middle, so in the glass the gold ran on well past
      the middle (to 3/4 of the way across at 80%) while outside it stopped under the knob's left edge: two lines. Now both end at the knob's
      middle, as iOS's do, and only at the very ends of the range do they run out to the knob's edge (--fo), so 0% is empty and 100% is full. */
-  .nsl-fill{ transform:translateX(calc((var(--f) - 1) * 100% - var(--f) * 37px + 18.5px + var(--fo, 0px))); }
-  .nsl-lens-fill{ transform:translateX(calc(-100% + 18.5px + var(--fo, 0px))); }
+  /* (384.161) THE GLASS STAYS ON THE LINE, AND THE GOLD ENDS IN ITS MIDDLE ALL THE WAY. Madison, a recording of How many on his iPhone:
+     "It go behind the end and the beginning, and the end of the point (the orange part here) while swiping changes". Frame by frame:
+     the knob swells 1.5x about its own middle, so at either end of the range the glass hung 9px past the line's end; and --fo (above)
+     slid the gold's end from the glass's middle out to its edge over the last stretch at each end, so under a finger it drifted.
+     While the glass is up the knob is carried in by 9.25px x (1 - 2f) as it swells (part of its own pressed transform, so it moves
+     with the swell's own easing, on the compositor): at 0 the grown glass starts on the line's start, at 1 it ends on its end, never
+     past either; and the finger is mapped over the line less the GROWN glass (novaSlider: st.tp), so the glass's middle is under the
+     finger. The gold ends in the glass's middle at every value (no --fo while --pk is 1: pressed, and the settle after it), the same
+     point inside the lens (the knob's own middle). At rest nothing changes: the solid knob over the gold's end, 0 empty, 100 full.
+     (--pk is never animated: it changes only under the solid knob - the press is a fade from it, the settle ends with it back.) */
+  .nsl-fill{ transform:translateX(calc((var(--f) - 1) * 100% - var(--f) * 37px + 18.5px + var(--fo, 0px) * (1 - var(--pk))
+    + var(--pk) * (9.25px - var(--f) * 18.5px))); }
+  .nsl-lens-fill{ transform:translateX(calc(-100% + 18.5px + var(--fo, 0px) * (1 - var(--pk)))); }
   .nsl-thumb{
     position:absolute; left:0; top:50%; width:37px; height:24px; margin-top:-12px; pointer-events:none;
     transform:translateX(var(--os));
@@ -9900,7 +9911,9 @@
     position:absolute; inset:0; border-radius:999px; overflow:visible;
     transition:transform var(--glass-shrink) var(--glass-settle-ease);
   }
-  .nsl.is-pressed .nsl-knob{ transform:scale(1.5, 1.42); transition-duration:var(--glass-grow); transition-timing-function:var(--glass-ease); }
+  .nsl.is-pressed .nsl-knob{ transform:translateX(calc(9.25px - var(--f) * 18.5px)) scale(1.5, 1.42); transition-duration:var(--glass-grow); transition-timing-function:var(--glass-ease); }
+  .nsl{ --pk:0; }
+  .nsl.is-pressed, .nsl.is-settling{ --pk:1; }
   .nsl-solid, .nsl-glass{ position:absolute; inset:0; border-radius:inherit; }
   .nsl-solid{ background:var(--nsl-knob); box-shadow:var(--nsl-knob-shadow); transition:opacity var(--glass-out) ease-out; }
   .nsl.is-pressed .nsl-solid{ opacity:0; transition-duration:var(--glass-in); }
@@ -9921,9 +9934,11 @@
   }
   @media (prefers-reduced-motion:reduce){
     .nsl .nsl-knob, .nsl .nsl-solid, .nsl .nsl-glass, .nsl.is-settling *{ transition:none; }
+    .nsl.nsl{ --pk:0; }
     .nsl.is-pressed .nsl-knob{ transform:none; }
   }
   [data-reduce-motion="true"] .nsl.is-pressed .nsl-knob{ transform:none; }
+  [data-reduce-motion="true"] .nsl.nsl{ --pk:0; }   /* no swell: the glass is the knob's size, its middle the knob's */
   /* their own layers from the start: a press that promoted them (the first transition on the thumb) re-laid the page's layers
      and repainted the sheet under it - a 130ms paint at 4x CPU on the Virtual Room's sheet (check-b384-sliders H) */
   .nsl-run, .nsl-thumb, .nsl-knob, .nsl-fill, .nsl-lens-fill{ will-change:transform; }
@@ -21274,6 +21289,13 @@
     [data-layout="modern"] .wrap:has(.pausepanel) .timerline{
       margin-top:calc(.55rem + var(--sat));
     }
+    /* (384.161) ...and the progress bar stops 14px short of chat and Pause, which are fixed in the top corner: the bar ran under both
+       on an iPad (portrait: to x 810 under a chat button at 645; landscape: 16px under it). The buttons' run from the screen's right edge
+       is Pause's inset + ~165px (Pause, the gap, chat); the bar's own right edge is (100vw - 100%) / 2 from it (a centred column), so
+       it gives up only what overlaps - nothing on a wide laptop, where the column ends well before the corner. */
+    [data-layout="modern"] .wrap:has(.qnumrow, .pausepanel, .fc-screen) > .meter{
+      margin-right:max(0px, calc(max(1.5rem, env(safe-area-inset-right, 0px) + 1.2rem) + 165px + 14px - (100vw - 100%) / 2));
+    }
   }
   /* ...and a short, wide screen - a phone held sideways - starts the test's
      rows higher (y 63 on a 956x440 Pro Max) than Pause's 52px pill ends
@@ -21339,6 +21361,11 @@
     /* a header row with no Pause in it - the daily question's, a results screen's title - comes down onto the line the same way */
     [data-layout="modern"] .wrap:has(.qnumrow, .fc-screen, .screen-answerreview, #stage > .rs-screen):not(:has(.pausepanel)) > .top:not(:has(#pausebtn:not([hidden]))){
       padding-top:max(0px, calc(var(--edge-e) - 3px)); }
+    /* (384.161) THE DOTS A TOUCH LOWER. Madison, his drill with chat and Pause circled: "I feel like these two buttons are a smidge too close
+       to the progress blocks ... Can we SLIGHTLY move the progress down? Just a tiny tiny bit? Ensure that's everywhere". The dots were
+       8.4-8.8px under the buttons (SE, Pro Max); 6px more puts them ~14px under, on every phone screen that has them - a question in any
+       mode, paused, the flash cards. */
+    [data-layout="modern"] .wrap:has(.qnumrow, .pausepanel, .fc-screen) > .meter{ margin-top:calc(.9rem + 6px); }
     /* the count is centred on the row's padding box (absolute): half the lift puts it back on the content's middle, beside the mode */
     [data-layout="modern"] .wrap:has(.qnumrow, .pausepanel) > .top .test-qcounter{ top:calc(50% + var(--test-lift) / 2); }
     /* (384.128) over the Virtual Room's count (Pause hidden) the row keeps the line it has on the question after it */
@@ -23997,6 +24024,18 @@
      frame measured 106ms against 15ms on a phone (software compositor, 4x CPU). Its fill is the solid #0F1115 just above, so the blur shows
      nowhere; the sheet is the same picture without it and its cost no longer grows with the window. */
   [data-layout="modern"] .unitoptions-modal-sheet.is-setup{ backdrop-filter:none; -webkit-backdrop-filter:none; will-change:transform; }
+  /* (384.161) THE SHEET REACHES THE BOTTOM OF THE SCREEN, WHATEVER THE PHONE CALLS THE BOTTOM. Madison, a screenshot of Test settings on
+     his iPhone (installed): "Look at the very bottom of the screen, looks like the box that pulls up comes up a smidge too high" - the
+     page's chapter cards showed in a strip ~10pt tall under the sheet's foot. In Chromium the sheet ends on the screen's last pixel
+     (956 of 956); on his phone (Safari at 85% page zoom, 518x1125 CSS px on a 440x956pt screen) the fixed box's bottom is not the
+     glass's. The sheet's own fill now carries on 200px below its edge (a box-shadow: drawn outside the box, so its overflow:hidden does
+     not clip it; the colour of the sheet's last row, no blur, no offset sideways), so there is never a gap under it; where the sheet
+     already meets the bottom it is off the screen and changes nothing. It moves with the sheet (a drag down, the slide in and out). */
+  /* the fill is FIRST in the list: shadows paint first-on-top, and under the drop shadow it read a shade darker than the sheet */
+  .unitoptions-modal .unitoptions-modal-sheet.is-setup{ box-shadow:0 200px 0 0 #0F1115, 0 -8px 32px rgba(0,0,0,.3); }
+  [data-layout="modern"] .unitoptions-modal .unitoptions-modal-sheet.is-setup{
+    box-shadow:0 200px 0 0 #14161A, 0 -10px 44px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -40px 60px -40px rgba(255,255,255,.05); }
+  /* #14161A: the sheet's last row (#0F1115 under its faint white glow along the foot, measured rgb(20,22,26)), so the join does not show */
   /* (384.26) THE TEST SETTINGS SHEET IS SOLID AGAIN. 384.25 gave it the pop-ups' frosted glass on a phone or tablet; on Madison's iPhone it read as a
      washed-out grey slab ("Change this back what the hell??") and is put back to the dark solid sheet it was (#0F1115, no backdrop-filter): it was
      opaque on purpose in 384 r15 (a window-wide blur re-sampled on every frame of the slide and of a drag). */
@@ -37057,6 +37096,13 @@ html.is-browser{ --fade-paper: transparent; }
   .ifc-vz-title strong{ font-size:.82rem; font-weight:700; color:var(--ink); line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .ifc-vz-title span{ font-size:.72rem; color:var(--soft); line-height:1.25; }
   .ifc-vz-ctl{ flex:none; display:flex; gap:.3rem; }
+  /* (384.161) the buttons' bar along the card's foot: zoom at the left, Done at the right (ifcOpenViewer) */
+  .ifc-vz-foot{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.55rem .7rem;
+    border-top:1px solid rgba(255,255,255,.08); background:rgb(22,24,34); }
+  .ifc-vz-foot .ifc-vz-ctl{ gap:.45rem; }
+  .ifc-vz-foot .ifc-vz-btn{ min-width:48px; }
+  .ifc-vz-foot .ifc-vz-btn.is-done{ padding:0 1.3rem; }
+  .ifc-vz-bar{ min-height:3.4rem; box-sizing:border-box; }
   .ifc-vz-btn.is-fit{ font-size:.8rem; font-weight:650; white-space:nowrap; }
   .ifc-vz-btn.is-fit[hidden]{ display:none; }
   .ifc-vz-btn:focus-visible, .ifc-vz-scroll:focus-visible{ outline:2px solid rgba(255,179,92,.75); outline-offset:2px; }
@@ -37065,6 +37111,39 @@ html.is-browser{ --fade-paper: transparent; }
     color:var(--ink); font:inherit; font-size:1.2rem; font-weight:700; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .ifc-vz-btn:disabled{ opacity:.35; }
   .ifc-vz-btn.is-done{ font-size:.88rem; font-weight:700; background:rgba(255,122,26,.2); border-color:rgba(255,179,92,.4); color:#FFB35C; }
+  /* (384.161) THE FOOT'S BUTTONS, REDRAWN. Madison: "These buttons and the [Done] button could look better ... ensure the stuff within them
+     is centered". Every button is a flex box centring its content, line-height 1 (no line box to push the ink off the middle); − and +
+     are drawn icons in one pill with the zoom level between them; Done is a solid amber button with dark ink. */
+  .ifc-vz-btn{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .ifc-vz-btn svg{ display:block; flex:none; }
+  .ifc-vz-foot .ifc-vz-ctl{ display:flex; align-items:center; gap:.5rem; }
+  .ifc-vz-zoom{ display:flex; align-items:center; height:48px; padding:0 2px; box-sizing:border-box; border-radius:999px;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .ifc-vz-zoom .ifc-vz-btn{ width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--ink);
+    transition:background-color .15s ease, transform .15s ease; }
+  .ifc-vz-zoom .ifc-vz-btn:not(:disabled):active{ background:rgba(255,255,255,.12); transform:scale(.92); }
+  @media (hover:hover){ .ifc-vz-zoom .ifc-vz-btn:not(:disabled):hover{ background:rgba(255,255,255,.1); } }
+  .ifc-vz-zoom .ifc-vz-btn:disabled{ opacity:.3; }
+  .ifc-vz-pct{ min-width:3.4em; padding:0 .15rem; text-align:center; font-size:.8rem; font-weight:650; line-height:1; color:var(--soft);
+    font-variant-numeric:tabular-nums; letter-spacing:.01em; user-select:none; -webkit-user-select:none; }
+  /* CENTRED BY THE INK: the readout's and Done's boxes are trimmed to the capitals' top and the baseline (text-box), so the flex row
+     centres the letters themselves, not a line box with the font's own room above and below (it put "100%" 1.75px high at 2x and
+     1.5px low at 1x). Where text-box is not known (iOS before 18.2), the measured nudge stands in. */
+  .ifc-vz-word{ display:block; line-height:1; }
+  /* The last fraction of a pixel, per screen, as measured on each (check-b384-viewerdesk (2b), a Chromium at that scale): a word lands on
+     a whole device pixel, so where the trimmed box's middle falls between two the ink is a pixel off - by a different amount at each
+     density. iPhone (3x): Done 1 device px right; iPad (2x): the readout 1 px low; a laptop at 1.5x / 1x: Done 1 px low. */
+  @media (min-resolution:2.5dppx){ .ifc-vz-word{ transform:translateX(-.33px); } }
+  @media (min-resolution:1.75dppx) and (max-resolution:2.49dppx){ .ifc-vz-pct{ transform:translate(-.25px,-.5px); } }
+  @media (min-resolution:1.25dppx) and (max-resolution:1.74dppx){ .ifc-vz-word{ transform:translateY(-.5px); } }
+  @media (max-resolution:1.24dppx){ .ifc-vz-word{ transform:translateY(-1px); } }
+  .ifc-vz-pct, .ifc-vz-word{ text-box:trim-both cap alphabetic; }
+  @supports not (text-box: trim-both cap alphabetic){ .ifc-vz-pct{ transform:translateY(.135em); } }
+  .ifc-vz-foot .ifc-vz-btn.is-fit{ height:48px; min-height:48px; padding:0 1rem; font-size:.8rem; line-height:1; background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.12); }
+  .ifc-vz-foot .ifc-vz-btn.is-done{ height:48px; min-height:48px; min-width:6rem; padding:0 1.5rem; font-size:.95rem; font-weight:750; line-height:1; letter-spacing:.01em;
+    color:#241303; border:0; background:linear-gradient(180deg, #FFC27A, #FF9A3D); box-shadow:0 6px 18px rgba(255,138,42,.28), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .15s ease, filter .15s ease; }
+  .ifc-vz-foot .ifc-vz-btn.is-done:active{ transform:scale(.96); filter:brightness(.95); }
   .ifc-vz-scroll{ position:relative; flex:1; min-height:0; overflow:hidden; overscroll-behavior:contain; touch-action:none; padding:0; background:rgb(14,15,22); outline:none; }
   .ifc-vz.is-zoomed .ifc-vz-scroll{ cursor:grab; }
   .ifc-vz-scroll.is-drag{ cursor:grabbing !important; }
@@ -42082,6 +42161,20 @@ html.is-browser{ --fade-paper: transparent; }
     color:var(--soft); cursor:pointer; -webkit-tap-highlight-color:transparent;
   }
   @media (hover:hover){ .qcalc-close:hover{ background:rgba(255,255,255,.07); color:var(--ink); } }
+  /* (384.161) the head row and its close (qcalcBuild): the readout's well has the full width, the close is a raised disc at the top right */
+  /* compact (check-b384-calc B): the row is the disc's own 32px tall (the button is a real 44x44 box, its 6px above and below taken
+     back by negative margins: into the padding above and the gap below), the keys 44px (the tap minimum), so the panel is ~as tall as before and the page still lifts the last choice clear */
+  .qcalc-head{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; height:32px; margin:-.1rem -.15rem .35rem .55rem; }
+  .qcalc-title{ font-size:.78rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--soft); line-height:1; }
+  .qcalc-head .qcalc-close{ position:relative; align-self:center; width:44px; height:44px; margin:-6px 0; color:var(--ink); background:transparent; border-radius:0; }
+  .qcalc-head .qcalc-close::before{ content:""; position:absolute; inset:6px; border-radius:50%;
+    background:var(--surface-lift, rgba(255,255,255,.12)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), 0 1px 3px rgba(0,0,0,.3);
+    transition:background-color .15s ease, transform .15s ease; }
+  .qcalc-head .qcalc-close .qcalc-ic{ position:relative; width:1.05rem; height:1.05rem; stroke-width:2.2; }
+  @media (hover:hover){ .qcalc-head .qcalc-close:hover{ background:transparent; } .qcalc-head .qcalc-close:hover::before{ background:rgba(255,255,255,.2); } }
+  @media (prefers-reduced-motion:no-preference){ .qcalc-head .qcalc-close:active::before{ transform:scale(.92); } }
+  .qcalc-screen{ padding-left:.85rem; }
+  .qcalc-head ~ .qcalc-keys{ grid-auto-rows:44px; gap:.38rem; }
   .qcalc-ic{ width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .qcalc-read{ flex:1; min-width:0; text-align:right; }
   .qcalc-line{ min-height:1.15rem; font-size:.8rem; line-height:1.15rem; color:var(--soft); white-space:nowrap; overflow:hidden; }
@@ -42359,6 +42452,23 @@ html.is-browser{ --fade-paper: transparent; }
     border:0 !important; border-radius:var(--delta-card-r) !important; background:none !important; box-shadow:none !important;
     backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
   }
+  /* (384.161) Customize, a card of its own above the Badge case (showProfile: .pf-czcard): the Badge case's card and its row, exactly */
+  html[data-theme][data-layout] body #stage .screen-profile .profile-identity-tab > .pf-czcard{
+    position:relative; display:block; margin:0 !important; padding:0 !important; border:0 !important; overflow:visible;
+    background:var(--delta-card-fill) !important; background-image:none !important; border-radius:var(--delta-card-r) !important; box-shadow:none !important;
+  }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row{ position:relative; display:flex; margin:0; }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row > .new-dot-anchor{ display:flex; flex:1 1 auto; min-width:0; }
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard > .profile-customize-row > .new-dot-anchor > .new-dot{
+    top:50%; right:44px; width:12px; height:12px; margin-top:-6px; z-index:4; box-shadow:var(--new-dot-light);
+  }
+  html[data-theme][data-layout] body #stage .screen-profile .profile-identity-tab > .pf-czcard button.pf-act.pf-act.pf-act{
+    width:100%; max-width:none; min-height:84px; margin:0; padding:14px 20px 14px 16px !important; gap:14px !important;
+    border:0 !important; border-radius:var(--delta-card-r) !important; background:none !important; background-image:none !important; box-shadow:none !important;
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
+  /* its picture held 3px in on each side, so its words start where the Badge case's do (the case art is wider) */
+  html[data-layout] body #stage .profile-identity-tab > .pf-czcard :is(.pfr-cz-next, .pfr-cz-frame, .pfr-cz-tile, .settings-row-icon){ margin-left:3px; margin-right:3px; }
   html[data-layout] body #stage .profile-identity-tab .pfr-bc > .pf-case-new{ display:inline-flex; align-items:center; font-size:14px; font-weight:500; color:var(--soft); }
   html[data-layout] body #stage .profile-identity-tab :is(.pfr-bc, .pfr-cz) .pfr-line{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:13px; font-weight:500; line-height:1.3; color:var(--soft); opacity:.85; }
@@ -43058,6 +43168,16 @@ html.is-browser{ --fade-paper: transparent; }
    frames a second; held still (as Reduce motion holds them, so the still frame is one already drawn for it) it is 60. */
 html.fx-lite .screen-profile .rank-emblem-svg .rk-a, html.fx-lite .screen-profile .avatarchar-svg, html.fx-lite .screen-profile .avatarchar-svg *{ animation:none !important; }
 html.fx-lite .screen-profile .avatarchar-svg .cx-sp{ opacity:0 !important; }
+/* (384.161) ...and the swipe to the next question: its stand-in is the next question blurred (blurPair: filter:blur on a copy, faded in
+   as the thumb pulls), and a filter on a moving, fading layer is re-blurred by the compositor every frame - in software, ~10% of a
+   laptop's frames. Here the copy's words are drawn already soft (no fill, only a wide glow of their own colour: a text-shadow's blur is
+   about half a filter's, so 20px reads as the 10px blur) and drawn ONCE, when the copy is; the boxes stay crisp. Just as unreadable
+   (build 314: "You really shouldn't be able to read the question much"), and 50 -> 56 frames a second at 1536x864 in software. */
+html.fx-lite .q-blurpair > :first-child{ filter:none !important; }
+html.fx-lite .q-blurpair > :first-child *{ color:transparent !important; -webkit-text-fill-color:transparent !important;
+  text-shadow:0 0 20px rgba(235,238,245,.95), 0 0 20px rgba(235,238,245,.6) !important; }
+html.fx-lite .q-blurpair > :first-child :is(img, svg, canvas){ opacity:.3; }
+html.fx-lite[data-theme="light"] .q-blurpair > :first-child *{ text-shadow:0 0 20px rgba(28,30,36,.85), 0 0 20px rgba(28,30,36,.5) !important; }
 </style>
 <script>
   (function(){
@@ -43691,9 +43811,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-03-384.160";
+const APP_BUILD = "2026-12-04-384.161";
 </script>
-<script src="app.js?v=2026-12-03-384.160"></script>
+<script src="app.js?v=2026-12-04-384.161"></script>
 
 </body>
 </html>
