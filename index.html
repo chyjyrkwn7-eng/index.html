@@ -41123,10 +41123,8 @@ html.is-browser{ --fade-paper: transparent; }
   html[data-layout] body .pausepanel .next.ghost.is-destructive{ color:#FF6B61 !important; box-shadow:inset 0 0 0 1.5px rgba(255,107,97,.55) !important; }
   html[data-layout] body .next.signout-go{ background:#FF453A !important; background-image:none !important; color:#FFFFFF !important;
     box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 6px 16px -6px rgba(255,69,58,.6) !important; }
-  /* (384.157, review) A LONG RUN'S PROGRESS IS ONE BAR, NOT ROWS OF DOTS: past 40 questions or cards the ticks lie edge to edge in one row
-     (a 109-card Fire Code deck was six rows of dots, 68px, pushing the card down; a 500-question test would be dozens) */
-  .meter:has(> .tick:nth-child(41)){ flex-wrap:nowrap; gap:0; height:6px; border-radius:3px; overflow:hidden; background:color-mix(in srgb, var(--ink) 10%, transparent); }
-  .meter:has(> .tick:nth-child(41)) > .tick{ flex:1 1 0; min-width:0; height:100%; border-radius:0; margin:0; }
+  /* (384.162) REVERTED: 384.157 made a run of more than 40 questions one flat bar (the ticks edge to edge, no gaps). Madison, a 145-question
+     drill on his phone: "What the fuck happened to the progress revert immediately". Every question has its own block again, as before. */
   /* (384.157) A TRACK IN ONE GLANCE: its tiers as tiles (buildTrackStrip / buildTierTile), the next one spelled out under them */
   .trk-tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(4.5rem, 1fr)); gap:.55rem .4rem; }
   .trk-tile{ all:unset; box-sizing:border-box; position:relative; display:flex; flex-direction:column; align-items:center; gap:.18rem; min-width:0; min-height:44px;
@@ -43811,9 +43809,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-04-384.161";
+const APP_BUILD = "2026-12-08-384.162";
 </script>
-<script src="app.js?v=2026-12-04-384.161"></script>
+<script src="app.js?v=2026-12-08-384.162"></script>
 
 </body>
 </html>

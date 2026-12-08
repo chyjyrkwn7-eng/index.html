@@ -45018,3 +45018,9 @@ swiping to the next question"
   well has the full width. Kept compact (the row 32px, the keys 44px - the tap minimum - gaps .38rem) so the panel is about as tall as
   before: the first try was 46px taller and covered the last answer choice on a phone (check-b384-calc B: the page can lift the
   choices only as far as the question's top under Pause and chat).
+
+## 384.162 - the progress blocks back for long runs (reverted at once)
+Madison, a screenshot of a 145-question Fire Code drill on his phone (live 384.161): "What the fuck happened to the progress revert
+immediately". 384.157's review pass (".meter:has(> .tick:nth-child(41))") laid the ticks of any run over 40 edge to edge in one flat 6px
+bar - no blocks, no gaps. Removed: every question has its own block again, wrapping into rows as on 384.156. Shipped on his word alone.
+Do not bring a long-run bar back without asking him.
