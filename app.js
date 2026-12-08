@@ -75781,6 +75781,11 @@ function previewNewPings(){
     const m = pings[code];
     if((m.at || 0) <= (pingPreviewSeen[code] || 0)) return;
     pingPreviewSeen[code] = m.at || Date.now();
+    /* THE OPEN CHAT ANNOUNCES ITSELF (384.163). "The notification would be two boxes stacked on top each other": the chat in
+       chatRoomCode keeps its own listener with the dock shut, and its panel already pops the banner (announceChatMessage) - this
+       ping for the same message was the second box under it. The rule chatUnreadByTab counts by ("the chat that is open counts
+       itself through the panel"). */
+    if(code === chatRoomCode && chatPanelCleanup) return;
     const lookingAtIt = code === chatRoomCode && chatDockOpen && chatDockTab === chatTabFor(code);
     if(lookingAtIt || isChatMuted(code) || theme.muteBanners) return;
     showChatPreview(m.firstName || "Someone", m.text || "sent a message", () => {
@@ -85523,6 +85528,36 @@ function vroomCountMoves(){
   try{ if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return false; }catch(e){}
   return typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
 }
+/* (384.163) EACH NUMBER CENTRED BY ITS INK. Madison: "The countdown is cool but ensure each number is centered and looks good." A digit's ink
+   is not the middle of its box - each glyph's own side bearings and the font's ascent / descent put it off (measured: 7 sat 4.3px right
+   and 3.2px high, the big 3 6.2px right, 1 2.8px right, 2 1.2px low). Moving the text by a measured amount does not hold: the page and a
+   canvas can pick different faces from the same font list, so what was measured was not what was shown. So the number is DRAWN: a canvas
+   in the span's own weight, size, family and colour, drawn once, its ink found from its own pixels, and drawn again with that ink's
+   middle on the canvas's middle - the span (a flex box) centres the canvas in the ring. The number shown is the number measured. The
+   spoken number stays text (.vcd-live). Drawn once per number when the count is built; gone with the count. */
+function vcdPaint(span, txt){
+  try{
+    txt = String(txt == null ? span.textContent : txt);
+    const cs = getComputedStyle(span), fs = parseFloat(cs.fontSize) || 0;
+    if(!txt || !(fs > 0)) return;
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), S = Math.ceil(fs * 1.5), P = Math.round(S * dpr);
+    const cv = document.createElement("canvas"); cv.width = P; cv.height = P; cv.className = "vcd-cv";
+    cv.style.width = S + "px"; cv.style.height = S + "px";
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const font = cs.fontWeight + " " + (fs * dpr) + "px " + cs.fontFamily;
+    ctx.font = font; ctx.textBaseline = "alphabetic"; ctx.fillStyle = cs.color;
+    const x = (P - ctx.measureText(txt).width) / 2, y = P * .68;
+    ctx.fillText(txt, x, y);
+    const px = ctx.getImageData(0, 0, P, P).data;
+    let x0 = P, x1 = -1, y0 = P, y1 = -1;
+    for(let j = 0; j < P; j++) for(let i = 0; i < P; i++){ if(px[(j * P + i) * 4 + 3] > 40){ if(i < x0) x0 = i; if(i > x1) x1 = i; if(j < y0) y0 = j; if(j > y1) y1 = j; } }
+    if(x1 >= 0){
+      ctx.clearRect(0, 0, P, P);
+      ctx.fillText(txt, x + (P / 2 - (x0 + x1 + 1) / 2), y + (P / 2 - (y0 + y1 + 1) / 2));
+    }
+    span.textContent = ""; span.appendChild(cv);
+  }catch(e){}
+}
 function buildVroomCountdown(startAt){
   document.getElementById("vroom-reveal-overlay")?.remove();
   const mk = (tag, cls, id) => { const e = document.createElement(tag); if(cls) e.className = cls; if(id) e.id = id; return e; };
@@ -85578,12 +85613,13 @@ function buildVroomCountdown(startAt){
     still = mk("span", "vcd-n"); num.appendChild(still);
   }
   document.body.appendChild(overlay);
+  [...num.children].forEach(sp => vcdPaint(sp, sp.dataset.n));
   return {
     overlay,
     show(secs){
       if(secs === shown) return; shown = secs;
       live.textContent = String(secs);
-      if(still){ still.textContent = String(secs); still.classList.toggle("vcd-final", secs <= 3); }
+      if(still){ still.classList.toggle("vcd-final", secs <= 3); still.textContent = String(secs); vcdPaint(still, secs); }
     },
     /* at zero: the id goes at once (as the overlay itself used to), and the screen fades off the question already live under it */
     end(){
@@ -110705,7 +110741,17 @@ function attachInviteWatcher(){ fetchBoardForInvites(false); }
    or a room set to five questions run out. Now: no match is called on the rope (or a side's health) before this long after it started (a side with nobody
    left is still a forfeit), the bank is never under TUG_MIN_Q / BATTLE_MIN_Q questions (it cycles), and a side's health is deep enough that the fastest
    possible play cannot empty it sooner (BATTLE_HP). */
-const VROOM_MIN_MATCH_MS = 5 * 60 * 1000;
+const VROOM_MIN_MATCH_MS = 5 * 60 * 1000;   /* (384.163) no longer a floor on how soon a match can END - see VROOM_MAX_MATCH_MS */
+/* (384.163) IT'S OVER WHEN IT PULLS; NO MATCH RUNS PAST TEN MINUTES. Madison, after a real match: "Tug of rope problems, the match didn't
+   end the side got pulled ... You shouldn't need to go through the entire set of questions. It's over when it pulls." / Battle: "When you
+   are eliminated/team is eliminated, the match is over, you shouldn't be waiting on others ... The hp felt like wayyyyy too much. We did
+   like a 5-10 minute match and no one lost all their hp." / "Games matches should only last 5-10 minutes. No matter the game."
+   384 r5 held every call on the rope or a health bar until five minutes had run (VROOM_MIN_MATCH_MS): a rope pulled clear, or a side at
+   zero, carried on. Now the pull and the knock-out end a match the moment they happen, and the length is set by the game itself - the
+   win gap and the health sized so a match is decided in about five to ten minutes - with VROOM_MAX_MATCH_MS as the hard end: at ten
+   minutes whoever is ahead (more rope, more health) has won, level is a draw. */
+const VROOM_MAX_MATCH_MS = 10 * 60 * 1000;
+function vroomMaxMs(){ return window.__vroomFast ? 60 * 1000 : VROOM_MAX_MATCH_MS; }
 const TUG_MIN_Q = 50;
 /* (the checks that play a whole match in seconds set window.__vroomFast, as the Nova checks set novaAwayForce) */
 function vroomMinMs(){ return window.__vroomFast ? 0 : VROOM_MIN_MATCH_MS; }
@@ -110731,7 +110777,7 @@ const TUG_HOLD_SHARE = 0.6;
    the rope settles it: whoever is ahead at ten minutes has won.
    Eighty questions come in at about nine, under this, so the ceiling
    never touches the case it was written around. */
-const TUG_MAX_MS = 20 * 60 * 1000;
+const TUG_MAX_MS = 10 * 60 * 1000;   /* (384.163) was 20: the questions' pace fits the ten-minute end (VROOM_MAX_MATCH_MS) */
 function tugPace(count){
   const n = Math.max(1, Number(count) || 1);
   /* THE OPENING PACE IS THE MATCH LENGTH DIVIDED BY THE BANK - "based
@@ -110946,9 +110992,8 @@ function tugCheckOver(d){
   const forfeit = sideHere("a") !== sideHere("b") ? (sideHere("a") ? "a" : "b") : null;
   /* Plus the pause after every question (build 221), so a match that is
      still being played is never called on time. */
-  const timeUp = Date.now() >= (Number(d.startAt) || 0) + tugPace(count).total + count * (3000 + TUG_ARM_MS) + 15000;
-  /* nothing is called on the rope before the match has run VROOM_MIN_MATCH_MS (a forfeit still ends it) */
-  if(!forfeit && Date.now() < (Number(d.startAt) || 0) + vroomMinMs()) return;
+  /* (384.163) ten minutes from the start is the end, whatever the bank; and the rope pulled clear ends it at once (no floor) */
+  const timeUp = Date.now() >= (Number(d.startAt) || 0) + vroomMaxMs();
   if(Math.abs(pos) < gap && !allDone && !timeUp && !forfeit) return;
   const winner = forfeit && Math.abs(pos) < gap ? forfeit : (pos > 0 ? "a" : (pos < 0 ? "b" : null));
   vroomDb().collection("vrooms").doc(vroomCode).update({
@@ -111135,7 +111180,15 @@ function buildTugRope(d){
   rope.className = "tug-rope";
   const knot = document.createElement("span");
   knot.className = "tug-knot";
-  field.append(lineThem, lineUs, centre, tugTeamEnd(d, v.mine, "tug-team-us"), rope, tugTeamEnd(d, v.theirs, "tug-team-them"), knot);
+  /* (384.163) "The tug of rope thing at the top, it doesn't look that great, make it look better." The ground gets each side's goal
+     zone past its line (.tug-zone), a lead meter that glows out from the centre to the knot in the colour of the side ahead
+     (.tug-lead-us / -them, scaled by tugPaintRope), and the knot a ribbon hanging from the rope (.tug-flag) */
+  const zoneUs = document.createElement("span"); zoneUs.className = "tug-zone tug-zone-us";
+  const zoneThem = document.createElement("span"); zoneThem.className = "tug-zone tug-zone-them";
+  const leadUs = document.createElement("span"); leadUs.className = "tug-lead tug-lead-us";
+  const leadThem = document.createElement("span"); leadThem.className = "tug-lead tug-lead-them";
+  const flag = document.createElement("span"); flag.className = "tug-flag"; knot.appendChild(flag);
+  field.append(zoneUs, zoneThem, leadUs, leadThem, lineThem, lineUs, centre, tugTeamEnd(d, v.mine, "tug-team-us"), rope, tugTeamEnd(d, v.theirs, "tug-team-them"), knot);
 
   const state = document.createElement("p");
   state.className = "tug-state";
@@ -111196,6 +111249,11 @@ function tugPaintRope(root, d){
     rope.classList.remove("is-level", "leads-us", "leads-them");
     rope.classList.add(v.lead === null ? "is-level" : "leads-" + v.lead);
   }
+  /* (384.163) the lead meter: from the centre to the knot, in the side ahead's colour (a scale of a fixed-width bar: compositor only) */
+  const lk = Math.min(1, Math.abs(v.pct - 50) / 27);
+  const lu = root.querySelector(".tug-lead-us"), lt = root.querySelector(".tug-lead-them");
+  if(lu) lu.style.transform = "scaleX(" + (v.pct < 50 ? lk : 0).toFixed(3) + ")";
+  if(lt) lt.style.transform = "scaleX(" + (v.pct > 50 ? lk : 0).toFixed(3) + ")";
   const field = root.querySelector(".tug-field");
   if(field){
     field.classList.remove("leads-us", "leads-them");
@@ -111688,11 +111746,14 @@ function showTugResult(d){
    Nothing ever writes a health number, so two hits landing in the same
    second cannot overwrite each other, and a device that joins late or
    reconnects draws exactly what everybody else is drawing. */
-const BATTLE_MIN_Q = 50;
+const BATTLE_MIN_Q = 90;   /* (384.163) was 50: at ~7s a question a fast player ran out before the ten-minute end and sat waiting */
 __bm("L111786");
 const BATTLE_Q_MS = 20000;
 const BATTLE_PAUSE_MS = 2000;
-const BATTLE_HP = 300;   /* (384 r5) was 100 a member: twenty right answers emptied a side, ~2.5 minutes at the fastest; now no play can empty it in under five (see VROOM_MIN_MATCH_MS) */
+/* (384.163) 140 a member (was 300, 384 r5; 100 before that). "We did like a 5-10 minute match and no one lost all their hp." Sized on a 1v1:
+   a right answer is 5 (7 on a streak), a question ~8s to answer + 2s, about 70% right, the other side's heals and shields taken off -
+   about 20 a minute: a strong player (85%) empties a side in ~5 minutes, an average one ~7, a weak one ~10, when the clock ends it. */
+const BATTLE_HP = 140;
 const BATTLE_HIT = 5;
 const BATTLE_STREAK_HIT = 7;
 const BATTLE_HEAL = 15;
@@ -111851,8 +111912,8 @@ function battleCheckOver(d){
   const allDone = everyone.every(k => (Number((prog[k] || {}).pos) || 0) >= count || !here[k]);
   const sideHere = s => battleMembers(d, s).some(k => here[k]);
   const forfeit = sideHere("a") !== sideHere("b") ? (sideHere("a") ? "a" : "b") : null;
-  const timeUp = Date.now() >= (Number(d.startAt) || 0) + count * (BATTLE_Q_MS + BATTLE_PAUSE_MS + 1500) + 15000;
-  if(!forfeit && Date.now() < (Number(d.startAt) || 0) + vroomMinMs()) return;
+  /* (384.163) a side at zero ends it at once (no floor); ten minutes from the start is the end */
+  const timeUp = Date.now() >= (Number(d.startAt) || 0) + vroomMaxMs();
   if(!r.downed && !allDone && !timeUp && !forfeit) return;
   const winner = r.downed ? battleOther(r.downed)
     : forfeit ? forfeit
