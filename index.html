@@ -2489,10 +2489,11 @@
   .vcd-n{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-family:var(--sans); font-weight:700; font-size:88px; line-height:1; letter-spacing:-.02em;
-    font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1, "tnum" 1;
+    font-variant-numeric:lining-nums; font-feature-settings:"lnum" 1;   /* (384.163) proportional: one number at a time, and its ink is centred from the font's own metrics (vcdInkFix), which a tabular advance would throw off */
     color:var(--ink); will-change:transform, opacity;
   }
   .vcd-n.vcd-final{ font-size:104px; font-weight:800; color:var(--vcd-arc); }
+  .vcd-cv{ display:block; flex:none; pointer-events:none; }   /* (384.163) the number, drawn centred by its ink (vcdPaint) */
   @media (min-width:40rem){ .vcd-n{ font-size:104px; } .vcd-n.vcd-final{ font-size:124px; } }
   .vcd-still .vcd-n{ will-change:auto; }
   .vcd-live{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -27729,6 +27730,51 @@
   }
   .tug-state.is-ours{ color:var(--us); }
   .tug-state.is-theirs{ color:var(--them); }
+  /* ---- (384.163) THE FIELD, A GAME'S HUD. Madison: "The tug of rope thing at the top, it doesn't look that great, make it look better." Not the
+     old tan hatched rope (384 r5: "not a fan"), and not a flat bar: a lit panel; each side's GOAL ZONE past its line, striped in its colour,
+     the line glowing; a LEAD METER that glows out from the centre to the knot in the colour of the side ahead (how close to the line is
+     read at a glance); the rope a rounded cord with light and shade; the knot a tie on the rope with a RIBBON hanging from it, in the
+     leader's colour; the faces larger on lit plates. Everything that moves moves by transform (the meter's scale, the rope's slide). */
+  .tug-field{ height:5.2rem; border-radius:1rem; isolation:isolate;
+    background:
+      radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--us) 22%, transparent), transparent 55%),
+      radial-gradient(120% 140% at 100% 50%, color-mix(in srgb, var(--them) 22%, transparent), transparent 55%),
+      linear-gradient(180deg, #23262E, #17191F);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.06), 0 8px 24px -10px rgba(0,0,0,.7); }
+  .tug-zone{ position:absolute; top:0; bottom:0; z-index:0; pointer-events:none; }
+  .tug-zone-us{ left:0; width:23%; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--us) 16%, transparent) 0 6px, transparent 6px 12px); }
+  .tug-zone-them{ right:0; width:23%; background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--them) 16%, transparent) 0 6px, transparent 6px 12px); }
+  .tug-winline{ border-left-width:2px; box-shadow:0 0 10px 1px currentColor; opacity:1; }
+  .tug-winline-us{ color:var(--us); }
+  .tug-winline-them{ color:var(--them); }
+  .tug-centre{ border-left:2px dashed rgba(255,255,255,.28); }
+  .tug-lead{ position:absolute; top:50%; height:.95rem; margin-top:-.475rem; width:27%; z-index:1; pointer-events:none; border-radius:999px;
+    transform:scaleX(0); transition:transform .55s cubic-bezier(.3,.9,.3,1); }
+  .tug-lead-us{ right:50%; transform-origin:100% 50%;
+    background:linear-gradient(270deg, color-mix(in srgb, var(--us) 10%, transparent), color-mix(in srgb, var(--us) 55%, transparent));
+    box-shadow:0 0 14px color-mix(in srgb, var(--us) 45%, transparent); }
+  .tug-lead-them{ left:50%; transform-origin:0% 50%;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--them) 10%, transparent), color-mix(in srgb, var(--them) 55%, transparent));
+    box-shadow:0 0 14px color-mix(in srgb, var(--them) 45%, transparent); }
+  .tug-rope{ height:.5rem; margin-top:-.25rem;
+    background:
+      repeating-linear-gradient(60deg, rgba(0,0,0,.14) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg, #FFFFFF 0%, #E6E2DA 45%, #A9A39A 100%);
+    box-shadow:0 2px 4px rgba(0,0,0,.45); }
+  .tug-knot{ width:1.2rem; height:1.2rem; background:#F4F1EA; box-shadow:0 0 0 2.5px rgba(10,10,10,.85), 0 2px 8px rgba(0,0,0,.55); overflow:visible; }
+  .tug-knot.is-ours{ box-shadow:0 0 0 2.5px rgba(10,10,10,.85), 0 0 14px color-mix(in srgb, var(--us) 70%, transparent); }
+  .tug-knot.is-theirs{ box-shadow:0 0 0 2.5px rgba(10,10,10,.85), 0 0 14px color-mix(in srgb, var(--them) 70%, transparent); }
+  .tug-flag{ position:absolute; left:50%; top:62%; width:.9rem; height:1.5rem; margin-left:-.45rem; z-index:-1;
+    background:#F4F1EA; clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    transform-origin:50% 0; transition:background-color .3s ease, transform .55s cubic-bezier(.3,.9,.3,1); }
+  .tug-knot.is-ours .tug-flag{ background:var(--us); transform:rotate(14deg); }
+  .tug-knot.is-theirs .tug-flag{ background:var(--them); transform:rotate(-14deg); }
+  .tug-team-fig{ width:2.4rem; height:2.4rem; background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.12), rgba(8,10,14,.85) 70%);
+    box-shadow:0 0 0 2px var(--ring), 0 0 0 4px rgba(10,10,10,.85), 0 0 16px -2px var(--ring); }
+  .tug-sides{ margin-bottom:.45rem; }
+  .tug-side{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+  [data-reduce-motion="true"] .tug-lead, [data-reduce-motion="true"] .tug-flag{ transition:none; }
+  @media (min-width:40rem){ .tug-field{ height:6rem; } .tug-team-fig{ width:3.2rem; height:3.2rem; } .tug-knot{ width:1.5rem; height:1.5rem; } }
   .tug-meta{
     margin:0 0 .8rem; text-align:center; font-size:.8rem; color:var(--soft);
     font-weight:600;
@@ -31968,6 +32014,13 @@
   .rs-mode .modeiconsolid{ fill:currentColor; }
   .rs-mode-game .modeiconpath{ fill:currentColor; stroke:none; }
   .setup-modechip{ display:flex; justify-content:center; margin:.2rem 0 .1rem; }
+  /* (384.164) the owner's Sgt interview set, at the top of the Fire Code units screen */
+  .sgt-card{ margin:.2rem 0 1.1rem; padding:16px 16px 14px; border-radius:20px; background:var(--surface-1);
+    border:1px solid var(--surface-border); box-shadow:var(--surface-shadow); text-align:left; }
+  .sgt-card .sgt-title{ margin:0; font-size:1.25rem; font-weight:800; letter-spacing:-.01em; }
+  .sgt-card .sgt-count{ margin:.25rem 0 0; font-size:.92rem; font-weight:600; opacity:.8; }
+  .sgt-card .sgt-disc{ margin:.6rem 0 .85rem; font-size:.8rem; line-height:1.35; opacity:.68; }
+  .sgt-card .sgt-go{ width:100%; min-height:48px; margin:0; }
   .setup-modechip .rs-mode{ font-size:.74rem; padding:.36rem .85rem .36rem .6rem; }
   .setup-modechip .rs-mode .modeicon{ width:1.05rem; height:1.05rem; }
   /* Every unit sat, one to a line. */
@@ -43809,9 +43862,9 @@ try{ ["class26e.bootmark","class26e.bootcb","class26e.booterr","class26e.diag"].
 })();
 </script>
 <script>/* (384.158) the build, here so it bumps with version.json and names the app file below */
-const APP_BUILD = "2026-12-08-384.162";
+const APP_BUILD = "2026-12-08-384.164";
 </script>
-<script src="app.js?v=2026-12-08-384.162"></script>
+<script src="app.js?v=2026-12-08-384.164"></script>
 
 </body>
 </html>

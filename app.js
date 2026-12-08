@@ -57316,7 +57316,14 @@ function buildBackLink(label, onClick){
   fillBackLabel(link, label);
   /* blurred first, as the tabs are: iOS can keep a pressed look on a
      button whose screen is replaced under the finger (327z15) */
-  link.addEventListener("click", () => { try{ link.blur(); }catch(e){} });
+  /* (lobby audit) NOT THE SECOND TAP OF A DOUBLE TAP. Every back link sits in the same place, so the second tap of a quick
+     double tap on one landed on the NEXT screen's - the lobby's "Virtual Room" went on through Virtual Room to the mode list.
+     A tap in the first 300ms of a link's life was meant for the screen it replaced. */
+  const bornAt = performance.now();
+  link.addEventListener("click", e => {
+    if(performance.now() - bornAt < 300){ e.stopImmediatePropagation(); return; }
+    try{ link.blur(); }catch(e2){}
+  });
   link.addEventListener("click", onClick);
   return link;
 }
@@ -75781,6 +75788,11 @@ function previewNewPings(){
     const m = pings[code];
     if((m.at || 0) <= (pingPreviewSeen[code] || 0)) return;
     pingPreviewSeen[code] = m.at || Date.now();
+    /* THE OPEN CHAT ANNOUNCES ITSELF (384.163). "The notification would be two boxes stacked on top each other": the chat in
+       chatRoomCode keeps its own listener with the dock shut, and its panel already pops the banner (announceChatMessage) - this
+       ping for the same message was the second box under it. The rule chatUnreadByTab counts by ("the chat that is open counts
+       itself through the panel"). */
+    if(code === chatRoomCode && chatPanelCleanup) return;
     const lookingAtIt = code === chatRoomCode && chatDockOpen && chatDockTab === chatTabFor(code);
     if(lookingAtIt || isChatMuted(code) || theme.muteBanners) return;
     showChatPreview(m.firstName || "Someone", m.text || "sent a message", () => {
@@ -83653,6 +83665,54 @@ function showSetup(){
   try{ return showSetupBuild.apply(this, arguments); }
   finally{ if(outer){ const q = unitsBadgeQueue; unitsBadgeQueue = null; if(q && q.length) unitsFillBadges(q); } }
 }
+/* ---- SGT INTERVIEW SET (384.164) - see showSetupBuild. Hand-picked from the Fire Code bank, question by question ("We need
+   our best. If you had a Sgt test on this tomorrow at 9am and you studied for it in a single test, I want that"): what a
+   chief writing 25 questions for Harris County is most likely to ask, cut to about 240 ("That's a lot of questions ... We need
+   our best. I want to pass this test"), then back up to about 300 ("241 is too few. Maybe 300?"),
+   then rebuilt for the job itself ("this position is for the Operational permit Sgt"): EVERY 105.5 operational permit question,
+   the permit rules around them, and the permitted operations - tents, hot work, fireworks stands and displays, LP-gas,
+   high-piled storage, fuel dispensing, mobile food - while keeping the whole code in it ("Permits won't be the only thing,
+   it's gonna be everything") - Chapter 1's authority, permits and violations, with the operational permit thresholds
+   (105.5) a Sgt actually meets (the rarest hazmat-class ones left out); no fines and no Chapter 2 definitions ("Don't do the
+   fines", "Dont do definitions either"); the best Harris County amendment questions from each chapter; Chapters 3-10 by their everyday rules (fire
+   lanes, key boxes, hydrants, FDCs, sprinkler and alarm thresholds, extinguishers, stairs, doors, exit signs, lighting);
+   every control area / MAQ question (50, 57); the basics of 57; stairs and egress in existing buildings (11); construction fire watch and
+   standpipes (33); hot work (35); tents (31); access roads and fire lane signs (Appendix D); and the Finder's chapter-level
+   questions for the chapters that matter. Left out: occupant-load maths, the long permit-quantity lists, material-specific
+   hazmat chapters, and rare systems. Each entry is the last part of a question's key (the hash), unique in the bank. */
+const SGT_OWNER_ID = "xph5b57jbp5a";
+const SGT_SET_HASHES = "101beei 1043d85 10485d0 10945ip 109kd65 10ek2ai 10eukk4 10gu2xv 10heg5x 10mf3q1 10oepdh 10r49z4 10ux580 10x8ya5 11au2lp 11npzz6 11ok9t1 11sy4x8 126jx8z 127gpd8 12de6r2 12g61we 12y3avo 133x42q 1351qwy 13gey0z 13xpna 13xxmqa 13yl1t4 14d52fl 14lszvs 15bru9k 15odugc 1678rsg 16bsccd 16czka1 16czqcj 16iejq4 16rl3mn 170mrzf 175bslc 17a5a5d 17h6d8p 17okrlc 17qqit3 18282wd 183r7an 184kphp 184xdct 18c0ole 18g2byq 18tt2xn 18v237s 18xzrkb 197wmr8 19mglx8 19qq38u 19wlnha 19wzhon 1a632ie 1a74dss 1aovpfv 1ass2mr 1axfsuq 1b94q4v 1bdeut4 1be5yzf 1bitkck 1buwduu 1ci61bf 1cmz63 1cq1je8 1cu256y 1cv9abw 1da6k8i 1dcryob 1dk2v8n 1dolk2d 1dpggwf 1e071rq 1e6t0no 1ede2xd 1ep457k 1es3xwy 1esbpc2 1evqsfv 1evvmv9 1fdqt4n 1ffauwq 1fghxpg 1fj4ze1 1flmha6 1fn28dt 1fo2iud 1fu6vzu 1g0snqx 1g8egp6 1gd094c 1ghi0bh 1gjpdt 1gm3pi2 1h0muqi 1hg4iok 1hh5rb8 1i1dcmi 1i26zqc 1i851uj 1ido1ew 1il8qhx 1illzc5 1ilvmxu 1iq3pi0 1j0tzmj 1j6nzup 1j7hzie 1jjdiei 1kafuuz 1kah8pg 1kf2fcb 1khqjho 1kk8v1m 1knskcx 1knwutd 1krm1c4 1l8gmf8 1lacmp8 1lbi8c2 1lcaxzx 1m0cl2f 1m2y3iy 1m2zqvp 1mel9ht 1misybq 1mlgyu1 1mnprfy 1mr4eng 1mr6xa 1nhuqvf 1njwrqt 1nlumcs 1nv2dil 1nzunei 1o34y8b 1ofsd56 1omhboq 1oueuns 1ovu6yq 1ozkkh7 1p6zioe 1pakt0b 1peuzuv 1pjbqxn 1pnw7ft 1pun5yz 1pv1zsy 1q3p6p6 1q80vel 1qb5h8b 1qhfi4o 1qm2tjn 1qtm6wt 1r12asc 1r30g7 1r51h80 1r566cu 1r770y0 1r949np 1rb9juo 1rkm3fg 1rl7s50 1rnorj0 1rqg2sa 1rr1xv0 1rvh9x2 1rwv9q7 1s67pho 1sbmx4j 1sex0ae 1su3cbz 1sutiwp 1suwet5 1sw59ux 1sxit0e 1t1s0qq 1t2e0ml 1tbhcjl 1tdcss5 1tdurj4 1tfo5ax 1u155uq 1ub94js 1udnpqx 1ujdz92 1us7q2t 1uskatl 1uwiprb 1v231xp 1v5ju6v 1vkphm8 1vp9ucg 1vpov5u 1vpza1y 1vudxqi 1w20475 1w84mm3 1w8ocla 1wf6cax 1wq4zlb 1wx6xw4 1x1kvs3 1x31sbf 1x5ovz8 1x6wdki 1xbo05v 1xdgt02 1xgguwi 1xh7cic 1xhqzfw 1xi8ggf 1xm9egx 1xnav33 1xyl85u 1y3y9cl 1y593xi 1y8l6pu 1ybj23p 1ypfcdj 1yswsdj 1yxpzmg 2190qf 229tvf 29k2zu 2azev4 2jzojf 2r07jh 2rkn17 2v0l5u 2vn7sa 35yyfu 38i9sz 38nt88 39k9ez 3anh5b 3c2whn 3fgzs6 3gurqg 3hvfl3 3kxtyy 3zst3n 45fo4e 476ujf 4hvi90 4i644f 4jgk4r 4w4rv0 4x201x 53jcy1 53l88a 579i4r 5gvnvw 5iu6aa 5qm11s 5x7nuy 5xl3rn 69e997 6c885j 6hpidg 6mkywy 6zah6h 714s66 71mv11 78pu17 7rp5y 7xrff0 7zg044 8cqf32 8t9ey8 8tvuzk 97ic1l a7i2hp aodsii argc5u ax2vxz azk0c9 azlvlq b3guua c3az6i c3kauf c5qkv3 cec21 cikxos cjdza3 cqo0vv csbqp6 dc7728 dsi8kg dsjgv9 dxx6l1 e1qfi2 eektsu epj4h erwsnl f1hoqe f7jbjz fbnkwa fcjpmi fcsle9 fewslb fpqxv6 fy32b g24if3 gd5sbi gkz7j4 gvzqum hqaqxm hvmpln iec3id ijbr58 inhtm8 j1oecr jku5fz juu023 jyfvut k7pumy kaksx1 kbt7iq kg7yb8 kj47gn kn8t2h le0r8n litx3z lmlmcc lroc17 lwe0y7 mgp8d7 mhbtit n7z9hk nrvpog nvbpua nvxtw0 o2r8ym o5w53m oko4gy ovt624 oy9rem ozqo9h p0zz9m p1cz0n p772kf pcvhal pgr88w pke0x9 pvm75n pxbofz ql89ac qrrl5f qumq9k r22wow r63anb rde42h rgg72a rkr1um rqew1a rvrd1p rvuis0 ryg1bq s7wkwk scbs01 sf5zqy snn815 souzda sq5x17 stminm su12dk sve0v0 t1xqus t2lhid taz1kq tcsjwm tl0yui ttofqs u9cdhy ucaltm uiqz2l v9xsi1 vi81sd vn9lxa vvogjt w27nmn w4s291 wa0sv wekplj wfd2fy wg2r4h wl72ls x4buh2 xfxnu xk0fvf xrjfb1 xzq6x7 y038o3 yra1cy z98h3b zhafxa zqsqqw zwrgnf zy3m8d zz2rm8";
+function sgtInterviewIndexes(){
+  if(BANK_CLASS !== "ifc" || ownClass() !== "ifc") return [];
+  const want = new Set(SGT_SET_HASHES.split(" "));
+  const out = [];
+  for(let i = 0; i < KEYS.length; i++){ const k = KEYS[i] || ""; if(want.has(k.slice(k.lastIndexOf("|") + 1))) out.push(i); }
+  return out;
+}
+function buildSgtInterviewCard(){
+  if(!store || store.publicId !== SGT_OWNER_ID || cfg.mode === "review") return null;
+  const ids = sgtInterviewIndexes();
+  if(!ids.length) return null;
+  const box = document.createElement("div");
+  box.className = "sgt-card";
+  const h = document.createElement("p"); h.className = "sgt-title"; h.textContent = "Sgt interview";
+  const n = document.createElement("p"); n.className = "sgt-count";
+  n.textContent = ids.length + " questions from the Fire Code chapters most likely to be asked";
+  const disc = document.createElement("p"); disc.className = "sgt-disc";
+  disc.textContent = "Disclaimer: a personal study set picked from this app's questions. It is not the interview test, the real questions may differ, and it may not cover everything on it. Visible only on your account. No XP, badges or hundos.";
+  const go = document.createElement("button");
+  go.type = "button"; go.className = "next playbtn sgt-go";
+  go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
+  go.addEventListener("click", () => {
+    const pool = freshOrder(sgtInterviewIndexes());
+    if(!pool.length) return;
+    try{ cfg.units = []; cfg.source = "all"; }catch(e){}
+    beginRun(pool, "Sgt interview");
+  });
+  box.append(h, n, disc, go);
+  return box;
+}
+
 function showSetupBuild(){
   /* Arriving with no units picked (from the mode menu, which clears them)
      is a new test: defaults. Arriving WITH units picked (a screen that sets
@@ -83735,6 +83795,12 @@ function showSetupBuild(){
   modeNote.className = "info-note";
   modeNote.style.cssText = "margin:.6rem 0 1rem;";
   panel.appendChild(modeNote);
+
+  /* SGT INTERVIEW (384.164): a study set for the owner's account only - "ONLY for me THE USER MADDOG", "combine all the
+     chapters stuff into this one unit", "No badge or anything or hundo stuff", "Put a disclaimer on there", "put it at the
+     top". Fire Code only, drawn by publicId (public; no code involved), never shown to anyone else. A labelled run, so
+     runTrackable is false: no XP, hundo, badge or unit progress; the save slot and the retake of misses still work. */
+  try{ const sg = buildSgtInterviewCard(); if(sg) panel.appendChild(sg); }catch(e){}
 
 
   /* --- units --- */
@@ -85523,6 +85589,36 @@ function vroomCountMoves(){
   try{ if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return false; }catch(e){}
   return typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
 }
+/* (384.163) EACH NUMBER CENTRED BY ITS INK. Madison: "The countdown is cool but ensure each number is centered and looks good." A digit's ink
+   is not the middle of its box - each glyph's own side bearings and the font's ascent / descent put it off (measured: 7 sat 4.3px right
+   and 3.2px high, the big 3 6.2px right, 1 2.8px right, 2 1.2px low). Moving the text by a measured amount does not hold: the page and a
+   canvas can pick different faces from the same font list, so what was measured was not what was shown. So the number is DRAWN: a canvas
+   in the span's own weight, size, family and colour, drawn once, its ink found from its own pixels, and drawn again with that ink's
+   middle on the canvas's middle - the span (a flex box) centres the canvas in the ring. The number shown is the number measured. The
+   spoken number stays text (.vcd-live). Drawn once per number when the count is built; gone with the count. */
+function vcdPaint(span, txt){
+  try{
+    txt = String(txt == null ? span.textContent : txt);
+    const cs = getComputedStyle(span), fs = parseFloat(cs.fontSize) || 0;
+    if(!txt || !(fs > 0)) return;
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), S = Math.ceil(fs * 1.5), P = Math.round(S * dpr);
+    const cv = document.createElement("canvas"); cv.width = P; cv.height = P; cv.className = "vcd-cv";
+    cv.style.width = S + "px"; cv.style.height = S + "px";
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const font = cs.fontWeight + " " + (fs * dpr) + "px " + cs.fontFamily;
+    ctx.font = font; ctx.textBaseline = "alphabetic"; ctx.fillStyle = cs.color;
+    const x = (P - ctx.measureText(txt).width) / 2, y = P * .68;
+    ctx.fillText(txt, x, y);
+    const px = ctx.getImageData(0, 0, P, P).data;
+    let x0 = P, x1 = -1, y0 = P, y1 = -1;
+    for(let j = 0; j < P; j++) for(let i = 0; i < P; i++){ if(px[(j * P + i) * 4 + 3] > 40){ if(i < x0) x0 = i; if(i > x1) x1 = i; if(j < y0) y0 = j; if(j > y1) y1 = j; } }
+    if(x1 >= 0){
+      ctx.clearRect(0, 0, P, P);
+      ctx.fillText(txt, x + (P / 2 - (x0 + x1 + 1) / 2), y + (P / 2 - (y0 + y1 + 1) / 2));
+    }
+    span.textContent = ""; span.appendChild(cv);
+  }catch(e){}
+}
 function buildVroomCountdown(startAt){
   document.getElementById("vroom-reveal-overlay")?.remove();
   const mk = (tag, cls, id) => { const e = document.createElement(tag); if(cls) e.className = cls; if(id) e.id = id; return e; };
@@ -85578,12 +85674,13 @@ function buildVroomCountdown(startAt){
     still = mk("span", "vcd-n"); num.appendChild(still);
   }
   document.body.appendChild(overlay);
+  [...num.children].forEach(sp => vcdPaint(sp, sp.dataset.n));
   return {
     overlay,
     show(secs){
       if(secs === shown) return; shown = secs;
       live.textContent = String(secs);
-      if(still){ still.textContent = String(secs); still.classList.toggle("vcd-final", secs <= 3); }
+      if(still){ still.classList.toggle("vcd-final", secs <= 3); still.textContent = String(secs); vcdPaint(still, secs); }
     },
     /* at zero: the id goes at once (as the overlay itself used to), and the screen fades off the question already live under it */
     end(){
@@ -108745,6 +108842,21 @@ try{
   }).observe(stage, { childList: true });
 }catch(e){}
 
+/* (lobby audit) READY IS FOR SOMEBODY WHO IS LOOKING. A phone closed, reloaded (an update reloads it) or put away in the
+   lobby wrote nothing that landed, so its row stayed "Ready" on every other device until presence gave up on it
+   (PRESENCE_STALE_MS, two and a half minutes) - and the host's own Ready then started a match against nobody. Going hidden in
+   a lobby that is still waiting takes this device's ready back; coming back, the button says Ready up again. */
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "hidden") return;
+  try{
+    if(!vroomCode || !vroomMyKey || !vroomDb() || vroomTestStarted) return;
+    if(!document.querySelector("#stage > .screen-vroom-lobby")) return;
+    const d = vroomLastDoc && vroomLastDoc.code === vroomCode ? vroomLastDoc.data : null;
+    const me = d && d.participants && d.participants[vroomMyKey];
+    if(!d || d.status !== "waiting" || !me || !me.ready) return;
+    vroomDb().collection("vrooms").doc(vroomCode).update({ ["participants." + vroomMyKey + ".ready"]: false }).catch(() => {});
+  }catch(e){}
+});
 /* The banner the others get. Keyed on the timestamp this device last
    announced, so a re-render, a reconnect or a second listener cannot
    announce the same departure twice - and so somebody who joins later
@@ -109532,9 +109644,9 @@ function showVirtualRoomSetup(editRoom){
     liveText(sheetSummaryTime, !vroomGame
       ? asked + (asked === 1 ? " question" : " questions") + " \u00b7 no game picked yet"
       : vroomGame === "battle"
-      ? "Two teams \u00b7 " + Math.max(BATTLE_MIN_Q, asked) + " questions, 20s each"
+      ? "Two teams \u00b7 a side at zero loses \u00b7 10 min at most"   /* (384.163) how it ends, not a bank nobody reaches */
       : (vroomGame === "tug"
-      ? "About " + tugPaceMinutes(asked) + " min"
+      ? "Over when it pulls \u00b7 10 min at most"   /* (384.163) */
       : Math.round(RACE_QUESTION_MS / 1000) + "s a question") +
       " \u00b7 " + asked + (asked === 1 ? " question" : " questions"));
 
@@ -110705,7 +110817,17 @@ function attachInviteWatcher(){ fetchBoardForInvites(false); }
    or a room set to five questions run out. Now: no match is called on the rope (or a side's health) before this long after it started (a side with nobody
    left is still a forfeit), the bank is never under TUG_MIN_Q / BATTLE_MIN_Q questions (it cycles), and a side's health is deep enough that the fastest
    possible play cannot empty it sooner (BATTLE_HP). */
-const VROOM_MIN_MATCH_MS = 5 * 60 * 1000;
+const VROOM_MIN_MATCH_MS = 5 * 60 * 1000;   /* (384.163) no longer a floor on how soon a match can END - see VROOM_MAX_MATCH_MS */
+/* (384.163) IT'S OVER WHEN IT PULLS; NO MATCH RUNS PAST TEN MINUTES. Madison, after a real match: "Tug of rope problems, the match didn't
+   end the side got pulled ... You shouldn't need to go through the entire set of questions. It's over when it pulls." / Battle: "When you
+   are eliminated/team is eliminated, the match is over, you shouldn't be waiting on others ... The hp felt like wayyyyy too much. We did
+   like a 5-10 minute match and no one lost all their hp." / "Games matches should only last 5-10 minutes. No matter the game."
+   384 r5 held every call on the rope or a health bar until five minutes had run (VROOM_MIN_MATCH_MS): a rope pulled clear, or a side at
+   zero, carried on. Now the pull and the knock-out end a match the moment they happen, and the length is set by the game itself - the
+   win gap and the health sized so a match is decided in about five to ten minutes - with VROOM_MAX_MATCH_MS as the hard end: at ten
+   minutes whoever is ahead (more rope, more health) has won, level is a draw. */
+const VROOM_MAX_MATCH_MS = 10 * 60 * 1000;
+function vroomMaxMs(){ return window.__vroomFast ? 60 * 1000 : VROOM_MAX_MATCH_MS; }
 const TUG_MIN_Q = 50;
 /* (the checks that play a whole match in seconds set window.__vroomFast, as the Nova checks set novaAwayForce) */
 function vroomMinMs(){ return window.__vroomFast ? 0 : VROOM_MIN_MATCH_MS; }
@@ -110731,7 +110853,7 @@ const TUG_HOLD_SHARE = 0.6;
    the rope settles it: whoever is ahead at ten minutes has won.
    Eighty questions come in at about nine, under this, so the ceiling
    never touches the case it was written around. */
-const TUG_MAX_MS = 20 * 60 * 1000;
+const TUG_MAX_MS = 10 * 60 * 1000;   /* (384.163) was 20: the questions' pace fits the ten-minute end (VROOM_MAX_MATCH_MS) */
 function tugPace(count){
   const n = Math.max(1, Number(count) || 1);
   /* THE OPENING PACE IS THE MATCH LENGTH DIVIDED BY THE BANK - "based
@@ -110946,9 +111068,8 @@ function tugCheckOver(d){
   const forfeit = sideHere("a") !== sideHere("b") ? (sideHere("a") ? "a" : "b") : null;
   /* Plus the pause after every question (build 221), so a match that is
      still being played is never called on time. */
-  const timeUp = Date.now() >= (Number(d.startAt) || 0) + tugPace(count).total + count * (3000 + TUG_ARM_MS) + 15000;
-  /* nothing is called on the rope before the match has run VROOM_MIN_MATCH_MS (a forfeit still ends it) */
-  if(!forfeit && Date.now() < (Number(d.startAt) || 0) + vroomMinMs()) return;
+  /* (384.163) ten minutes from the start is the end, whatever the bank; and the rope pulled clear ends it at once (no floor) */
+  const timeUp = Date.now() >= (Number(d.startAt) || 0) + vroomMaxMs();
   if(Math.abs(pos) < gap && !allDone && !timeUp && !forfeit) return;
   const winner = forfeit && Math.abs(pos) < gap ? forfeit : (pos > 0 ? "a" : (pos < 0 ? "b" : null));
   vroomDb().collection("vrooms").doc(vroomCode).update({
@@ -111043,7 +111164,18 @@ function beginTugMatch(data){
     renderTugScreen(d);
     if(syncVroomHost(d)) tugCheckOver(d);
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  tugUnsub = trackVroomHandle(tugUnsub);
+  /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
+  clearTimeout(tugCapTimer);
+  tugCapTimer = setTimeout(function tugCap(){
+    if(!tugUnsub) return;
+    const d = tugLastData;
+    if(d && d.tug && !d.tug.over && syncVroomHost(d)) tugCheckOver(d);
+    if(d && d.tug && !d.tug.over) tugCapTimer = setTimeout(tugCap, 3000);
+  }, Math.max(0, tugStartAt + vroomMaxMs() - Date.now()) + 400);
 }
+let tugCapTimer = 0;
 
 /* A FIELD WRITE ON MY OWN KEY, never a whole-object set: two people
    finishing a question in the same second would otherwise overwrite
@@ -111135,7 +111267,15 @@ function buildTugRope(d){
   rope.className = "tug-rope";
   const knot = document.createElement("span");
   knot.className = "tug-knot";
-  field.append(lineThem, lineUs, centre, tugTeamEnd(d, v.mine, "tug-team-us"), rope, tugTeamEnd(d, v.theirs, "tug-team-them"), knot);
+  /* (384.163) "The tug of rope thing at the top, it doesn't look that great, make it look better." The ground gets each side's goal
+     zone past its line (.tug-zone), a lead meter that glows out from the centre to the knot in the colour of the side ahead
+     (.tug-lead-us / -them, scaled by tugPaintRope), and the knot a ribbon hanging from the rope (.tug-flag) */
+  const zoneUs = document.createElement("span"); zoneUs.className = "tug-zone tug-zone-us";
+  const zoneThem = document.createElement("span"); zoneThem.className = "tug-zone tug-zone-them";
+  const leadUs = document.createElement("span"); leadUs.className = "tug-lead tug-lead-us";
+  const leadThem = document.createElement("span"); leadThem.className = "tug-lead tug-lead-them";
+  const flag = document.createElement("span"); flag.className = "tug-flag"; knot.appendChild(flag);
+  field.append(zoneUs, zoneThem, leadUs, leadThem, lineThem, lineUs, centre, tugTeamEnd(d, v.mine, "tug-team-us"), rope, tugTeamEnd(d, v.theirs, "tug-team-them"), knot);
 
   const state = document.createElement("p");
   state.className = "tug-state";
@@ -111196,6 +111336,11 @@ function tugPaintRope(root, d){
     rope.classList.remove("is-level", "leads-us", "leads-them");
     rope.classList.add(v.lead === null ? "is-level" : "leads-" + v.lead);
   }
+  /* (384.163) the lead meter: from the centre to the knot, in the side ahead's colour (a scale of a fixed-width bar: compositor only) */
+  const lk = Math.min(1, Math.abs(v.pct - 50) / 27);
+  const lu = root.querySelector(".tug-lead-us"), lt = root.querySelector(".tug-lead-them");
+  if(lu) lu.style.transform = "scaleX(" + (v.pct < 50 ? lk : 0).toFixed(3) + ")";
+  if(lt) lt.style.transform = "scaleX(" + (v.pct > 50 ? lk : 0).toFixed(3) + ")";
   const field = root.querySelector(".tug-field");
   if(field){
     field.classList.remove("leads-us", "leads-them");
@@ -111688,11 +111833,14 @@ function showTugResult(d){
    Nothing ever writes a health number, so two hits landing in the same
    second cannot overwrite each other, and a device that joins late or
    reconnects draws exactly what everybody else is drawing. */
-const BATTLE_MIN_Q = 50;
+const BATTLE_MIN_Q = 90;   /* (384.163) was 50: at ~7s a question a fast player ran out before the ten-minute end and sat waiting */
 __bm("L111786");
 const BATTLE_Q_MS = 20000;
 const BATTLE_PAUSE_MS = 2000;
-const BATTLE_HP = 300;   /* (384 r5) was 100 a member: twenty right answers emptied a side, ~2.5 minutes at the fastest; now no play can empty it in under five (see VROOM_MIN_MATCH_MS) */
+/* (384.163) 140 a member (was 300, 384 r5; 100 before that). "We did like a 5-10 minute match and no one lost all their hp." Sized on a 1v1:
+   a right answer is 5 (7 on a streak), a question ~8s to answer + 2s, about 70% right, the other side's heals and shields taken off -
+   about 20 a minute: a strong player (85%) empties a side in ~5 minutes, an average one ~7, a weak one ~10, when the clock ends it. */
+const BATTLE_HP = 140;
 const BATTLE_HIT = 5;
 const BATTLE_STREAK_HIT = 7;
 const BATTLE_HEAL = 15;
@@ -111711,6 +111859,7 @@ const BATTLE_ABILITIES = {
 };
 
 let battleUnsub = null;
+let battleCapTimer = 0;
 let battlePool = [];
 let battleCount = 0;
 let battlePos = 0;
@@ -111851,8 +112000,8 @@ function battleCheckOver(d){
   const allDone = everyone.every(k => (Number((prog[k] || {}).pos) || 0) >= count || !here[k]);
   const sideHere = s => battleMembers(d, s).some(k => here[k]);
   const forfeit = sideHere("a") !== sideHere("b") ? (sideHere("a") ? "a" : "b") : null;
-  const timeUp = Date.now() >= (Number(d.startAt) || 0) + count * (BATTLE_Q_MS + BATTLE_PAUSE_MS + 1500) + 15000;
-  if(!forfeit && Date.now() < (Number(d.startAt) || 0) + vroomMinMs()) return;
+  /* (384.163) a side at zero ends it at once (no floor); ten minutes from the start is the end */
+  const timeUp = Date.now() >= (Number(d.startAt) || 0) + vroomMaxMs();
   if(!r.downed && !allDone && !timeUp && !forfeit) return;
   const winner = r.downed ? battleOther(r.downed)
     : forfeit ? forfeit
@@ -111973,6 +112122,16 @@ function beginBattleMatch(data){
     renderBattleScreen(d);
     if(syncVroomHost(d)) battleCheckOver(d);
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  battleUnsub = trackVroomHandle(battleUnsub);
+  /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
+  clearTimeout(battleCapTimer);
+  battleCapTimer = setTimeout(function battleCap(){
+    if(!battleUnsub) return;
+    const d = battleLastData;
+    if(d && d.battle && !d.battle.over && syncVroomHost(d)) battleCheckOver(d);
+    if(d && d.battle && !d.battle.over) battleCapTimer = setTimeout(battleCap, 3000);
+  }, Math.max(0, battleStartAt + vroomMaxMs() - Date.now()) + 400);
 }
 
 /* ---- WHAT HAPPENED, SAID OUT LOUD ----
@@ -113678,6 +113837,29 @@ function showVirtualRoomLobby(){
      rather than up beside vroomUnsubscribe. Each mount's listener
      closes over its own. */
   let shownShape = "";
+  /* (lobby audit) the summary's and the ready states' own signatures - see drawLobbyRoster */
+  let shownSummary = "";
+  let shownReady = "";
+  /* "Ready" / "Readying" (Nova, build 324) / "Not ready", on a row's badge - drawn here when a row is built, and in place by
+     paintLobbyReady when only somebody's ready changed */
+  function paintReadyBadge(badge, p){
+    const prepping = !p.ready && !!p.prep;
+    const cls = "vroom-ready-badge" + (p.ready ? " is-ready" : "") + (prepping ? " is-prep" : "");
+    if(badge.className !== cls) badge.className = cls;
+    const word = p.ready ? "Ready" : prepping ? "Readying" : "Not ready";
+    if(badge.textContent !== word) badge.textContent = word;
+  }
+  function paintLobbyReady(entries){
+    const byKey = {};
+    list.querySelectorAll(".vroom-row[data-key]").forEach(r => { byKey[r.dataset.key] = r; });
+    entries.forEach(([key, p]) => {
+      const row = byKey[key];
+      if(!row) return;
+      row.classList.toggle("is-ready", !!p.ready);
+      const badge = row.querySelector(".vroom-ready-badge");
+      if(badge) paintReadyBadge(badge, p);
+    });
+  }
   /* Both reset fresh every time this screen opens, not just once ever
      \u2014 otherwise a second lobby later in the same session (finish one
      Virtual Room test, then create or join another without a full
@@ -114022,10 +114204,10 @@ function showVirtualRoomLobby(){
     l2.textContent = noGame ? (vroomIsHost ? "Set both in Match settings." : "The host sets both in Match settings.")
       /* (384 review) the number the match actually runs - the line above says "9 questions" and this said "at least 50"; a
          small room's questions come round again (battleBuildPool), so it says so */
-      : isBattle ? "Two teams \u00b7 " + Math.max(BATTLE_MIN_Q, asked) + " questions, 20 seconds each"
-          + (asked > 0 && asked < BATTLE_MIN_Q ? " \u00b7 the " + asked + " repeat" : "")
-      : isTug ? "Two teams \u00b7 about " + tugPaceMinutes(asked) + " min, the clock tightens"
-      : Math.round(RACE_QUESTION_MS / 1000) + " seconds a question";
+      /* (384.163) each game says how it ends: the pull, the knock-out, and the ten-minute end every game has */
+      : isBattle ? "Two teams \u00b7 a side at zero loses \u00b7 10 minutes at most"
+      : isTug ? "Two teams \u00b7 over when the rope is pulled \u00b7 10 minutes at most"
+      : Math.round(RACE_QUESTION_MS / 1000) + " seconds a question \u00b7 10 minutes at most";
     testSummary.append(t, l1, l2);
     /* WHOSE ROOM IT IS (384): "Fire Code room" on everybody's card (an academy room seen from Fire Code says "Police Academy
        room"; the academy's own rooms read as they always did), and for a player from another class what counts for them */
@@ -114095,7 +114277,17 @@ function showVirtualRoomLobby(){
       /* the sliders mark and the words (build 325 - see the CSS) */
       setBtn.innerHTML = "<span class=\"vroom-bar-icon\" aria-hidden=\"true\">" + VROOM_BAR_ICONS.sliders + "</span><span>Match settings</span>";
       setBtn.disabled = !!running;
-      setBtn.addEventListener("click", () => showVirtualRoomSetup(data));
+      setBtn.addEventListener("click", () => {
+        /* (lobby audit) a host editing the match is not ready for it: left ready, the others readying up started the match
+           from under the open Match settings */
+        if(amReady && vroomDb() && vroomCode && vroomMyKey){
+          amReady = false; paintReady();
+          vroomDb().collection("vrooms").doc(vroomCode).update({
+            ["participants." + vroomMyKey + ".ready"]: false
+          }).catch(() => {});
+        }
+        showVirtualRoomSetup(data);
+      });
       hostBar.appendChild(setBtn);
 
       testSummary.appendChild(hostBar);
@@ -114114,7 +114306,11 @@ function showVirtualRoomLobby(){
      only redraws if something changed (the shape signature). Only the
      drawing runs from it - never the ready, start or host logic. */
   function drawLobbyRoster(data){
-    const entries = Object.entries(presentParticipants(data.participants || {}) || {});
+    /* (384.163, lobby audit) IN JOIN ORDER, on every phone: a map's keys are not an order (the server's copy and the first local
+       frame could list them differently - rows that swap places as the room settles, and two phones showing different orders).
+       Join order is what the race line, the teams and the colours already go by. */
+    const entries = Object.entries(presentParticipants(data.participants || {}) || {})
+      .sort(([ka, a], [kb, b]) => ((Number(a && a.joinedAt) || 0) - (Number(b && b.joinedAt) || 0)) || (ka < kb ? -1 : ka > kb ? 1 : 0));
     /* somebody new in the room (leaving is announceVroomLeave's) */
     const sndKeys = entries.map(([k]) => k);
     if(sndLobbyKeys && sndKeys.some(k => k !== vroomMyKey && sndLobbyKeys.indexOf(k) < 0)) playSound("vr.join");
@@ -114139,7 +114335,16 @@ function showVirtualRoomLobby(){
        button, the auto-start gate, the start branch - still runs on
        every snapshot, because those are cheap and some of them are
        what make the room start at all. */
-    const shape = entries.map(([key, p]) => [key, p.name, p.ready ? 1 : p.prep ? "p" : 0,
+    /* (lobby audit) THREE SIGNATURES, NOT ONE. A single one covered the summary, the rows AND everybody's ready state, so one
+       person tapping Ready rebuilt the whole screen on every device: the summary (and the host's Match settings button) and
+       every row (banner, avatar, flip-book) were destroyed and made again. A finger already down on Match settings or on a
+       row lost its tap (the element under it was gone before the click), and every avatar's animation restarted. Ready is
+       painted in place now (paintLobbyReady); the rows are rebuilt only when who is in them or how they look changes, and
+       the summary only when the match does. */
+    const readySig = entries.map(([key, p]) => key + ":" + (p.ready ? 1 : p.prep ? "p" : 0)).join("|");
+    const summarySig = (data.units || []).join(",") + "|" + JSON.stringify(roomVersionsOf(data)) + "|" + (data.timeLimit || 0)
+      + "|" + (data.count || 0) + "|" + (data.game || "") + "|" + (vroomIsHost ? "h" : "") + "|" + (data.status || "") + "|" + (roomClassOf(data) || "");
+    const shape = entries.map(([key, p]) => [key, p.name,
       p.level || 0, p.badges || 0, faceCharFor(p, key, ROOM_FACE) + "@" + faceFor(p, key, ROOM_FACE).art, p.banner || ""].join("~")).join("|")
       + "||" + (data.units || []).join(",") + "|" + JSON.stringify(roomVersionsOf(data)) + "|" + (data.timeLimit || 0)
       /* `count`, the field Match settings writes. This read
@@ -114150,10 +114355,18 @@ function showVirtualRoomLobby(){
       + "|" + (vroomIsHost ? "h" : "");
     /* (384 pin) and each member's pinned badge: a pin or an unpin redraws the roster */
     const shapePb = shape + "|pb:" + entries.map(([key, p]) => vroomPinFor(p, key, roomClassOf(data))).join(",");
+    if(summarySig !== shownSummary){
+      shownSummary = summarySig;
+      renderTestSummary(data);
+    }
+    if(shapePb === shownShape && readySig !== shownReady){
+      shownReady = readySig;
+      paintLobbyReady(entries);
+    }
     if(shapePb !== shownShape){
       shownShape = shapePb;
+      shownReady = readySig;
       if(arrive) setTimeout(arrive, 0);
-      renderTestSummary(data);
       list.replaceChildren();
       /* A FULL ROOM IS DRAWN SMALLER (build 313). Every person had a row
          88px tall, so with twenty in the room Ready up sat almost two
@@ -114163,6 +114376,7 @@ function showVirtualRoomLobby(){
       entries.forEach(([key, p]) => {
       const row = document.createElement("div");
       row.className = "lb-row vroom-row" + (p.ready ? " is-ready" : "");
+      row.dataset.key = key;
       /* THEIR BANNER, behind their row - "shown in the lobby person
          box". Read off the room document, so an id this build does not
          know simply draws nothing. */
@@ -114246,9 +114460,7 @@ function showVirtualRoomLobby(){
       const badge = document.createElement("span");
       /* "GETTING READY" (build 324): "When he joins make him delay the
          ready up." His few seconds are said on his row on every device. */
-      const prepping = !p.ready && !!p.prep;
-      badge.className = "vroom-ready-badge" + (p.ready ? " is-ready" : "") + (prepping ? " is-prep" : "");
-      badge.textContent = p.ready ? "Ready" : prepping ? "Readying" : "Not ready";
+      paintReadyBadge(badge, p);
       if(isNovaVrEntry(key, p)) row.classList.add("is-nova");
       /* ---- AND TAPPING ONE OPENS THE SAME CARD ----
          "If you click their profile while in a lobby, or after a test
@@ -114308,7 +114520,11 @@ function showVirtualRoomLobby(){
       });
       return;
     }
-    vroomUnsubscribe = onSnapshotResilient(vroomDb().collection("vrooms").doc(vroomCode), docSnap => {
+    /* (lobby audit) TRACKED, so coming back to the app wakes it (trackVroomHandle / vroomLiveHandles). Only the room's chat
+       was: a lobby left on screen through a lock or an app switch kept a listener iOS had frozen, which never errors, so the
+       backoff never ran - nobody else's ready, join or leave arrived again, and a host's phone in that state never saw
+       "everyone is ready", which is the one thing that starts the match. */
+    vroomUnsubscribe = trackVroomHandle(onSnapshotResilient(vroomDb().collection("vrooms").doc(vroomCode), docSnap => {
       if(!docSnap.exists) return;
       droppedToastShown = false;
       const data = docSnap.data();
@@ -114337,6 +114553,8 @@ function showVirtualRoomLobby(){
          in the middle of a race must never remove a real player from
          the arithmetic. */
       const { entries, readyN, totalN } = drawLobbyRoster(data);
+      /* (lobby audit) the snapshot before this one, for "did the match change under a ready" below */
+      const prevDoc = (vroomLastDoc && vroomLastDoc.code === vroomCode) ? vroomLastDoc.data : null;
       vroomLastDoc = { code: vroomCode, data: data };
       /* Keeps this device's own button/label in sync with what's
          actually stored (e.g. after a page reload, or if this same
@@ -114347,6 +114565,18 @@ function showVirtualRoomLobby(){
       if(myData){
         amReady = !!myData.ready;
         paintReady();
+      }
+      /* (lobby audit) A READY IS FOR THE MATCH YOU SAW. Somebody who readied up for a Race stayed ready when the host made it a
+         Battle (or other units, or another count), so the host's own Ready started a match they had never agreed to. A change
+         to what the match is takes this device's ready back, by its owner, as every other un-ready is written. */
+      const matchSig = d => [(d.units || []).join(","), JSON.stringify(roomVersionsOf(d)), Number(d.count) || 0, d.game || ""].join("|");
+      if(myData && amReady && prevDoc && prevDoc.status === "waiting" && data.status === "waiting"
+         && matchSig(prevDoc) !== matchSig(data) && vroomDb() && vroomCode && vroomMyKey){
+        amReady = false; paintReady();
+        vroomDb().collection("vrooms").doc(vroomCode).update({
+          ["participants." + vroomMyKey + ".ready"]: false
+        }).catch(() => {});
+        showToast("Match settings changed. Ready up again.");
       }
       readyCount.textContent = readyN + " of " + totalN + " ready";
       readyInfo.set(readyCount.textContent, data.game ? (VROOM_GAME_NAME[data.game] || "Race") : "No game yet");
@@ -114535,7 +114765,7 @@ function showVirtualRoomLobby(){
       }
     }, { onError: () => {
       if(!droppedToastShown){ droppedToastShown = true; showToast("Live updates paused \u2014 reconnecting\u2026"); }
-    } });
+    } }));
   }
   attachLobbyListener();
 }
@@ -114634,6 +114864,7 @@ function showVroomReadyFlourish(onDone){
   setTimeout(() => { overlay.remove(); onDone(); }, VROOM_FLOURISH_MS);
 }
 
+let raceCapTimer = 0;
 function beginVirtualRoomTest(units, timeLimit, startAt, count, versions){
   vroomTestStarted = false;
   inVirtualRoom = true;
@@ -114655,6 +114886,18 @@ function beginVirtualRoomTest(units, timeLimit, startAt, count, versions){
      a race at 100% marked it aced. */
   raceTimedNext = true;
   beginRun(pool, null, null);
+  /* (384.163) A RACE ENDS AT TEN MINUTES TOO. "Games matches should only last 5-10 minutes. No matter the game." A race had no end but
+     the last racer's last question (45 seconds a question: a long bank ran half an hour). At VROOM_MAX_MATCH_MS from the room's shared
+     start, a racer still on a question ends there the way a timed test does (onTimeUp: the questions answered are what is scored, and
+     the room ranks by the XP they earned) - the same instant on every phone. */
+  clearTimeout(raceCapTimer);
+  if(startAt){
+    raceCapTimer = setTimeout(function raceCap(){
+      if(!inVirtualRoom || !testInProgress || !Array.isArray(order)) return;
+      if(Date.now() < startAt + vroomMaxMs()){ raceCapTimer = setTimeout(raceCap, Math.max(200, startAt + vroomMaxMs() - Date.now())); return; }
+      if(pos < order.length){ try{ onTimeUp(); }catch(e){} }
+    }, Math.max(0, startAt + vroomMaxMs() - Date.now()));
+  }
   /* Progress pushed the instant it actually changes now too (see
      advance()'s own pushVirtualRoomProgress() call) \u2014 this interval is
      just the safety-net backup for anything that isn't a plain
@@ -116203,6 +116446,8 @@ function startVroomRaceListener(){
       raceMarkersEl.appendChild(marker);
     });
   });
+  /* (384.163, lobby audit) woken when the app comes back (trackVroomHandle): iOS freezes a listener through a lock or an app switch without an error, so the match would stop moving on this phone */
+  vroomRaceUnsubscribe = trackVroomHandle(vroomRaceUnsubscribe);
 }
 function stopVroomRaceListener(){
   if(vroomRaceUnsubscribe){ vroomRaceUnsubscribe(); vroomRaceUnsubscribe = null; }
@@ -125204,7 +125449,12 @@ function buildRankRewardTiles(key, taps){
   BANNERS.filter(b => b.rank === key && !b.retired).slice(0, 1).forEach(b => {
     const th = document.createElement("span");
     th.className = "pf-rw-banner";
-    afterFirstPaint(() => { try{ th.appendChild(buildBannerArt(b.id)); }catch(e){} });
+    /* (384.162) NEVER AN EMPTY TILE. Madison's recording of Profile ("Pages and things aren't loading perfectly"): the Banner tile came in
+       empty and its art arrived a beat later - the art is 10-17ms to build (40-70ms at 4x), so it waits in afterFirstPaint's queue, out of
+       the tap. The tile now has the banner's own two colours from its first frame (free: bannerTintOf), and the art fades in over them. */
+    try{ const tn = bannerTintOf(b.id); if(tn && tn[0]) th.style.background = "linear-gradient(135deg, " + tn[0] + ", " + (tn[1] || tn[0]) + ")"; }catch(e){}
+    afterFirstPaint(() => { try{ const art = buildBannerArt(b.id); th.appendChild(art);
+      if(!ringMotionOff()) art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); }catch(e){} });
     tile(th, "Banner", "is-banner", () => bannerDetail(b.id));
   });
   return row;

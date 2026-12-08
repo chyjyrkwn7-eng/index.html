@@ -45024,3 +45024,133 @@ Madison, a screenshot of a 145-question Fire Code drill on his phone (live 384.1
 immediately". 384.157's review pass (".meter:has(> .tick:nth-child(41))") laid the ticks of any run over 40 edge to edge in one flat 6px
 bar - no blocks, no gaps. Removed: every question has its own block again, wrapping into rows as on 384.156. Shipped on his word alone.
 Do not bring a long-run bar back without asking him.
+
+## 384.163 (in progress) - the Nov 29 recording, re-read on the live build
+Madison's recording (11-29, live 384.153): "Do you see how bad the loading times are? Pages and things aren't loading perfectly ...
+opening all the tabs is laggy ... Bottom tab was lagging a good bit". Read frame by frame against 384.162:
+- THE TAB BAR: check-b384-tabbutter ALL PASS on 384.162 (every device; ~18ms of main thread a tab change at 1x-eq, worst task 53-87ms).
+- PROFILE'S RANK LADDER stepped in dot by dot (.pfr-anim .pfr-ld-node, staggered) as it scrolled into view: gone since 384.154 (pfrArm marks
+  every row .is-still and returns before arming).
+- THE LEADERBOARD's blank screens were the back-to-top glide through every row: fixed in 384.157 (jump to a screen from the top, then glide).
+  A fast flick in Chromium shows no undrawn row at any wake margin (240px, 100%, 200%); a larger margin costs idle frames (48 -> 72ms at 4x,
+  more rows' characters animating), so the 240px stays.
+- THE BANNER TILE on Profile's next-rank card came in empty, its art a beat later (buildBannerArt is 10-17ms, 40-70ms at 4x, so it waits in
+  afterFirstPaint). Now the tile has the banner's two colours from its first frame (bannerTintOf, as a gradient) and the art fades in over
+  them (220ms, opacity only; none with Reduce motion).
+
+## 384.163 - the Virtual Room after a real match (Madison, Dec 8)
+Madison, after playing with classmates: "Tug of rope problems, the match didn't end the side got pulled. Fix that. You shouldn't need to
+go through the entire set of questions. It's over when it pulls." / "The battle game. When you are eliminated/team is eliminated, the match
+is over, you shouldn't be waiting on others there either. It's just over. The hp felt like wayyyyy too much. We did like a 5-10 minute match
+and no one lost all their hp." / "The countdown is cool but ensure each number is centered and looks good. Games matches should only last
+5-10 minutes. No matter the game." / "The tug of rope thing at the top, it doesn't look that great" / "The app needs to be smoother on the
+main menu when coming back." / "duplicate chats ... two boxes stacked" / "The lobbies need to be better ... flawlessly ... It's not like a
+video game right now".
+1. IT'S OVER WHEN IT PULLS. 384 r5's VROOM_MIN_MATCH_MS (nothing called on the rope or a health bar before five minutes) is no longer a
+   floor on ending: tugCheckOver / battleCheckOver end the match the moment the rope is past the win gap or a side's health is at zero.
+   VROOM_MAX_MATCH_MS = 10 min (vroomMaxMs(); 60s under __vroomFast) is the hard end for every game: at ten minutes whoever is ahead
+   (more rope, more health) wins, level is a draw. TUG_MAX_MS 20 -> 10 min. A host-side timer (tugCapTimer / battleCapTimer) calls the
+   end at ten minutes even if no snapshot arrives then (the checks used to run only on a snapshot).
+   Tug sizing (unchanged gap, tugWinGap: a fifth of the bank, 3-12): a clearly stronger side (85% vs 50%) pulls it in ~6 min; level sides
+   go to the ten-minute end; one side answering everything fast against nobody, ~2 min.
+2. BATTLE: BATTLE_HP 300 -> 140 a member (a 1v1 at ~70% right does ~20 a minute once heals/shields are taken off: a strong player empties
+   a side in ~5 min, an average one ~7, a weak one ~10). BATTLE_MIN_Q 50 -> 90 (a fast player ran out of questions before the end and sat
+   on the wait screen). A side at zero ends it for everybody at once (the five-minute floor had kept a downed side waiting).
+3. THE RACE ENDS AT TEN MINUTES TOO: beginVirtualRoomTest arms raceCapTimer; at VROOM_MAX_MATCH_MS from the room's shared start a racer
+   still on a question ends there the way a timed test does (onTimeUp: the answered questions are scored; the room ranks by XP).
+   The lobby lines say how each game ends ("over when the rope is pulled · 10 minutes at most", "a side at zero loses · 10 minutes at
+   most", "45 seconds a question · 10 minutes at most").
+4. THE TUG FIELD (look): goal zones past each win line (.tug-zone, striped in the side's colour), the win lines glowing, a lead meter
+   from the centre to the knot in the leader's colour (.tug-lead-us/-them, scaleX - compositor only), the rope a rounded cord with light
+   and shade (not 384 r5's tan hatched rope he disliked), the knot a tie with a ribbon (.tug-flag) in the leader's colour leaning toward
+   them, larger faces on lit plates, the side names in caps. tools/shoot-tug.py for pictures.
+5. THE COUNTDOWN'S NUMBERS ARE DRAWN CENTRED BY THEIR INK (vcdPaint): each number is a canvas in the span's own weight, size, family
+   and colour, drawn once, its ink found from its own pixels, drawn again with the ink's middle on the canvas's middle (the span centres
+   the canvas). Text metrics and a measured `translate` did NOT hold: the page and a canvas picked different faces from the same font list
+   here. Measured at 3x before: 10 sat 2.7px right, 1 1.8px, 2 1.2px right and 1px high; after: all within 0.17px. Tabular figures off
+   for the count (one number at a time). tools/check-b384-vcdcentre.py; --against 19b29c1 FAILS. (A first probe was spoiled by a What's
+   New card over the count: the gate hides everything but the count.)
+6. CHAT: ONE MESSAGE, ONE BANNER. With the dock shut the chat last open keeps its listener and announces a new message itself
+   (announceChatMessage); the inbox ping for the same message was previewed too (previewNewPings -> showChatPreview, .is-ping) and parked
+   under it: two boxes. previewNewPings skips the chat whose panel is mounted (code === chatRoomCode && chatPanelCleanup) - the rule
+   chatUnreadByTab already counted by. tools/check-b384-chatdup.py (two tabs): ALL PASS; FAILS on 384.162 (two banners).
+7. THE LOBBY (an audit with two tabs on check-vroom's fake Firestore, 60ms and 600ms; scripts were scratch, not kept). Worked already: create,
+   join by code, ready both ways, auto-start, leave/rejoin, the host leaving (the guest promoted, with Invite / Open / Match settings),
+   "Match in progress" for a late joiner, one write for a double Ready. Fixed:
+   - ONE READY REBUILT THE WHOLE LOBBY ON EVERY PHONE: the roster's signature carried everybody's ready flag, so a toggle remade the
+     summary (and the host's Match settings button) and every row (banner, avatar, flip-book): a finger already down on Match settings
+     or a row lost its tap, every avatar restarted. Now three signatures: the summary's (units, versions, limit, count, game, host,
+     status, class), the rows' (who and how they look), and ready (painted in place: paintLobbyReady / paintReadyBadge on rows with
+     data-key).
+   - A PHONE PUT AWAY STAYED READY until presence gave up (2.5 min) and the host's Ready started a match against nobody: going hidden in
+     a waiting lobby takes this device's ready back (a write in a page being unloaded may still not land: helps less on a reload).
+   - THE HOST CHANGED THE MATCH UNDER A READY GUEST (Race -> Battle) and the guest stayed ready: a change to units, versions, count or
+     game takes each device's own ready back ("Match settings changed. Ready up again."); opening Match settings un-readies the host
+     (left ready, the others readying up started the match from under the open settings).
+   - A DOUBLE TAP ON A BACK LINK went on through the next screen's back link (same place): buildBackLink ignores a tap in a link's first
+     300ms.
+   - THE LOBBY'S LISTENER (and Tug's, Battle's and the race line's) is tracked (trackVroomHandle) so coming back to the app wakes it -
+     only the room chat was; iOS freezes a listener silently through a lock (not confirmable in Chromium).
+   - THE ROSTER IN JOIN ORDER on every phone (a map's keys are not an order).
+   Cosmetic, not fixed: Ready shows disabled for one snapshot on entry; a late joiner sees "Ready up" a beat before "Match in progress";
+   "1 of 3 ready" during a match. The fake Firestore can lose concurrent writes from two tabs at 600ms (a harness flake, both builds).
+8. HOME "WHEN COMING BACK": traced at 4x, a tap back to Home is one 230-330ms task, its largest piece syncLoopClock's getAnimations (a
+   forced style pass ~50ms + layout ~80ms of the new Home). Moving that read to the next frame's start was tried and measured WORSE
+   (first frame 359 -> 461ms median, long tasks 255 -> 423ms) and reverted: 384.152's order (sky first, one pass) stands. Asked Madison
+   which "coming back" he means (from a match, a tab, or reopening the app).
+
+## 384.164 - Sgt interview set (owner only)
+
+Madison, Dec 8: "make me new a test called Sgt interview ONLY for me THE USER MADDOG ... combine all the chapters stuff into this
+one unit ... No badge or anything or hundo stuff ... Put a disclaimer on there ... put it at the top", then "the questions from the
+finder for just what the chapters are would be a good add", and "When it's done, put it live with the other stuff" (shipped with 384.163).
+His interview test is 25 multiple-choice questions in 30 minutes over the IFC; he expects stairways and MAQ questions and no
+occupant-load maths.
+
+- `buildSgtInterviewCard()` (above `showSetupBuild`) draws a card at the top of the units screen, above the level tabs and the list,
+  only when `store.publicId === SGT_OWNER_ID` ("xph5b57jbp5a", his public id - public, no code), the bank is the Fire Code's and the
+  mode is not Review. Title, count, a disclaimer, and a Start button.
+- `SGT_SET_HASHES`: 281 questions (first cut was 982; he asked to narrow it: "I only have about 5-6 hours to study ... We need the
+  most likely questions" - so a few per section, the most-asked sections, repeats once, permit-list items and the rarer Finder
+  chapters out), each the last part of its key (unique in the Fire Code bank; a reworded question keeps its key via
+  keyText, so the set holds). Chapters 1, 3, 4, 5, 6, 9, 10, 50, 57 whole; Chapter 2 terms on egress, protection systems, hazmat,
+  permits and the like; stair / MAQ / control area / fire watch / fire lane / access road / key box / standpipe / FDC questions from
+  11, 33, 80 and Appendices C and D; the Finder's chapter-level questions (94 of 138 - which chapter covers what, chapter and
+  appendix titles; the section-number ones left out). Occupant-load calculations (14) and the material-specific hazmat chapters
+  51-67 left out.
+- Start runs `beginRun(freshOrder(set), "Sgt interview")` in the mode chosen (Drill shows answers, Exam does not). A labelled run is
+  not `runTrackable`: no XP, hundo, badge or unit progress. The save slot (resume) and retaking the misses still work.
+- Gate: `tools/check-b384-sgt.py` (fails on 384.163: no card).
+- To remove it later: delete the card call in showSetupBuild, the two functions and the two constants, and the `.sgt-card` CSS.
+
+384.164, final set: then "We need our best. If you had a Sgt test on this tomorrow at 9am and you studied for it in a single test,
+I want that." The keyword cut was replaced by a hand pick, question by question, across Chapters 1-11, 31, 33, 35, 50, 57,
+Appendices B and D and the Finder: 396 questions (47 of them quick "which chapter" ones). The picks are listed by bank index in the
+session scratchpad, not the repo; the app holds the hashes. Gate (2) allows 150-450.
+
+384.164, revised again (Dec 8): "Don't do the fines ... Dont do definitions either ... operational requirement thresholds in a
+table ... Include all those ... Include some of questions from the amendments from the chapters but the best ones ... The MAQ from
+chapter 50." Now 481: Chapter 2 out, the six fine / penalty questions out, all 91 Chapter 1 105.5 operational permit questions in,
+every control area / MAQ question from 50 and 57 in, and 27 of the best Harris County amendment questions from Chapters 3-11
+(generators, mobile food, battery charging, EV chargers, riser rooms, Harris County sprinkler and alarm add-ons, existing A-2 with
+alcohol). The bank has no question on Table 5003.1.1's quantities themselves (e.g. gallons of Class IB per control area); reported to
+Madison, not written (questions are word for word the study guides). Gate (2b): no Chapter 2, no fines; fails on 21f44c4.
+
+384.164, final cut (Dec 8): "That's a lot of questions don't you think. We need our best. I want to pass this test." 241: Chapter 1
+65 (17 core admin + 48 of the 105.5 operational permit thresholds - the everyday ones: tents, assembly, special events, mobile food,
+candles, K-12, day care, LP-gas, Class I/II liquids, compressed gases, high-piled, pallets, batteries, hot work, private hydrants,
+tires; the organic peroxide / unstable / water-reactive class tables and the like left out), 9 and 10 at 30 each, 5 at 22, 3 at 18,
+4 at 12, 50/57 control areas and MAQ 15, 6/7/8 14, 11/31/33/35/App D 15, Finder 20. Gate (2) allows 150-300.
+
+384.164, sized (Dec 8): "241 is too few. Maybe 300?" 310: the 241 plus 69 of the next most likely (Ch 9 +10 - 13R up to 4
+stories, waterflow alarm, standpipe R-3 exemption, smoke alarm 20 ft from cooking, FDC clearance, Class K; Ch 10 +10 - lighting
+levels, door landings, riser variation, corridor widths, stair ID signs, panic hardware; Ch 1 +8 - open burning approvals, battery
+equipment 300 Wh, cryogenic oxygen, scrap tires, construction permits for gates / EV chargers / fire alarms; Ch 3 +6, Ch 5 +6,
+Ch 4 +4, Ch 50/57 +6, 11/31/33/35/App D +7, Harris County amendment add-ons +5, Finder +4, Ch 6-8 +3). Gate (2) allows 150-350.
+
+384.164, for the job (Dec 8): "this position is for the Operational permit Sgt", then "Permits won't be the only thing, it's gonna
+be everything" and "Go ahead and push when done". 408: every Chapter 1 operational permit question (gate 2c: all 79 that say
+"operational permit", and all 91 of 105.5), the permit rules around them (applications, time limits, extensions, re-inspection fees,
+final inspection, impairment notice, records), the permitted operations - fireworks stands and displays (56, 15), tents (31, 12),
+LP-gas (61, 10), hot work (35, 9), fuel dispensing (23, 9), high-piled storage (32, 8), mobile food - and the rest of the code kept
+(9 and 10 at 37 each, 5 at 26, 3 at 27, 4 at 16, 50 at 15). Merged to main with 384.163 on his go.
