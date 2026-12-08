@@ -45141,3 +45141,9 @@ Madison, not written (questions are word for word the study guides). Gate (2b): 
 candles, K-12, day care, LP-gas, Class I/II liquids, compressed gases, high-piled, pallets, batteries, hot work, private hydrants,
 tires; the organic peroxide / unstable / water-reactive class tables and the like left out), 9 and 10 at 30 each, 5 at 22, 3 at 18,
 4 at 12, 50/57 control areas and MAQ 15, 6/7/8 14, 11/31/33/35/App D 15, Finder 20. Gate (2) allows 150-300.
+
+384.164, sized (Dec 8): "241 is too few. Maybe 300?" 310: the 241 plus 69 of the next most likely (Ch 9 +10 - 13R up to 4
+stories, waterflow alarm, standpipe R-3 exemption, smoke alarm 20 ft from cooking, FDC clearance, Class K; Ch 10 +10 - lighting
+levels, door landings, riser variation, corridor widths, stair ID signs, panic hardware; Ch 1 +8 - open burning approvals, battery
+equipment 300 Wh, cryogenic oxygen, scrap tires, construction permits for gates / EV chargers / fire alarms; Ch 3 +6, Ch 5 +6,
+Ch 4 +4, Ch 50/57 +6, 11/31/33/35/App D +7, Harris County amendment add-ons +5, Finder +4, Ch 6-8 +3). Gate (2) allows 150-350.
