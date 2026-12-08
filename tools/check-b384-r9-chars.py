@@ -73,11 +73,11 @@ INIT_IFC = ("try{localStorage.setItem('class26e.freshstart','1');localStorage.se
 INIT_ACA = ("try{localStorage.setItem('class26e.freshstart','1');localStorage.setItem('class26e.frame.ok','go-live-1');localStorage.setItem('class26e.intro.seen','9');"
             "localStorage.setItem('class26e.drill.v1',%s);}catch(e){}") % S
 
-KEPT = ["ghost", "grizzly", "alien", "clown", "marksman", "astronaut", "hive", "hacker"]   # (round 14b: the Dispatcher is the man again - "Nvm don't make dispatch a women"; M)
+KEPT = ["ghost", "grizzly", "alien", "clown", "marksman", "astronaut", "hive"]   # (384.161: the hacker is Ten-Four now - "Replace the exit sign and dispatch with the two new ones you made, signal, and ten four"; M)
 RANKS = ["forge", "lunar", "solar", "tempest", "frost", "oracle", "inferno"]
 PICKED = ["detective", "masked", "poseidon", "valkyrie", "timekeeper", "ronin", "voidwalker", "umbra", "singularity", "genesis", "zenith", "hacker"]
-NAMES = {"detective": "Inspector", "masked": "Smoke Diver", "poseidon": "Chief", "valkyrie": "Undercover", "timekeeper": "Exit", "ronin": "Drone Pilot",
-         "voidwalker": "Nebula", "umbra": "Quasar", "singularity": "Whiteout", "genesis": "Comet", "zenith": "Star Ranger", "hacker": "Dispatcher"}
+NAMES = {"detective": "Inspector", "masked": "Smoke Diver", "poseidon": "Chief", "valkyrie": "Undercover", "timekeeper": "Signal", "ronin": "Drone Pilot",
+         "voidwalker": "Nebula", "umbra": "Quasar", "singularity": "Whiteout", "genesis": "Comet", "zenith": "Star Ranger", "hacker": "Ten-Four"}
 
 SNAP = r"""(detail) => {
   document.getElementById('splashscreen')?.remove();
@@ -285,14 +285,11 @@ u = D["valkyrie"]
 fed = [h for h in u["hats"] if h["kind"] == "fedora"]
 chk("G. Undercover is the Plainclothes detective: a charcoal fedora (%s), the tan trench coat (%s), a white shirt and dark tie, the notebook (%s), eyes of his own (%s whites)" % (fed and fed[0]["fill"], u["shirt"], "#F6F2E2" in u["fills"], u["eyeWhites"]),
     u["kind"] == "fcopt_plain" and len(fed) == 1 and hsl(fed[0]["fill"])[2] < .3 and 25 <= hsl(u["shirt"])[0] <= 45 and "#F2F2EE" in u["fills"] and "#F6F2E2" in u["fills"] and u["eyeWhites"] == 2 and "#E2BC5E" not in u["strokes"], u)
-# H (round 16b: "I like the before option of the exit sign" / "Ensure the word exit is centered..") the shipped Exit is round 15's sheet drawing,
-# the same drawing but for the lettering's position, and the word EXIT sits centred in its lit plate
-f = D["timekeeper"]; X = IFC.get("exit") or {}
-chk("H. the timekeeper is the Exit as the round-15 sheet drew it (kind %s): its drawing, bar the letters' centring move and the special's glow, is 7be2f35's option 3 without its two chains (%s / %s)" % (f["kind"], X.get("h"), PREV.get("exitSheet")),
-    f["kind"] == "fcopt_exit" and X.get("shipped") == "fcopt_exit" and X.get("h") == PREV.get("exitSheet"), X)
-mm = X.get("m") or {}
-chk("H. ...and the word EXIT is centred in its plate at 150px: %.2fpx left of the ink, %.2fpx right (within 1px), %.2f / %.2f above and below (within 1px)" % (mm.get("left", -9), mm.get("right", 9), mm.get("top", -9), mm.get("bottom", 9)),
-    mm and abs(mm["left"] - mm["right"]) <= 1 and abs(mm["top"] - mm["bottom"]) <= 1, mm)
+# H (384.161: "Replace the exit sign and dispatch with the two new ones you made, signal, and ten four") - the timekeeper is Signal, round 17's
+# hologram (fcsignal): its own kind, no hat, and the solid night-blue under its hologram shoulders (a cameo's arms are not seen through the light)
+f = D["timekeeper"]
+chk("H. the timekeeper is Signal (kind %s): the hologram head, no hat, the night-blue under its shoulders (%s)" % (f["kind"], "#06142A" in f["fills"]),
+    f["kind"] == "fcsignal" and not f["hats"] and "#06142A" in f["fills"], f)
 # I
 w = D["singularity"]
 chk("I. the Whiteout: a parka hood (%s) with its fur, two lit eyes behind goggles (lit %s, %s shapes), no mouth (%s), the white flare, wind and snow (%s)" % ([h["kind"] for h in w["hats"]], w["eyesLit"], w["eyes"], w["mouth"], [g for g in w["groups"] if "wind" in g or "snow" in g]),
@@ -301,10 +298,10 @@ b = D["genesis"]
 # (round 16) the Comet, shipped and finished: a faceted ice head, a glare of cyan slits, the tail in layers, the core flare its nucleus at the heart
 chk("I. Comet: an ice head cut in planes (%s facets), two lit cyan slits (lit %s), a hard mouth (%s), its tail (%s), the core flare at its heart with the ice cracked round it (%s)" % (b["facets"], b["eyesLit"], b["mouth"], "cx-fx cx-fx-tail" in b["groups"], b["flare"]),
     b["kind"] == "fccomet" and b["facets"] >= 5 and b["eyesLit"] and b["mouth"] >= 1 and "cx-fx cx-fx-tail" in b["groups"] and not b["hats"] and b["flare"] and b["flare"][1] > 30 and "#5CE8FF" in b["fills"] and "#FF6AB4" in b["strokes"], b)
-# M (round 14 asked for a woman Dispatcher; round 14b: "Nvm don't make dispatch a women") - the Dispatcher is the man again, fcdispatch3
+# M (384.161) - the hacker is Ten-Four, round 17's radio come to life (fctenfour): its own kind, no hat, no curls, its red-tipped antenna light
 h = D["hacker"]
-chk("M. the Dispatcher is the man again (fcdispatch3: no curls, no hoops; %s, curls %s)" % (h["kind"], h["curls"]),
-    h["kind"] == "fcdispatch3" and h["curls"] < 16 and "#F2C14E" not in h["strokes"] and "cx-fx cx-fx-headset" in h["groups"], h)
+chk("M. the hacker is Ten-Four (kind %s): no hat, no curls (%s), the antenna's red tip (%s)" % (h["kind"], h["curls"], "#FF4A3D" in h["fills"]),
+    h["kind"] == "fctenfour" and not h["hats"] and h["curls"] < 16 and "#FF4A3D" in h["fills"], h)
 # J
 off = {i: (D[i]["flare"], D[i]["onFig"]) for i in ("voidwalker", "umbra", "singularity", "genesis") if not D[i]["onFig"]}
 chk("J. every secret's flare sits on its character's own drawn shapes (off: %s)" % (off or "none"), not off, {i: (D[i]["flare"], D[i]["onFig"]) for i in ("voidwalker", "umbra", "singularity", "genesis")})

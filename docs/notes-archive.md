@@ -44757,3 +44757,264 @@ something else showing the rewards too, would be cool"
   check-centering --quick (0 off centre) - pass. check-b329 ("a class not yet seen: the bubble pulses / one banner says so", then a
   click timeout) and check-b384-signinchars (B2 clown/astronaut/hive in Fire Code) FAIL - and fail the same on 384.158, 384.157 and the
   live 384.156 (f6df4f0): older than this work, not caused by it; left for their own look.
+
+## 384.160 (branch claude/b384-160, on 384.159; NOT on main, waiting for Madison's go - after 384.157, 384.158 and 384.159)
+Madison: "Used the app on my windows computer, and it lags bad when using the bottom tab, when swiping to questions ... This app needs
+to run extremely smooth on a windows computer." / "When finishing a test and the score box comes up, it glitches as the bar progresses,
+it like skips or something, fix that." / "Ensure the sign up process is flawless."
+- THE SCORE BOX NO LONGER SKIPS. Measured at 1366x768 with the CPU slowed 4x: gaps of 650-1000ms inside the grade's count, the XP count
+  and the XP bar on 384.159. Cause: the badge coins' idle warm-ups (warmBadgeCoinFaces: renderBadgeStrike, renderObjPin, the back face)
+  ran in the half-seconds between the counts and ran on into them. rsGradeBusyUntil now holds them for the whole reveal (set at
+  showRunRewards' start, extended by fillTo, the XP countUp and a hundo effect (rsHundoBusyUntil); released 400ms after finish() adds
+  .rs-done; cleared by endResultsReveal). Unlock badge rows draw their art in rsGradeIdle. Held off, the case scene drew cold (~1.5s at
+  4x): warmRunBadgeCoins() (called when the LAST question is rendered) warms the badges the run can hand out - badgeScenesOwed, retro
+  badges, the run's own unit when a clean full-unit run would earn it - their face, silhouette, edge, back and both slot strikes, then
+  every held badge's slot strike; each piece its own idle callback, skipped while a reveal runs. Now: longest gap 17ms (grade), 33-84ms
+  (XP number), 50-150ms (XP bar) at 4x; what is left at the case's open (~250-500ms at 4x) is its first layout.
+- WINDOWS: THE LIGHTER LOOK (html.fx-lite). Measured in this sandbox's Chromium, which draws in software (SwiftShader) as Chrome on
+  Windows does with hardware acceleration off or a blocked driver: question advances are smooth (16ms frames) at every size, but the
+  wide layout's (>=40rem: laptop, iPad) Home ran 27-33 fps and Profile 36-43 - the compositor thread saturated by Home's big animated
+  layers (orbit layers ~900px, the glow, plasma, smoke, the floating badges) and by Profile's rank emblem and character SVG loops, which
+  repaint their SVGs every frame. Not filters, not backdrop blur, not the loops-paint mode, not the main thread (mostly idle). A phone
+  layout with a mouse is fine; the wide layout with touch is slow - it is size, not input.
+  fx-lite (CSS at the end of the sheet): Home's orbit layers settle into place (cosmic-hero-settle, .22s) and stand still; the glow, the
+  plasma, the smoke, the core flare, the pulse ring, the festive ring glow and the floating badges stop; the festive snow keeps 20 flakes.
+  Profile: .rank-emblem-svg .rk-a and .avatarchar-svg loops held (as Reduce motion holds them - the still frame is one already drawn for
+  it). The small flares to find on the orbit keep their shimmer (a game piece). Looks the same in a still: compared side by side.
+  Result: Home 27-33 -> 49-55 fps, Profile 38-40 -> 60; Leaderboard, Start Studying, Settings, Unlocks were already 60.
+  WHEN IT COMES ON (FX_LITE_KEY "class26e.fxlite": "on|<why>|<build>", "off" keeps it off; read at boot beside LOOP_MODE_KEY so the first
+  Home is already light; KEPT ACROSS BUILDS - a computer without its GPU stays one): fxLiteWatchTick, from 2.5s after boot and every 6s.
+  Never on iOS/iPadOS (iPad reports Macintosh + touch points) and never under navigator.webdriver (every gate's Chromium is software
+  too: the gates see the full look; a gate wanting the light one sets the key). (1) WebGL's UNMASKED_RENDERER names SwiftShader, Basic
+  Render Driver, llvmpipe, softpipe or "software", or there is no WebGL -> on. (2) On the wide layout's Home, settled, nothing pressed for
+  1.5s (pointerdown/wheel/keydown), 1.5s of frames counted; two counts in a row with >35% of frames over 25ms -> on (loopsWatch's own test,
+  build 380). "Send tab timings" now says "fx full|lite (<why>)" and the last counts.
+  STILL TO ASK: which browser and laptop, whether chrome://gpu says hardware acceleration is on, and what "swiping to questions" is - if
+  his laptop has a working GPU and still lags, this build's measured fallback is what catches it, and his tab timings will say.
+- SIGN-UP AUDIT FIXES (an audit of the whole first run, phone and desktop):
+  Enter on a focused button/link/tab/switch no longer also fires the screen's default action (the global keydown returns for those,
+  except answer choices, Next and Reveal); the name step says "Use at
+  least one letter or number." for a name of only symbols and "Names can be up to 40 characters." at the limit; "Sync This Device" ->
+  "Sync this device"; "No progress found under that code yet." -> "No account uses that code. Check it and try again." (3 places); the
+  hidden Back to top button is out of the Tab order; the class-enrol confirm has Escape and a Tab loop; the splash counts a signed-out
+  device as returning; the tour's Next/Got it pill has a 46px hit area.
+  NOT CHANGED (tried, reverted): a new account's save-code card "owed until shown" - 384.27 is that sign-up shows no card (the code is
+  in Nova's box and kept in Settings); check-b383-signup asserts it. And the audit suggested no Add to Home Screen sheet on a computer or after the install screen's "continue
+  in the browser". Both are by design (check-b384-a2hs: a laptop gets it with Computer preselected; the browser-tab path is who it is
+  for) - the gate failed on all three devices with it in.
+  Not done, for Madison to decide: Fire Code's sign-up is 20 boxes long (Nova's story) - propose a shorter path rather than cut it.
+- GATE tools/check-b384-b160.py: (1) the grade, XP number and XP bar never gap over 200ms while moving (75% and 100% runs, 1366x768, CPU
+  4x); (2) no gap over 800ms from the count's start to .rs-done; (3a) fx-lite comes on by itself here with webdriver hidden and records
+  "on|gpu <renderer>|<build>", and stays off under webdriver; (3b) with the key set it is on at the first Home, Home's big layers have no
+  infinite animation running (flares excepted), Profile's SVG loops none; (3c) the light look's share of >25ms frames is at most half
+  the full look's on Home and Profile. `--only-fx` runs (3) alone. ALL PASS; --against b14846f (384.159) FAILS (1), (2), (3a), (3b), (3c).
+- Gates on 384.160: check-js, sweep-layout --quick (20/20), check-centering --quick (0 off centre), check-b384-b160 (ALL PASS), check-sync,
+  check-tours (24 runs), check-b384-a2hs (57 pass, after the revert above), check-b384-desktoplag, check-b384-b159, check-b384-b158 - pass.
+  check-b383-signup (5) and check-b382-firstrun (2) FAIL - identically on 384.159 (b14846f), so not this build: (a) a sign-in lands with
+  25 XP more than the cloud copy - the day's check-in (checkinCredit), which those fixtures predate (they expect the copy's exact points);
+  (b) firstrun's "a returning launch shows the start-up screen across the width" reads 1040 in a 440 desktop window (not an emulated
+  phone; the splash is placed from `screen`, 384 r17). Both gates need their expectations brought up to date; (b) to confirm on a phone.
+
+## 384.161 (branch claude/b384-161, on 384.160; NOT on main, waiting for Madison's go - after 384.157-384.160)
+Madison: "Yes, 20 screens long is too much. We need to make that shorter like you've suggested." / "I used Google Chrome." / "I meant
+swiping to the next question"
+- FIRE CODE'S SIGN-UP, SHORT (novaIntroLines). A sign-up for Fire Code alone was Nova's 9 boxes in the page that makes the account
+  (part 1) and 20 in Fire Code (part 2: the class's six, then the whole voyage - storm, scattering, flares, badges, crew, modes - one box
+  each): 29. Now 6 + 6 = 12, 384.23's academy treatment in Fire Code's words:
+  part 1: Hello (who he is, one box) / "First, what should I call you?" / "So you're <name>! A few of my crew are aboard with me. Who do
+  you want as your partner?" (the partner asked in the box that says the name back) / <partner> is now your partner / the sync code /
+  "Now let's open Fire Code. I'll tell you the rest there." (the hand-off - a two-part sign-up's own box).
+  part 2: "Welcome to Fire Code, <name>! This class has the 2021 IFC and the Harris County (HC) amendments." / the amendment rule (kept:
+  384 ui3 asked for it) / "Every question comes with the code it's from. Answer one, and I'll show you the page." / "A storm scattered my
+  badges, flares and crew across your studies." (the voyage picture) / "Reach a new rank, and one of my flares lights back up. Score 100%
+  on a chapter once, and its badge is yours." (the rank row) / "Now let me show you around." Dropped: the voyage retold box by box, the
+  crew parade (Customize shows them), the modes line (the Mode Select tips). The old part-1 branch (unreachable) is gone. The academy's
+  sign-up, a both-classes sign-up (part 0 + ifcGreetingLines) and an existing account's meeting are untouched.
+  check-b384-classes-open (6) now asks for the amendment line instead of "three ways to train" (on purpose).
+- THE SWIPE TO THE NEXT QUESTION ON A LAPTOP. Only a touchscreen drives it (touchstart/touchmove on SWIPE_SURFACE; a touchpad's two-finger
+  swipe is wheel events and does nothing here), so his is a touchscreen laptop. Measured with a frame-rate drag driven from the page
+  (CDP touch events from the tool arrive ~30ms apart and capped every count at ~30fps - a probe artifact) and the compositor's own
+  DrawFrame count, software rendering: 1536x864@1.25 45-53 drawn fps with the compositor ~75% busy (SoftwareRenderer::DoDrawQuad), a
+  phone (440x956@3) a steady 60. The blurred stand-in (blurPair: filter:blur(10px) on a copy whose opacity moves) costs ~10% (50 -> 57
+  with no blurred copy); the page background (html's gradients + the fixed body::before) the rest (60 with both gone - left alone: a
+  background that changed under a swipe would flash).
+  (a) html.fx-lite .q-blurpair: the copy's words are drawn already soft and ONCE (no fill, -webkit-text-fill-color too - the app sets it;
+  text-shadow 0 0 20px x2 in the text's colour, dark on [data-theme="light"]) and no filter. A text-shadow's blur is about half a filter's
+  of the same number, so 20px reads as the 10px blur: just as unreadable (314), boxes stay crisp. 50 -> 56 fps.
+  (b) fxLiteWatchSlides: on the wide layout (and never iOS / webdriver), while html.q-sliding is on, every frame's interval; a slide of 6+
+  frames with >35% over 25ms is a strike, two in a row -> fxLiteOn("slides ..."). A computer whose Home is fine but whose swipes are not
+  gets the lighter look too. Shown in Send tab timings as qN/sM.
+  Not confirmed on his laptop: whether Chrome there draws with the graphics card (chrome://gpu, "Hardware acceleration").
+- GATE tools/check-b384-b161.py: (1) part 1 + part 2 <= the academy's part 0 (8) + 3 class boxes + the hand-off, read off novaIntroLines;
+  (1b) name, partner, code, Open Fire Code / welcome, the amendment rule, nothing asked, hands over; (2) with fx-lite the stand-in mid-drag
+  has no filter and its words no fill (a glow); without, blur(10px); (3) with the WebGL renderer stubbed to a graphics card and webdriver
+  hidden, three swipes that each cost 30ms a frame (a slow machine - throttling this CPU does not slow a swipe: its cost is drawing, off
+  the main thread) turn fx-lite on with "on|slides ..."; the same without the work do not. ALL PASS; --against 5b48ff2 (384.160) FAILS
+  (1), (2), (3).
+- (same build, later) Madison: "The tier system thing, I liked how it was before, with each one showing as like a ladder.." / "The
+  cuatomize button box sits within the profile box, would it not be better if it was just above the badge thing?"
+  UNLOCKS: each track is a LADDER again - ulkAllBody builds buildTrackCard (one rung a tier: number, picture, name with its kind word
+  from 384.157, the challenge, the bar; the gold tier's gold chip) instead of 384.157's buildTrackStrip (tiles). buildTrackStrip and
+  buildTierTile stay (the Feats' sets are tiles - his "grouping a set of them would be cool"). Gates changed on purpose:
+  check-b384-unlocks reads rungs (.trk-tier) for the tracks and rungs-or-tiles for the Hazmat Feat; check-b384-b157 (11) asserts a rung
+  a tier, each naming its kind, no tiles, Feats in sets.
+  PROFILE: Customize is a Delta card of its own between the person card and the Badge case (.pf-czcard, the same button/class/handler;
+  the Badge case's card and row style: --delta-card-fill/-r, 84px, 14/20/14/16 padding, no glass; its picture held 3px in so its words
+  start where the Badge case's do - measured 102 = 102). check-b384-profilerows2 D1 reads the Customize host as .pf-czcard.
+  Its M1 ("some row animations") fails on every combination and cannot pass since 384.154 (pfrArm returns at once: rows are drawn
+  finished, his "some of the stuff doesn't load immediately") - not this build.
+- ART OPTIONS (nothing shipped; local branches only, picks pending): Dispatcher and Exit, 4 options each (art-chars 8e016e1:
+  fcopt_disp_a Ten-Four / _b Night Shift / _c Hotline / _d Signal; fcopt_exit2_a Runner / _b Panic Bar / _c Red Line / _d Bouncer);
+  Master Key + Morning Rounds, 3 each (art-bn1 39c16d0: opt_correct25000_a Keys to the City / _b Master Ring / _c The Vault;
+  opt_daily30_a Morning Colors / _b Morning Rounds / _c Thirty Mornings); Smoke Alarm + High-Rise, 3 each (art-bn2 fd0ddb1:
+  opt_late10_a Smoke Alarm / _b Fire Watch / _c Night Class; opt_late25_a Topped Out / _b Helistop / _c Floor 25). Sheets in the
+  session scratchpad (art-chars/, art-bn1/, art-bn2/). A pick: the slot's IFC_CHAR_LOOK row (+ CAMEO_SHOULDER / CAMEO_SIG for a
+  character), or the drawing moved into the banner's own id with its IFC_BANNER_LOOK entry; the rest removed.
+- GATES on 384.161: check-js; check-b384-b161 ALL PASS (--against 5b48ff2 FAILS (1)(2)(3)); sweep-layout --quick 20/20; check-centering
+  --quick 0 off centre (a first run counted the academy Virtual Room's two mode arrows unmeasured and called it incomplete; alone, ALL
+  PASS); check-b384-signupshort, check-tours, check-b384-b160, check-b384-desktoplag, check-b384-b157, check-b384-unlocks - pass.
+  check-b384-classes-open ONLY=ifconly,finals: (1)-(6), (7c), (8), (8b), (17) pass - Fire Code's two short halves walked end to end; (7)
+  +100 XP read 125 (the day's check-in), (7b) Nova's good-luck chat line, (9)-(11) not reached - the same 5 FAIL on 384.160 (5b48ff2).
+  check-b384-fcbanner-motion: the five 384.156 rungs (late10, late25, retake250, daily30, correct25000) run 4-5 animations and barely
+  move in some 0.7s windows - since 384.156, not this build; the four being redrawn (options run 6-10 animations each), Lookout not.
+- THE PICKS (same build). Madison: "Replace the exit sign and dispatch with the two new ones you made, signal, and ten four" / "I love the
+  night class." / "The helipad one is cool" / "Morning rounds is cool" / "Make sure the banners animate well if they need to". Read as
+  dispatch -> Ten-Four, exit sign -> Signal (both drawn for the Dispatcher slot; the order he named them in; say so if swapped).
+  CHARACTERS: hacker ["fctenfour", "Ten-Four", "#FFA62E"] (round 17 option 1, the handheld radio come to life); timekeeper ["fcsignal",
+  "Signal", "#3DD8FF"] (option 4, the dispatch hologram). Drawings moved from art-chars 8e016e1 under their own kinds with their scenes;
+  fcdispatch3 and fcopt_exit (drawings, scenes, CAMEO_SHOULDER / CAMEO_CUT / CAMEO_SIG entries) deleted; the other six options are not
+  carried. Cameo: CAMEO_SIG fctenfour glitch + radio, fcsignal beam + star; CAMEO_CUT fctenfour .84 (its torso runs on from the plain
+  shell under the grille - measured seam medians: .859 21, .872 120, .84 1.3, .82 1.0 but .82 stretches the star into a gold stripe),
+  fcsignal .959 (above the last scan line); CAMEO_SHOULDER fcsignal [.17, .83, .93]; Signal's hologram shoulders got a solid #06142A
+  fill underneath (its backdrop's blue: no change in the circle) - arms hang behind the bust and showed through the light (cameo J: 10
+  off). check-b384-cameo J now passes both classes.
+  BANNERS (ids and tracks unchanged, drawings and names): late10 Smoke Alarm -> NIGHT CLASS (art-bn2 opt_late10_c: the classroom at
+  10:45, the fire triangle and IFC 906's extinguisher classes on the board; ["Night Class", "#3FBF6A", "#F2C14E"]); late25 High-Rise ->
+  HELISTOP (opt_late25_b: the tower's rooftop pad at midnight; ["Helistop", "#F2C14E", "#3D5A9E"]); daily30 MORNING ROUNDS redrawn
+  (art-bn1 opt_daily30_b: the inspector on a row of shops at sunrise; ["Morning Rounds", "#FFB070", "#2D5DAA"]). bo2Text / BO2_GLYPH
+  (the extra lettering Night Class needs) after IFC_BANNER_ART. Master Key (correct25000) NOT changed: no pick given - ask.
+  CAUGHT: the three ids exist twice (the academy's BANNER_ART and IFC_BANNER_ART); a first port replaced the academy's - restored byte
+  for byte from HEAD (checked equal) before the Fire Code ones were swapped.
+  MOTION (check-b384-fcbanner-motion (2): >= 1% of pixels changes in every 0.7s window): Night Class read .13-.28% - the flame is its own
+  layer now (bl-flame .8s) and the triangle's warm glow (r 54) flickers like firelight (bl-flick 1.9s); Helistop .82-.87% in some
+  windows - its edge lights blink every .6s (1.2s, the two sets half a period apart) and the pad's glow breathes under the H (the H and
+  the lights' fittings moved to a still layer above it); Lookout (retake250, 5 animations, needs 6) - a red warning light blinking on the
+  cab roof's eave. All pass. Left: correct25000 (.59-1.06%, unchanged, awaiting his pick); a run of 0.0 readings further down the strip is
+  the gate reading tiles the page has idled offscreen (rk-idle, by design), the same on 384.160.
+  GATES changed on purpose: check-b384-r9-chars (KEPT without hacker; H = Signal; M = Ten-Four; K names), check-b384-fcchars2 B,
+  check-b384-fcchars3 A, check-b384-r3-chars, check-b382-ifcart's need list.
+- THE VAULT (same build). Madison: "The vault". correct25000 (Right Answers' gold tier, 25,000 right) draws art-bn1's opt_correct25000_c: the
+  records vault's round door swung open, gold light and shelves of files inside, an inspector in his hat in the doorway; ["The Vault",
+  "#F2C14E", "#3E4658"]. The old Master Key drawing (its body indented at the function's own level, so an end-of-function search by
+  indentation stopped inside it - the swap is done by brace matching, and the academy's correct25000 is untouched) is gone.
+  check-b384-fcbanner-motion: every Fire Code banner now passes (1) and (2) but for the 0.0 readings of tiles idled offscreen
+  (the gate's own, the same on 384.160); check-b384-banners ALL PASS. Every pick he made this round is in: Ten-Four, Signal, Night
+  Class, Helistop, Morning Rounds, The Vault.
+- THE PAGE VIEWER'S BUTTONS AT THE FOOT (same build). Madison, his screenshot of the viewer with −, + and Done circled in the title bar's
+  right corner: "Feels like these buttons are in an awkward spot, could they better and maybe near the bottom or something?"
+  ifcOpenViewer: the title has the top bar to itself (.ifc-vz-bar, min-height 3.4rem); a new .ifc-vz-foot along the card's foot holds the
+  zoom group (−, +, Fit width where shown) at its left and Done at its right (48px buttons, Done 1.3rem padding, a hairline over it);
+  the hint pill moved into .ifc-vz-scroll so it sits over the page's foot just above the bar. Same buttons, classes and handlers (every
+  gate that taps .ifc-vz-btn.is-in / .is-done still finds them). The footer takes ~60px of the card's height: an upright iPad's page
+  (letter, 1.29 tall) now fits the view by its HEIGHT (766px wide, was 792 fitted to the width) and so offers Fit width, as a computer
+  does when the page is narrower than its room; a phone's page is as it was.
+  check-b384-viewerdesk (2) is the two bars now (title slim at the top; the buttons' bar at the card's foot, Done at its bottom right, the
+  zoom at its left); the upright iPad asserts the page whole and centred between the bars instead of 792px. ALL PASS (--quick, with the
+  book); --against d43b123 FAILS (2) everywhere and the phone's / iPad's footer check.
+- THE DOTS A TOUCH LOWER (same build). Madison, his drill with chat and Pause circled: "I feel like these two buttons are a smidge too close
+  to the progress blocks for the questions. Can we SLIGHTLY move the progress down? Just a tiny tiny bit? Ensure that's everywhere, daily
+  question and wherever else so it's cohesive". Measured with the gates' installed-device harness (insets): the dots' top was 8.4px (SE)
+  / 8.8px (Pro Max) under the lower of Pause and chat; on an iPad the bar sat BESIDE them and ran under both (portrait: to x 810 under a
+  chat button at 645; landscape 16px under it) - the buttons are fixed in the corner from 40rem up, the bar is in the column.
+  Phone (< 40rem): .wrap:has(.qnumrow, .pausepanel, .fc-screen) > .meter margin-top .9rem + 6px - now 14.4 / 14.8px under, the same paused
+  and on the flash cards. Tablet and up: that meter's margin-right = max(0, Pause's inset + 165px (Pause, the gap, chat) + 14px - (100vw -
+  100%) / 2): it gives up only what overlaps - ends 14px before chat on an iPad either way, nothing on a 1366 laptop (70px clear).
+  The daily question has no dots (one question): its header is untouched. The race line's dots (#meter moved into .vroom-racebar while
+  pinned) keep their own margins. check-b384-b161 (4): phones' dots > 10px under the buttons (drill and paused), iPads' bar ends short of
+  chat and not under it; FAILS on d43b123.
+- EVERY DRAG GOES ON AT THE FINGER'S SPEED (same build). Madison, a screen recording of Fire Code's Profile/Stats tabs: "When swiping
+  tabs here it lags, ensure every single page swiping, test swiping, swiping feature anywhere works perfectly and is smooth as can be,
+  flawless". Frame by frame from his recording: the strip followed the finger (~12px a frame), then on the lift jumped ~90px, then 79px.
+  Every release handed the move to one fixed curve whatever the finger was doing (tabs EASE .2,.8; swipe back .25,.8 out and .3,1.35
+  home; a question's .3,.7 at a time set only for fast fingers; the flash card's throw an EASE-IN that hung, then went; sheets .3,.6 /
+  .2,.9). Measured first frame after the lift, finger at 0.5px/ms: tabs 3.4, swipe back 3.1, question 1.9, flash card 0.07 (a stall);
+  a finger at rest let go short of the line: tabs 1.1, question 1.4, swipe back 1.5px/ms.
+  swipeFlingEase(dist, speed, tail, maxMs) (global, above swipeBackSettle): duration 200-320ms from the distance left (or the caller's
+  cap), the curve cubic-bezier(.4, y1, tail) with y1 set so its slope at 0 is speed x duration / distance - the move starts at the
+  finger's speed, from rest if the finger was at rest, and a throw faster than the curve can start (slope 2.4) shortens the duration
+  instead. x1 is .4 on purpose: with .2 the handle turned away inside the first frame and the first 16ms still ran at 2x the finger.
+  Used by: attachTabSwipe (commit with the peek, and the spring home - every top-tab strip and the Leaderboard's boards), the swipe
+  back (out, and home with a small bounce, tail .45,1.2), attachSheetSwipe (out and home), the chat dock's swipe-down close, the flash
+  card (throw - fcGo takes the speed; tail .6,1 - and the return; fcWireDrag now keeps a trail of moves). The question swipe has its own
+  JS curves (qRun bakes them into keyframes): qFlingEase(x1, x2, y2, distPx, v, dur) - the commit (both qCommitFromPreview and the plain
+  path) and the spring-back (swipeDragRelease(v); qReturnHalt uses the curve that was running). A Next tap, a key or auto-advance keep
+  their own curves. Not changed: the bottom tab bar's glass (it lands on a tab, a snap not a throw), the chat sheet's spring home (its
+  class transition).
+  tools/check-b384-fling.py: real touch (pointer for the flash card) at a steady known speed, then every animation moving something
+  >= 200px wide stepped 0 -> 16ms: first frame 0.4-1.6x the finger for tabs (slow and a flick), a question, the swipe back and the
+  flash card; under 0.25px/ms from a finger at rest for tabs, a question and the swipe back. ALL PASS; --against d43b123 FAILS (1)-(7).
+  Chromium here renders in software (~30fps after a lift), so the feel itself can only be judged on a phone.
+- THE VIEWER'S FOOT BUTTONS, REDRAWN AND CENTRED (same build). Madison, his screenshot of the foot bar with −/+ circled: "These buttons and
+  the [Done] button could look better, let's improve those, and ensure the stuff within them is centered". Measured on the foot as first
+  built (d0cfda4): the text − and + sat 1.5-2px LOW in their circles (a font's minus and plus are not on the box's middle), Done 1px high
+  on a phone. Now: − and + are drawn (an <svg> path, stroke 2.2, round caps) in ONE pill (.ifc-vz-zoom, 48px tall) with the zoom level
+  between them (.ifc-vz-pct, "100%", updated in apply()); Fit width (where offered) is a matching pill beside it; Done is a solid amber
+  button (#FFC27A -> #FF9A3D, dark ink #241303, 48px) with its word in its own span (.ifc-vz-word). Ink: the readout and the word are
+  trimmed to the capitals (text-box: trim-both cap alphabetic; a translateY(.135em) fallback for the readout where unsupported). Then
+  Madison: "ensure the number 100 and the percentage is centered properly, ensure the word done is centered properly" - measured at each
+  screen's own density (phone in a Chromium at --force-device-scale-factor=3, iPads at 2), the last device pixel is corrected per
+  resolution: 3x Done translateX(-.33px); 2x the readout translate(-.25px,-.5px); 1.5x Done translateY(-.5px); 1x Done translateY(-1px).
+  Result (x, y CSS px): phone − + 100% (0,0), Done (0,-0.17); iPad Done (0,0.25), 100% (0.25,0); laptop 1x/1.5x Done (0,0), 100% one
+  device px at most. Classes .is-out / .is-in / .is-done / .is-fit unchanged.
+  check-b384-viewerdesk (2b): each foot control's INK (screenshot vs. ink hidden) centred within one device pixel, on every desktop size,
+  the phone (now at 3x in its own Chromium) and both iPads (2x, the same). ALL PASS; --against d0cfda4 FAILS it
+  everywhere (−/+ 1.5-2px low).
+- THE TEST SETTINGS SHEET REACHES THE BOTTOM (same build). Madison, a screenshot of Test settings on his iPhone (installed, Fire Code):
+  "Look at the very bottom of the screen, looks like the box that pulls up comes up a smidge too high". Read off his screenshot (1186x2576,
+  the 440x956 screen): the sheet's foot ended ~10pt above the glass and the page's chapter cards showed in the strip under it. In Chromium
+  the sheet ends on the last pixel (956 of 956) - his phone runs Safari's page zoom at 85% (518x1125 CSS px, notes 384.95), and its fixed
+  box's bottom is not the glass's. Not reproducible here, so made robust rather than re-placed: the sheet's fill carries on 200px below
+  its own edge, a box-shadow `0 200px 0 0` (outside the box, so overflow:hidden does not clip it; FIRST in the list, or the drop shadow
+  paints over it a shade darker) in the colour of the sheet's last row, #14161A (#0F1115 under the foot's faint white inset glow,
+  measured rgb(20,22,26); #0F1115 in the classic layout, no glow). Where the sheet already meets the bottom it is off the screen; it moves
+  with the sheet in a drag and the slide in and out. Scoped to .is-setup (the Test settings sheet); the Virtual Room's Match settings
+  sheet shares the base class and is untouched.
+  tools/check-b384-sheetfoot.py: the modal lifted 12px (his phone's gap): the strip under the sheet is one flat fill in its last row's
+  colour (spread 0, seam 0), both classes; at rest the sheet ends on the last pixel. ALL PASS; --against aa1f015 FAILS (1)/(2) (spread
+  14 / 210 levels: the page).
+- THE SLIDER'S GLASS ON THE LINE, ITS GOLD IN THE GLASS'S MIDDLE (same build). Madison, a recording of Test settings' How many on his
+  iPhone: "The sliding bar is still messed up? It go behind the end and the beginning, and the end of the point (the orange part here)
+  while swiping changes." Frame by frame (and measured, 0fbc56f): pressed, the knob swelled 1.5x about its own middle, so at 0 / 1 the
+  glass hung 9.25px past the line's start / end; and --fo (384.157) slid the gold's end from the glass's middle out to its edge over the
+  last stretch at each end - 18.5px off under the glass, 27.75px in the lens at the ends, ~5px at 10% / 90% - so it drifted under the
+  finger. Now (index.html .nsl): pressed, the knob's own transform carries it in by 9.25px x (1 - 2f) as it swells
+  (translateX(9.25px - f x 18.5px) scale(1.5, 1.42): eased with the swell, on the compositor), so the grown glass starts on the line's
+  start at 0 and ends on its end at 1; the finger is mapped over the line less the GROWN glass (novaSlider st.tp = 1.5 x the knob), so
+  the glass's middle is under the finger (check-b384-sliders C). --pk (1 while .is-pressed and through the .is-settling after it, never
+  animated: it changes only under the solid knob) puts the gold's end at f(W-37) + 18.5 + pk x (9.25 - 18.5f) = the glass's middle, and
+  in the lens at the knob's middle; --fo x (1 - pk), so at rest 0 is empty and 100 full as before. Reduce motion: no swell, --pk 0.
+  (A first try animated a registered --pk and swelled about f instead: it failed check-b384-sliders E1/E2 - a custom property animated
+  on the main thread - and C, the glass up to 5.5px off the finger.)
+- A SLIDER NEVER FREEZES ON A LOST TOUCH (same build). Madison: "I took a screenshot while using it and then it froze and I couldn't
+  change it unless I backed out to the main menu and came back." The drag's pointerup / pointercancel never came (iOS took the touch
+  for the screenshot), st.id stayed set and every later press was turned away (`st.id != null`). Now a new primary press ends the old
+  one first, and blur / pagehide / visibilitychange (hidden) let go of the active slider (st.drop).
+  tools/check-b384-slidelens.py: (1) pressed at 11 values the glass never past the line (worst 0.00px), (2) the gold under the glass and
+  in the lens at the glass's middle (0.00 / 0.00), (3) at rest 0 empty, 100 full, (4) a press that never ends then a new finger moves
+  it, (5) hidden mid-drag lets go. ALL PASS; --against 0fbc56f FAILS (1) 9.25px, (2) 18.5 / 27.75px, (4) stuck at 28 of 138, (5).
+- THE CODE DROP-DOWN: HIS CHOICE WINS, A WRONG ANSWER INCLUDED (same build). Madison: "if I answer a question, hit show code, it will
+  always be the way when I go a question after I answer. But if I hit the drop down on any question to hide the code, the next question
+  and so on would keep the drop down closed ... That would save test to test too." Open-or-shut was already remembered
+  (class26e.codeopen, 384 review; check-b384-codeslide (2)/(4) pass), but a question missed on the first try opened the code by itself
+  whatever he had chosen - the notes had left that "to decide with him". ifcCodeOpenChosen(): once the drop-down has been opened or shut
+  by hand, every answer after comes as he left it, right or wrong, in every drill after (localStorage); only before any choice does a
+  miss open it. check-b384-codeslide (7) shut, a missed question comes shut; (8) a new drill comes as left (shut, then open after
+  opening, a missed answer included). ALL PASS; (7) FAILS on 0fbc56f.
+- THE CALCULATOR'S CLOSE AT ITS TOP RIGHT (same build). Madison: "When the calculator is up, the x button isn't that apparent, make that
+  better, maybe it needs to be on the top right corner of it? ... the x within the math box isn't it, it blends in". The × sat inside
+  the readout's dark well in the readout's grey. qcalcBuild: a head row (.qcalc-head) over the readout - "CALCULATOR" (.qcalc-title,
+  .78rem caps, soft) at its left and .qcalc-close at its right: a raised 32px disc (::before, --surface-lift, a 1px light rim and a
+  small shadow) with the × in the ink colour, stroke 2.2, its button a real 44x44 box (check-b384-calc G) with -6px margins above and below so the row stays 32px. The readout's
+  well has the full width. Kept compact (the row 32px, the keys 44px - the tap minimum - gaps .38rem) so the panel is about as tall as
+  before: the first try was 46px taller and covered the last answer choice on a phone (check-b384-calc B: the page can lift the
+  choices only as far as the question's top under Pause and chat).
