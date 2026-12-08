@@ -23,8 +23,8 @@ connection holds them (CLOUD.slow), so "the screen waited for the server" can be
  (J) Tug of War's results put your side first in the standings (the podium, 384 r8), as the rope does, and every figure on the
      rope card is inside the field;
  (K) Nova invited while the server is slow still readies (his driver outlived a first answer from before his entry);
- (L) the lobby line for a Fire Code room, with the switch on (Open lobby), names Fire Code, and a Battle lobby says the number of
-     questions it runs;
+ (L) the lobby line for a Fire Code room, with the switch on (Open lobby), names Fire Code, and a Battle lobby says how it ends
+     (a side at zero, the ten-minute end - 384.163; it said the number of questions it runs);
  (M) the invite sheet in Fire Code asks for class sharing only when the account has it off;
  (N) no sync code in any `vrooms` document; no page errors;
  (O) (384, Virtual Room round 2: "Just ensure it makes sense and ensure it works") EVERY DOOR: an invite to a Fire Code room that
@@ -648,8 +648,11 @@ with sync_playwright() as pw:
             line = A.evaluate("()=>{ const l = document.querySelectorAll('#stage .vroom-test-summary .vroom-test-summary-line'); return l[1] ? l[1].textContent : ''; }")
             minq, qs = A.evaluate("()=>[BATTLE_MIN_Q, Math.round(BATTLE_Q_MS / 1000)]")
             # the numbers read off the app: the match's questions and each one's seconds, said outright (it said "at least 50")
-            chk("(L) the Battle lobby says how many questions the match runs and how long each is (%r; %s, %ss)" % (line, minq, qs),
-                re.search(r"\b%d questions" % minq, line) and re.search(r"\b%d seconds" % qs, line) and "at least" not in line, lb.get("summary"))
+            # (384.163) the line says how the match ENDS - a side at zero, and the ten minutes every game has (VROOM_MAX_MATCH_MS read off
+            # the app) - not a bank of questions nobody reaches ("Games matches should only last 5-10 minutes"; "It's over when it pulls")
+            maxmin = A.evaluate("()=>Math.round(VROOM_MAX_MATCH_MS / 60000)")
+            chk("(L) the Battle lobby says how the match ends: a side at zero, %s minutes at most (%r)" % (maxmin, line),
+                re.search(r"\bzero\b", line) and re.search(r"\b%d minutes\b" % maxmin, line), lb.get("summary"))
             ready([A, K])
             for pg in (A, K): wait_for(pg, "()=>!!document.querySelector('.screen-battle .choice')", tries=90, step=300)
             # nobody hits anybody: both answer wrong through question 8

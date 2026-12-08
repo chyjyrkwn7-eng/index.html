@@ -45037,3 +45037,40 @@ opening all the tabs is laggy ... Bottom tab was lagging a good bit". Read frame
 - THE BANNER TILE on Profile's next-rank card came in empty, its art a beat later (buildBannerArt is 10-17ms, 40-70ms at 4x, so it waits in
   afterFirstPaint). Now the tile has the banner's two colours from its first frame (bannerTintOf, as a gradient) and the art fades in over
   them (220ms, opacity only; none with Reduce motion).
+
+## 384.163 - the Virtual Room after a real match (Madison, Dec 8)
+Madison, after playing with classmates: "Tug of rope problems, the match didn't end the side got pulled. Fix that. You shouldn't need to
+go through the entire set of questions. It's over when it pulls." / "The battle game. When you are eliminated/team is eliminated, the match
+is over, you shouldn't be waiting on others there either. It's just over. The hp felt like wayyyyy too much. We did like a 5-10 minute match
+and no one lost all their hp." / "The countdown is cool but ensure each number is centered and looks good. Games matches should only last
+5-10 minutes. No matter the game." / "The tug of rope thing at the top, it doesn't look that great" / "The app needs to be smoother on the
+main menu when coming back." / "duplicate chats ... two boxes stacked" / "The lobbies need to be better ... flawlessly ... It's not like a
+video game right now".
+1. IT'S OVER WHEN IT PULLS. 384 r5's VROOM_MIN_MATCH_MS (nothing called on the rope or a health bar before five minutes) is no longer a
+   floor on ending: tugCheckOver / battleCheckOver end the match the moment the rope is past the win gap or a side's health is at zero.
+   VROOM_MAX_MATCH_MS = 10 min (vroomMaxMs(); 60s under __vroomFast) is the hard end for every game: at ten minutes whoever is ahead
+   (more rope, more health) wins, level is a draw. TUG_MAX_MS 20 -> 10 min. A host-side timer (tugCapTimer / battleCapTimer) calls the
+   end at ten minutes even if no snapshot arrives then (the checks used to run only on a snapshot).
+   Tug sizing (unchanged gap, tugWinGap: a fifth of the bank, 3-12): a clearly stronger side (85% vs 50%) pulls it in ~6 min; level sides
+   go to the ten-minute end; one side answering everything fast against nobody, ~2 min.
+2. BATTLE: BATTLE_HP 300 -> 140 a member (a 1v1 at ~70% right does ~20 a minute once heals/shields are taken off: a strong player empties
+   a side in ~5 min, an average one ~7, a weak one ~10). BATTLE_MIN_Q 50 -> 90 (a fast player ran out of questions before the end and sat
+   on the wait screen). A side at zero ends it for everybody at once (the five-minute floor had kept a downed side waiting).
+3. THE RACE ENDS AT TEN MINUTES TOO: beginVirtualRoomTest arms raceCapTimer; at VROOM_MAX_MATCH_MS from the room's shared start a racer
+   still on a question ends there the way a timed test does (onTimeUp: the answered questions are scored; the room ranks by XP).
+   The lobby lines say how each game ends ("over when the rope is pulled · 10 minutes at most", "a side at zero loses · 10 minutes at
+   most", "45 seconds a question · 10 minutes at most").
+4. THE TUG FIELD (look): goal zones past each win line (.tug-zone, striped in the side's colour), the win lines glowing, a lead meter
+   from the centre to the knot in the leader's colour (.tug-lead-us/-them, scaleX - compositor only), the rope a rounded cord with light
+   and shade (not 384 r5's tan hatched rope he disliked), the knot a tie with a ribbon (.tug-flag) in the leader's colour leaning toward
+   them, larger faces on lit plates, the side names in caps. tools/shoot-tug.py for pictures.
+5. THE COUNTDOWN'S NUMBERS ARE DRAWN CENTRED BY THEIR INK (vcdPaint): each number is a canvas in the span's own weight, size, family
+   and colour, drawn once, its ink found from its own pixels, drawn again with the ink's middle on the canvas's middle (the span centres
+   the canvas). Text metrics and a measured `translate` did NOT hold: the page and a canvas picked different faces from the same font list
+   here. Measured at 3x before: 10 sat 2.7px right, 1 1.8px, 2 1.2px right and 1px high; after: all within 0.17px. Tabular figures off
+   for the count (one number at a time). tools/check-b384-vcdcentre.py; --against 19b29c1 FAILS. (A first probe was spoiled by a What's
+   New card over the count: the gate hides everything but the count.)
+6. CHAT: ONE MESSAGE, ONE BANNER. With the dock shut the chat last open keeps its listener and announces a new message itself
+   (announceChatMessage); the inbox ping for the same message was previewed too (previewNewPings -> showChatPreview, .is-ping) and parked
+   under it: two boxes. previewNewPings skips the chat whose panel is mounted (code === chatRoomCode && chatPanelCleanup) - the rule
+   chatUnreadByTab already counted by. tools/check-b384-chatdup.py (two tabs): ALL PASS; FAILS on 384.162 (two banners).

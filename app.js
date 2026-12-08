@@ -109568,9 +109568,9 @@ function showVirtualRoomSetup(editRoom){
     liveText(sheetSummaryTime, !vroomGame
       ? asked + (asked === 1 ? " question" : " questions") + " \u00b7 no game picked yet"
       : vroomGame === "battle"
-      ? "Two teams \u00b7 " + Math.max(BATTLE_MIN_Q, asked) + " questions, 20s each"
+      ? "Two teams \u00b7 a side at zero loses \u00b7 10 min at most"   /* (384.163) how it ends, not a bank nobody reaches */
       : (vroomGame === "tug"
-      ? "About " + tugPaceMinutes(asked) + " min"
+      ? "Over when it pulls \u00b7 10 min at most"   /* (384.163) */
       : Math.round(RACE_QUESTION_MS / 1000) + "s a question") +
       " \u00b7 " + asked + (asked === 1 ? " question" : " questions"));
 
@@ -111088,7 +111088,16 @@ function beginTugMatch(data){
     renderTugScreen(d);
     if(syncVroomHost(d)) tugCheckOver(d);
   });
+  /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
+  clearTimeout(tugCapTimer);
+  tugCapTimer = setTimeout(function tugCap(){
+    if(!tugUnsub) return;
+    const d = tugLastData;
+    if(d && d.tug && !d.tug.over && syncVroomHost(d)) tugCheckOver(d);
+    if(d && d.tug && !d.tug.over) tugCapTimer = setTimeout(tugCap, 3000);
+  }, Math.max(0, tugStartAt + vroomMaxMs() - Date.now()) + 400);
 }
+let tugCapTimer = 0;
 
 /* A FIELD WRITE ON MY OWN KEY, never a whole-object set: two people
    finishing a question in the same second would otherwise overwrite
@@ -111772,6 +111781,7 @@ const BATTLE_ABILITIES = {
 };
 
 let battleUnsub = null;
+let battleCapTimer = 0;
 let battlePool = [];
 let battleCount = 0;
 let battlePos = 0;
@@ -112034,6 +112044,14 @@ function beginBattleMatch(data){
     renderBattleScreen(d);
     if(syncVroomHost(d)) battleCheckOver(d);
   });
+  /* (384.163) the ten-minute end is called even if nobody answers at that moment (the check above runs only on a snapshot) */
+  clearTimeout(battleCapTimer);
+  battleCapTimer = setTimeout(function battleCap(){
+    if(!battleUnsub) return;
+    const d = battleLastData;
+    if(d && d.battle && !d.battle.over && syncVroomHost(d)) battleCheckOver(d);
+    if(d && d.battle && !d.battle.over) battleCapTimer = setTimeout(battleCap, 3000);
+  }, Math.max(0, battleStartAt + vroomMaxMs() - Date.now()) + 400);
 }
 
 /* ---- WHAT HAPPENED, SAID OUT LOUD ----
@@ -114083,10 +114101,10 @@ function showVirtualRoomLobby(){
     l2.textContent = noGame ? (vroomIsHost ? "Set both in Match settings." : "The host sets both in Match settings.")
       /* (384 review) the number the match actually runs - the line above says "9 questions" and this said "at least 50"; a
          small room's questions come round again (battleBuildPool), so it says so */
-      : isBattle ? "Two teams \u00b7 " + Math.max(BATTLE_MIN_Q, asked) + " questions, 20 seconds each"
-          + (asked > 0 && asked < BATTLE_MIN_Q ? " \u00b7 the " + asked + " repeat" : "")
-      : isTug ? "Two teams \u00b7 about " + tugPaceMinutes(asked) + " min, the clock tightens"
-      : Math.round(RACE_QUESTION_MS / 1000) + " seconds a question";
+      /* (384.163) each game says how it ends: the pull, the knock-out, and the ten-minute end every game has */
+      : isBattle ? "Two teams \u00b7 a side at zero loses \u00b7 10 minutes at most"
+      : isTug ? "Two teams \u00b7 over when the rope is pulled \u00b7 10 minutes at most"
+      : Math.round(RACE_QUESTION_MS / 1000) + " seconds a question \u00b7 10 minutes at most";
     testSummary.append(t, l1, l2);
     /* WHOSE ROOM IT IS (384): "Fire Code room" on everybody's card (an academy room seen from Fire Code says "Police Academy
        room"; the academy's own rooms read as they always did), and for a player from another class what counts for them */
@@ -114695,6 +114713,7 @@ function showVroomReadyFlourish(onDone){
   setTimeout(() => { overlay.remove(); onDone(); }, VROOM_FLOURISH_MS);
 }
 
+let raceCapTimer = 0;
 function beginVirtualRoomTest(units, timeLimit, startAt, count, versions){
   vroomTestStarted = false;
   inVirtualRoom = true;
@@ -114716,6 +114735,18 @@ function beginVirtualRoomTest(units, timeLimit, startAt, count, versions){
      a race at 100% marked it aced. */
   raceTimedNext = true;
   beginRun(pool, null, null);
+  /* (384.163) A RACE ENDS AT TEN MINUTES TOO. "Games matches should only last 5-10 minutes. No matter the game." A race had no end but
+     the last racer's last question (45 seconds a question: a long bank ran half an hour). At VROOM_MAX_MATCH_MS from the room's shared
+     start, a racer still on a question ends there the way a timed test does (onTimeUp: the questions answered are what is scored, and
+     the room ranks by the XP they earned) - the same instant on every phone. */
+  clearTimeout(raceCapTimer);
+  if(startAt){
+    raceCapTimer = setTimeout(function raceCap(){
+      if(!inVirtualRoom || !testInProgress || !Array.isArray(order)) return;
+      if(Date.now() < startAt + vroomMaxMs()){ raceCapTimer = setTimeout(raceCap, Math.max(200, startAt + vroomMaxMs() - Date.now())); return; }
+      if(pos < order.length){ try{ onTimeUp(); }catch(e){} }
+    }, Math.max(0, startAt + vroomMaxMs() - Date.now()));
+  }
   /* Progress pushed the instant it actually changes now too (see
      advance()'s own pushVirtualRoomProgress() call) \u2014 this interval is
      just the safety-net backup for anything that isn't a plain
