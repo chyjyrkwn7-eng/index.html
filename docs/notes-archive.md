@@ -45135,3 +45135,9 @@ every control area / MAQ question from 50 and 57 in, and 27 of the best Harris C
 (generators, mobile food, battery charging, EV chargers, riser rooms, Harris County sprinkler and alarm add-ons, existing A-2 with
 alcohol). The bank has no question on Table 5003.1.1's quantities themselves (e.g. gallons of Class IB per control area); reported to
 Madison, not written (questions are word for word the study guides). Gate (2b): no Chapter 2, no fines; fails on 21f44c4.
+
+384.164, final cut (Dec 8): "That's a lot of questions don't you think. We need our best. I want to pass this test." 241: Chapter 1
+65 (17 core admin + 48 of the 105.5 operational permit thresholds - the everyday ones: tents, assembly, special events, mobile food,
+candles, K-12, day care, LP-gas, Class I/II liquids, compressed gases, high-piled, pallets, batteries, hot work, private hydrants,
+tires; the organic peroxide / unstable / water-reactive class tables and the like left out), 9 and 10 at 30 each, 5 at 22, 3 at 18,
+4 at 12, 50/57 control areas and MAQ 15, 6/7/8 14, 11/31/33/35/App D 15, Finder 20. Gate (2) allows 150-300.
