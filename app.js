@@ -83665,6 +83665,44 @@ function showSetup(){
   try{ return showSetupBuild.apply(this, arguments); }
   finally{ if(outer){ const q = unitsBadgeQueue; unitsBadgeQueue = null; if(q && q.length) unitsFillBadges(q); } }
 }
+/* ---- SGT INTERVIEW SET (384.164) - see showSetupBuild. Picked from the Fire Code bank: Chapters 1, 3, 4, 5, 6, 9, 10, 50
+   and 57 whole; Chapter 2's egress, protection-system and hazmat terms; stairways, MAQ / control areas, fire watch, fire
+   lanes and access roads, key boxes and standpipes from Chapters 11, 33, 80 and Appendices C and D; the Finder's
+   chapter-level questions (which chapter covers what). Occupant-load calculations and the material-specific hazmat
+   chapters (51-67) left out. Each entry is the last part of a question's key (the hash), unique in the Fire Code bank. */
+const SGT_OWNER_ID = "xph5b57jbp5a";
+const SGT_SET_HASHES = "10035cg 100x3o2 101beei 1043d85 10485d0 108fwac 109kd65 10b888x 10bx6ox 10c0bg 10d3w6t 10dt9ov 10ek2ai 10ezpe1 10gu2xv 10heg5x 10mf3q1 10oepdh 10r49z4 10stfwq 10ux580 10x8ya5 10yotru 112fta5 11aqnk2 11au2lp 11g8l0y 11hf7ts 11ngpqo 11npzz6 11nuasd 11ok9t1 11ru8fe 11sy4x8 11ubqv9 11ws7rn 11xt7w9 121bnmc 125rpwl 126str5 127gpd8 12de6r2 12g61we 12grz7v 12ht80p 12pgw1z 12rsy40 12tiqkn 12xjpg7 12y3avo 139epk6 13fzxe8 13gey0z 13hbppr 13hr84y 13m5nal 13mp7l8 13ojow8 13pv8mw 13qqwps 13rioek 13s4c0t 13uhmsf 13xpna 13yl1t4 146tdio 14b814k 14d52fl 14fg2tt 14lszvs 14o72b7 14pkl17 14sz6m 14ur37a 14v76xh 154nd55 158cuw5 15bru9k 15d0uko 15egw62 15f78nu 15gzsc4 15odugc 15tj1ld 15uybh5 161ga5s 161rl6b 161ze4i 165kbos 1678rsg 16bkxvf 16bsccd 16czqcj 16ejskh 16fj36t 16mvrm 16qw8ze 16to1fx 16vo0se 16welf9 16z01uo 16zs52e 170mrzf 172owfz 1744gpg 175bslc 17a5a5d 17b3f3w 17bwtle 17d13ax 17h6d8p 17loxue 17okrlc 17qqit3 17u1nav 17vdu6y 18282wd 182h5qf 183r7an 184kphp 184xdct 188ktf6 189dwhw 18adw3x 18bdcmr 18c0ole 18g2byq 18gop6r 18l6fs 18ncc6p 18r6tl6 18t19rb 18tdwya 18tt2xn 18v237s 18vfyhd 18xu38g 18xzrkb 192129h 194vfuq 197wmr8 1982umt 19es3ee 19fglge 19grhoa 19kvt4d 19q7jir 19qq38u 19rk5g8 19up82h 19wlnha 19wzhon 1a02qjr 1a632ie 1a74dss 1aaym52 1adew2q 1akzd6c 1aovpfv 1ar4ko4 1asbr78 1ass2mr 1au6hfy 1axfsuq 1b94q4v 1b9wfra 1bdeut4 1be5yzf 1bitkck 1bpyo3e 1bromyr 1bs05e 1btct1r 1buwduu 1c07sbg 1c5bnjd 1c78ooc 1c7989q 1cendit 1cfnvcx 1ci61bf 1cill9n 1cmz63 1cnh2oc 1cthrrp 1cu256y 1cux8tw 1cv9abw 1cz9tyr 1d57sl6 1d9i6qm 1dcryob 1dek1ju 1dgqm23 1di6rlf 1dlh4i0 1dnxybe 1dpggwf 1drro69 1dvckoq 1dw38nu 1dy2ezd 1dy4mlg 1e071rq 1e6t0no 1eavvfr 1ede2xd 1en2j2l 1ep457k 1er3k6b 1es3xwy 1etnklr 1etr8xk 1evqsfv 1evvmv9 1ewuamt 1f2x9qm 1fb2wvs 1fcq3i2 1fdqt4n 1ffauwq 1ffex29 1fghxpg 1fhtdl2 1fj4ze1 1flfs8z 1flmha6 1fn28dt 1fo2iud 1fq72er 1fts8pl 1fu6vzu 1fx4nt3 1g0bj0i 1g0snqx 1g45m5q 1g6t7c7 1g6wxiw 1g8egp6 1g9s0i9 1gd094c 1ge01r0 1ghi0bh 1ghuk4m 1gjpdt 1gm3pi2 1gou5i1 1gtdc6s 1h36m6w 1hbbyfm 1hbt9ei 1hf1c1n 1hfqx01 1hg4iok 1hh5rb8 1hhmcb5 1hkokut 1hqxvk5 1hrwico 1hz2fh1 1i1dcmi 1i26zqc 1i45rzb 1i4go5v 1i851uj 1ido1ew 1ieox7y 1ifidcg 1ih644s 1iif3js 1il8qhx 1ilvmxu 1iobut6 1ipo0h6 1is05s 1iuf8oz 1j0tzmj 1j3ichx 1j6nzup 1j7hzie 1j8nfvm 1jc1kwo 1jgdrpu 1jjdiei 1jlut4r 1jnwyll 1k6tq3r 1k8ytvy 1kafuuz 1kah8pg 1kcfs60 1kcn86s 1kd707d 1kf2fcb 1khqjho 1kk8v1m 1kmu3xu 1knskcx 1knwutd 1kozi2w 1krm1c4 1kwcs6j 1kyvvbs 1l8gmf8 1lbi8c2 1lcaxzx 1ld0y0e 1llsa9f 1lr21lg 1lrs9ow 1ls6ods 1ltzey3 1lu46sw 1ly0fzt 1m04qc4 1m0cl2f 1m2y3iy 1m2zqvp 1m97bci 1marnpb 1mel9ht 1misybq 1ml9jw5 1mlgyu1 1molrgi 1mr6xa 1mwu568 1n0eh4z 1n0jdsg 1n16y0n 1n48r5z 1n7ckmg 1n9a3ov 1ncu1dz 1ndg1mc 1nek7x5 1nhuqvf 1njyuxl 1nn44ej 1np4d18 1nq9n17 1nrpvqh 1ns1bo8 1ntz30y 1nv2dil 1nzunei 1o1b8bb 1o34y8b 1o5s0sv 1o5zw6e 1o9o5f8 1oahgm1 1objdsf 1of7lki 1ofsd56 1ofvxtk 1oi97g9 1oj5933 1omhboq 1oqcmqp 1oueuns 1ovu6yq 1ozkkh7 1p0v5kq 1p2kfa1 1p3mq8o 1p4qten 1p6zioe 1pakt0b 1pg0kw8 1phupr 1pjb5vz 1pjbqxn 1pm48xt 1pn8vbd 1pnw7ft 1pt7low 1ptqzvh 1pun5yz 1pv1zsy 1pxoq38 1pzljd8 1q08j7j 1q3p6p6 1q43q6p 1q80vel 1qagn9l 1qastw2 1qb5h8b 1qbnve7 1qbxqqd 1qcyxz8 1qhfi4o 1qktkbx 1qm2tjn 1qnwk4z 1qtm6wt 1qxmip4 1r12asc 1r30g7 1r51h80 1r566cu 1r770y0 1rcnj2y 1rf229e 1rkm3fg 1rl7s50 1rliz1a 1rnl0u7 1rnorj0 1rr1xv0 1rsp9lf 1rtchp3 1rvh9x2 1rwv9q7 1rykgyy 1s31sda 1s3zt1w 1s67pho 1s6972n 1s96v9g 1sahbho 1sex0ae 1sjmzgt 1slrc94 1sol04g 1soxcg7 1sp4jl2 1sqesq4 1sutiwp 1suwet5 1sw59ux 1sxit0e 1sykmil 1t12vo9 1t1s0qq 1t4wh0a 1tbhcjl 1tdcss5 1tdurj4 1tfo5ax 1topdu5 1ts52t 1tsk1ws 1tzqzm6 1ub94js 1udnpqx 1ujdz92 1ulvexo 1unurkt 1uq4e5m 1us7q2t 1uwiprb 1v231xp 1v35gtp 1v5ju6v 1vcinxg 1vece09 1veyfum 1vhoomk 1vkphm8 1vnz5z5 1vp9ucg 1vrlstb 1vtfewi 1vudxqi 1vwkeyc 1vyqkle 1w05tb7 1w20475 1w2fg4a 1w6xarc 1w84mm3 1wdwswa 1weutf3 1wf6cax 1wi03ko 1wjh6jx 1wq4zlb 1wswvzg 1wurhuz 1wwlsvn 1wx6xw4 1wzwca4 1x1kvs3 1x3s76m 1x5ovz8 1x6wdki 1xdgt02 1xdkzyc 1xdnzp0 1xfersm 1xgguwi 1xgx5pc 1xh7cic 1xhqzfw 1xi8ggf 1xjtk21 1xm9egx 1xnav33 1xrk96g 1xrt7rj 1xspfsk 1xuoxws 1xv51ao 1xw134f 1xyl85u 1y3y9cl 1y5qj4q 1y8l6pu 1y9mc4s 1ybj23p 1yd6l3i 1yeicae 1ygnug2 1yh4hj9 1yk2icz 1ylaio5 1ylczbt 1ypfcdj 1yswsdj 1yt61ui 1yv2p5d 1ywilfp 1yxpzmg 2190qf 229tvf 276rls 29k2zu 2azev4 2clxt9 2eaah4 2jeuhd 2jzojf 2n2wul 2njh7i 2plw8l 2r07jh 2rkn17 2tvy28 2v0l5u 2z9spe 308758 30d0ed 3110eu 337geh 34ohdq 37hhtp 38nt88 38uobk 39k9ez 3anh5b 3c2des 3c2whn 3gurqg 3kxtyy 3s2cey 3snu49 3y9jiv 3zst3n 42vinb 45fo4e 46n5m6 476ujf 4bvo15 4dk6lw 4dutbu 4eccfp 4hvi90 4i644f 4jgk4r 4kf6ou 4o37b2 4pfm9e 4w4rv0 4w5pio 4x201x 510lc7 522jbm 53jcy1 53l88a 579i4r 57g4ek 59kwfx 5got1h 5gvnvw 5k7eqr 5obzzb 5qm11s 5xl3rn 61vsia 64jbvj 69e997 69et7v 6c885j 6hpidg 6mvjki 6nvoa1 6wz5bv 6zvvku 70e2fp 714s66 71mv11 7451de 77uori 78pu17 7aebh3 7d09c8 7dix7a 7dlwa7 7rbywq 7xrff0 7zg044 86bkry 8a5zbb 8b7hop 8bdr02 8bog25 8cqf32 8e27zk 8jlrhl 8pryj2 8xnhf2 93k1y3 96d46a 97ic1l 9a9x7d 9emq5c 9gozyz 9gpkci 9k49i5 9lowku 9w3x8z a0pny1 a5rb04 a6zi44 a7i2hp a7ixml a8cvr8 a9q3l1 ad1a4e adbcuf aibp3p aj3a0x anyvrc aodsii aov9ih aqmbk0 ar7ilh argc5u awiufq awudwm ax2vxz aybxp1 aykd8f azk0c9 azlvlq b2zki4 b3guua b4dycq bb4ikv bcxvya bdudvu bibg6t bkqqb6 bpo8fk brkq7 btann0 btpv7i btxtqe c2cd2c c2xuy5 c32zeb c3az6i c3kauf c5qkv3 c6w964 cec21 cikxos cqo0vv csbqp6 ct3m2p cx33g9 d0o0kw d30hnu d5ejnd d5l5cs d7m0m7 dbdl0y dffixo dg2mpm dhgqyg dmv30p dsjgv9 dwwzj8 dx6e3v dxx6l1 dzzn2h e1qfi2 e285ze e7g83j e93b16 eb3npr eektsu ejz0kc ek754v en1b4 eo5n8b epj4h eq2izf erwsnl esg3nr eu3296 euwxz4 f1hoqe f2jdn3 f31e74 f7jbjz fbnkwa fcjpmi fcsle9 fewslb ff6ab9 ff9tse fi452d fi83tu fn9ik8 foom04 fpt8tv fpti70 fsfnab fy32b g24if3 g26who g564xe g8oucn g9v784 gbzxor gck20w gh5lpy gkz7j4 gp17t3 gv7ads gvzqum gw9qch gwhep3 h9o8yo hadfzf hcvryh hea8po hlkx6z hmawnm hmd3kq ho8ij4 hqaqxm hvmpln i6vzuu iec3id iem0d4 ien5cx ijnru9 imfjgo inhtm8 iny4vq ip2x88 ipc2mb iqg0qx iso1zo ixwjc j1oecr j2uerh j3k7np jd2r1o juu023 jxpzq8 jyfvut k5zx6v k7jdfh k7pumy k8gi56 kaksx1 kbt7iq kcfnab kle87c klkbi6 kn8t2h l7jniz l9gfox le0r8n le542n lfcbnx litx3z lkakfm lmlmcc lqpkzs lrbob8 lroc17 lsj3pt m09w22 m25s1m m37ed1 m9v8ri mb7ane mbrivt mc4tl mefn7j mgp8d7 mj573m mocv28 mpvct2 mrjukj mu8gvn mudhq6 myqb7y n2pg3a n4ahnq n71ujo n7z9hk na9e50 nayhcn nc5hpq ndct18 nfgtli nhlhwa nnmrh0 nrvpog nuaj53 nvbpua nvfcia nvxtw0 o02chm o2r8ym o5f05q o5w53m o6mw71 o825yb ob8ks6 og4qrl on1kfh ovq2et ovt624 oy9rem p0zz9m p1cz0n p5tpym p6bsd2 pberz6 pco67c pcvhal pd13oq pke0x9 pmutv8 ppqtp7 pr68mh pst6al psxwr1 psynap pvm75n pxbofz q2pbd0 q4zldr q61mrx q6g1v2 qdmdnb qe0ksb qrrl5f qtm3i3 qu245m qumq9k qwfw0e r1wj4q r22wow r2ip50 r46pto ratwvu rde42h re5ebe rf2qpo rgg72a rkr1um rpmbe6 rqew1a rsj4zt rvrd1p rvuis0 rw4jlf sb4t4l scbs01 sd382o seswjo sf5zqy sjtysa sleb7 smjw2p snn815 souzda sq5x17 srmm9b st19bp stminm su12dk su7djo sve0v0 t1xqus t2lhid t3h3px taz1kq tb73pq tbqrch tcsjwm u553ui u9cdhy ucaltm ud8g38 ui2nyg uiqz2l uqxt88 uscvj uwn1ek uxt39p uzsutm v9xsi1 vajw9s vfpsn7 vi81sd vlda6j vn9lxa vq44tt vvogjt vxwcbb w0zl16 w27nmn w4s291 w9vx6t waj3a wd0j4o wfd2fy wg2r4h wkil5a wl72ls wrblim wtzjjo x2gycv x4buh2 x9vbq6 xbx2lp xfxnu xk0fvf xk0ore xkas0k xqezry xrjfb1 xrq3u2 xueeld xvifkg xyfve7 xzq6x7 y038o3 y5mro5 yi1ldp yj89tu ynqoa8 yq6qol yra1cy ys6qii yu4erd z0bc9r z399g7 z51dt7 z87vx0 z98h3b zd17qd zfex45 zg1ywg zhafxa zjff3z zjmiyn zl9ca3 zn7ill zwrgnf zy3m8d zyxfja";
+function sgtInterviewIndexes(){
+  if(BANK_CLASS !== "ifc" || ownClass() !== "ifc") return [];
+  const want = new Set(SGT_SET_HASHES.split(" "));
+  const out = [];
+  for(let i = 0; i < KEYS.length; i++){ const k = KEYS[i] || ""; if(want.has(k.slice(k.lastIndexOf("|") + 1))) out.push(i); }
+  return out;
+}
+function buildSgtInterviewCard(){
+  if(!store || store.publicId !== SGT_OWNER_ID || cfg.mode === "review") return null;
+  const ids = sgtInterviewIndexes();
+  if(!ids.length) return null;
+  const box = document.createElement("div");
+  box.className = "sgt-card";
+  const h = document.createElement("p"); h.className = "sgt-title"; h.textContent = "Sgt interview";
+  const n = document.createElement("p"); n.className = "sgt-count";
+  n.textContent = ids.length + " questions from the Fire Code chapters most likely to be asked";
+  const disc = document.createElement("p"); disc.className = "sgt-disc";
+  disc.textContent = "Disclaimer: a personal study set picked from this app's questions. It is not the interview test, the real questions may differ, and it may not cover everything on it. Visible only on your account. No XP, badges or hundos.";
+  const go = document.createElement("button");
+  go.type = "button"; go.className = "next playbtn sgt-go";
+  go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
+  go.addEventListener("click", () => {
+    const pool = freshOrder(sgtInterviewIndexes());
+    if(!pool.length) return;
+    try{ cfg.units = []; cfg.source = "all"; }catch(e){}
+    beginRun(pool, "Sgt interview");
+  });
+  box.append(h, n, disc, go);
+  return box;
+}
+
 function showSetupBuild(){
   /* Arriving with no units picked (from the mode menu, which clears them)
      is a new test: defaults. Arriving WITH units picked (a screen that sets
@@ -83747,6 +83785,12 @@ function showSetupBuild(){
   modeNote.className = "info-note";
   modeNote.style.cssText = "margin:.6rem 0 1rem;";
   panel.appendChild(modeNote);
+
+  /* SGT INTERVIEW (384.164): a study set for the owner's account only - "ONLY for me THE USER MADDOG", "combine all the
+     chapters stuff into this one unit", "No badge or anything or hundo stuff", "Put a disclaimer on there", "put it at the
+     top". Fire Code only, drawn by publicId (public; no code involved), never shown to anyone else. A labelled run, so
+     runTrackable is false: no XP, hundo, badge or unit progress; the save slot and the retake of misses still work. */
+  try{ const sg = buildSgtInterviewCard(); if(sg) panel.appendChild(sg); }catch(e){}
 
 
   /* --- units --- */
