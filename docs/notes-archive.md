@@ -45110,7 +45110,9 @@ occupant-load maths.
 - `buildSgtInterviewCard()` (above `showSetupBuild`) draws a card at the top of the units screen, above the level tabs and the list,
   only when `store.publicId === SGT_OWNER_ID` ("xph5b57jbp5a", his public id - public, no code), the bank is the Fire Code's and the
   mode is not Review. Title, count, a disclaimer, and a Start button.
-- `SGT_SET_HASHES`: 982 questions, each the last part of its key (unique in the Fire Code bank; a reworded question keeps its key via
+- `SGT_SET_HASHES`: 281 questions (first cut was 982; he asked to narrow it: "I only have about 5-6 hours to study ... We need the
+  most likely questions" - so a few per section, the most-asked sections, repeats once, permit-list items and the rarer Finder
+  chapters out), each the last part of its key (unique in the Fire Code bank; a reworded question keeps its key via
   keyText, so the set holds). Chapters 1, 3, 4, 5, 6, 9, 10, 50, 57 whole; Chapter 2 terms on egress, protection systems, hazmat,
   permits and the like; stair / MAQ / control area / fire watch / fire lane / access road / key box / standpipe / FDC questions from
   11, 33, 80 and Appendices C and D; the Finder's chapter-level questions (94 of 138 - which chapter covers what, chapter and
