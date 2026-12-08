@@ -23,6 +23,7 @@ For every adjacent pair of tabs, both directions:
  (6) FIRE CODE: its Profile has two tabs (Profile, Stats - 384 r21): a sideways drag follows the finger like the academy's and throws nothing.
  (7) no page error.
 Run:  python3 tools/check-b384-swipe.py [--only 1,2,...] [--against REV|path/to/index.html]   (--against 3a6675d must FAIL (1)(3)(5))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json, math, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 _args = sys.argv[:]

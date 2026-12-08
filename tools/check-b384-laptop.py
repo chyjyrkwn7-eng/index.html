@@ -15,6 +15,7 @@ Read off the page (a touch phone, 440x956, Fire Code):
     (idle callbacks: badge art, the flare flip-books) still get done - at least half as many run as with the mouse still, in
     the same time on the same page. (A hovering mouse used to count as a finger, so on a laptop they never ran.)
 Run:  python3 tools/check-b384-laptop.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

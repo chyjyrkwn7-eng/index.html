@@ -17,6 +17,7 @@
 
 Run `--against <previous index.html>`: it fails there (no new units, old bands).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys, os, subprocess, tempfile, functools, http.server, threading, socket
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

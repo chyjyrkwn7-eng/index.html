@@ -20,6 +20,7 @@ Every pop-up in tools/b384_pop_lib.INVENTORY is opened by the app's own function
   (6) a tall card scrolls inside itself, never its overlay (a short window, the save-code card).
   python3 tools/check-b384-popglass.py [--against OLD/index.html]    (must FAIL on the build before)
   python3 tools/check-b384-popglass.py --shots DIR                    (the contact-sheet frames: DIR/<key>-<class>-<size>.png)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_pop_lib as L

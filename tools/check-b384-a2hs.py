@@ -52,6 +52,7 @@ Get Started -> Welcome -> I'm new here -> the class -> GENERATING PROFILE -> Nov
   ONLY=iphone,clip python3 tools/check-b384-a2hs.py
   A2_SHOTS=/some/folder python3 tools/check-b384-a2hs.py      (a picture of each sheet)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 
@@ -568,7 +569,9 @@ with sync_playwright() as pw:
         ctx, pg = open_page(br, "iphone", init=seen, seed={"progress": {CODE: acct}})
         # Welcome > Sign in > the code > Continue > Sync This Device > Home
         # a device with no account opens on Get Started since 384 (6ddf9ce): its own Sign in goes straight to the code
-        pg.click(".gs-signin" if screen(pg) == "getstarted" else ".welcome-signin"); pg.wait_for_timeout(500)
+        # (384.159) Get Started has no Sign in of its own: Let's get started leads to Welcome, where Sign in is first
+        if screen(pg) == "getstarted": pg.evaluate("()=>showWelcome()"); pg.wait_for_timeout(700)
+        pg.click(".welcome-signin"); pg.wait_for_timeout(500)
         pg.fill(".synccode-entry-panel input:not([type=checkbox])", CODE)
         pg.click(".synccode-entry-panel #nextbtn"); pg.wait_for_timeout(800)
         pg.click(".synccode-confirm .next.playbtn")

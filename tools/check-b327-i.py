@@ -24,6 +24,7 @@ Every section fails on the build before (7ec06e0):
   python3 tools/check-b327-i.py
   python3 tools/check-b327-i.py --against /path/to/old/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import json
 import os

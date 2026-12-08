@@ -11,6 +11,7 @@ the academy account's own `vrooms` documents through their own handle - check-b3
      progress from the cloud;
  (4) the academy class still syncs to progress/TEST-3830 as before.
 Run:  python3 tools/check-b383-ifcsync.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

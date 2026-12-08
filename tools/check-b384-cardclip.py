@@ -5,6 +5,7 @@ outside the circles?" Read off the pixels: for every character of the page's cla
 character's drawing on and then with it hidden, and compare the ring of pixels just OUTSIDE the circle (1.5px to 14px past its edge): the drawing may
 not have painted anything there (the token's own ring and glow are in both pictures and cancel).
 Run:  python3 tools/check-b384-cardclip.py   (--against OLD/index.html must FAIL: 384.23's ghost drop, alien glyph and marksman's rifle tip are outside)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

@@ -18,6 +18,7 @@ For each Next, a trace of the main thread from the input to 700ms after it:
      the dock's sync is only moved to the slide's end, never dropped).
  (4) no page error.
 Run:  python3 tools/check-b384-qslide.py [--against REV|path/to/index.html]   (--against 3a6675d must FAIL (1)(2))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 _args = sys.argv[:]

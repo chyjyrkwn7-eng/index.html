@@ -26,6 +26,7 @@ Read off the page, both classes (the academy's 6x4 case, Fire Code's 58), iPhone
 (D) no page errors.
 
 Run:  python3 tools/check-b384-casefix.py   (--against OLD/index.html must FAIL A, B and C; ONLY=A,C runs those)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, math, io, functools, http.server, socket, threading, glob
 import numpy as np
 from PIL import Image

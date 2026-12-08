@@ -21,6 +21,7 @@ Judged on the page, by shape and never by a label or a typed figure:
   python3 tools/check-b384-selandscape.py [--against OLD/index.html]
 Fails on 384.19: (1) 568x260 browser (284 > 260) and 568x320 installed (336 > 320), (3) 7 levels at (284, 221).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, re, sys, socket, threading, functools, http.server
 from PIL import Image
 from playwright.sync_api import sync_playwright

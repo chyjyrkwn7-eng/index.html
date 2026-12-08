@@ -19,7 +19,14 @@ for i, b in enumerate(blocks, 1):
     print(f"  block {i}: {len(b.splitlines()):6d} lines  {'OK' if r.returncode == 0 else 'FAIL'}")
     if r.returncode: print(r.stderr[:600])
     os.unlink(p)
-print(f"{len(blocks)} inline blocks — " + ("ALL PASS" if ok else "SYNTAX ERRORS"))
+# (384.158) the app's code is its own file now, loaded by index.html as app.js?v=<APP_BUILD>
+_app = os.path.join(os.path.dirname(os.path.abspath(path)), "app.js")
+if os.path.exists(_app):
+    r = subprocess.run(['node', '--check', _app], capture_output=True, text=True)
+    if r.returncode: ok = False
+    print(f"  app.js : {sum(1 for _ in io.open(_app, encoding='utf-8')):6d} lines  {'OK' if r.returncode == 0 else 'FAIL'}")
+    if r.returncode: print(r.stderr[:600])
+print(f"{len(blocks)} inline blocks" + (" + app.js" if os.path.exists(_app) else "") + " — " + ("ALL PASS" if ok else "SYNTAX ERRORS"))
 # A LEFT-OVER MERGE MARKER IS NOT A SYNTAX ERROR IN A STYLESHEET: a stray "=======" line before a rule just makes the browser drop
 # that one rule (384.19 shipped one, and it silently switched off the Settings Account row's height). Any such line fails here.
 _markers = [n for n, line in enumerate(io.open(path, encoding='utf-8').read().splitlines(), 1)
@@ -58,6 +65,13 @@ def _build_guard():
     if app != srv:
         print("  MISMATCH - they are one comparison split across two files and must bump together")
         return 1
+    # (384.158) and the address index.html loads the code from carries the same build (a stale ?v= would serve the old code)
+    vm = re.search(r'<script src="app\.js\?v=([^"]+)"></script>', html)
+    if os.path.exists(os.path.join(root, "app.js")):
+        print(f"  app.js loaded as      ?v={vm.group(1) if vm else None}")
+        if not vm or vm.group(1) != app:
+            print("  MISMATCH - index.html must load app.js?v=<APP_BUILD>")
+            return 1
     return 0
 
 sys.exit(0 if (ok and _build_guard() == 0) else 1)

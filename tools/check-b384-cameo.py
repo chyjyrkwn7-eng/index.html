@@ -30,6 +30,7 @@ what is planned and up; cameoPlanFor / cameoNoteFired are the dice.
      drawing has no filter.
  (G) no page errors.
 Run:  python3 tools/check-b384-cameo.py [--only A,B,...] [--against REV|path]   (--against 1cb2318 must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, os, re, socket, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

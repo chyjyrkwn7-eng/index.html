@@ -26,6 +26,7 @@ Asserts (shape, read off the page - no label strings, no typed colours):
 
   python3 tools/check-b384-classswitch.py [--only phone,ipad,tab,reduce,cpu4] [--against REV|path] [--video DIR] [--report]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)

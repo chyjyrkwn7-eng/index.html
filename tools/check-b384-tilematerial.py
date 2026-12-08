@@ -24,6 +24,7 @@ menu), every visible row tile:
     holding the Advanced settings row (.adv-toggle) - is grey (chroma under 16);
 (8) no page errors.
   python3 tools/check-b384-tilematerial.py [--against OLD/index.html]   (must FAIL on cd34de2)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys, colorsys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

@@ -25,6 +25,7 @@ source, CheckboxInputType.cpp / RenderThemeIOS.h; see the WK block below):
      steps): the frame that shows the bar's answer comes before the screen is built, and every tap or click lands.
 Chromium has no Taptic Engine: (S) holds WebKit's rules for when a switch plays its tick, emulated from WebKit's own code, not the buzz.
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-tabfeel.py [--quick] [--only T,R,S,D] [--against OLD/index.html]   (--against must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time, math, random, re, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

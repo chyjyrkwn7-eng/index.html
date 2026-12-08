@@ -11,6 +11,7 @@ Stages (made-up accounts on the in-memory Firestore of check-b384-unlocks.py, it
          banner (Full Case / Completionist) plays on Home, and it is worn on Profile and the Leaderboard.
 Phone: iPhone 17 Pro Max 440x956 @2x; tablet: iPad Pro 11" 834x1194 @2x (the tablet shoots the mid stage's main screens).
 Files: OUTDIR/<cls>-<dev>-<stage>-NN-<name>.png. A step whose screen is not there prints "skip"."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

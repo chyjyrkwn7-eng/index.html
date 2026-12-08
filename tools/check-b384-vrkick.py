@@ -16,6 +16,7 @@ stand-in served over HTTP). Accounts, names and codes are made up. Every section
      has finished is never removed, however quiet;
  (N) no sync code in any `vrooms` document; no page errors.
 Run:  python3 tools/check-b384-vrkick.py     (--against OLD/index.html must FAIL)    ONLY=S,G to run some sections"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-vroom-review.py"), encoding="utf-8").read().split("\nwith sync_playwright() as pw:")[0]

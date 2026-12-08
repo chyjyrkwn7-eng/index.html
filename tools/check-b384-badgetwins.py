@@ -48,6 +48,7 @@ COLOURS, per class, read off the page:
       near-black one glows in a light that can be seen (badgeThemeFor(u).g, L* 45 or more).
   (5) no page errors in either class.
   python3 tools/check-b384-badgetwins.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, itertools, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))

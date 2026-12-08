@@ -25,6 +25,7 @@ Played in Chromium, in the Fire Code class and in the academy, and read off the 
      icon's centre sits within 25 units of the outline's own (Chapter 59 had 4 units and drew nothing; Chapter 36's tau sat high).
 Run:  python3 tools/check-b384-chapterbadges.py   (--against OLD/index.html must FAIL; --base FILE is the build compared in (4),
 default origin/main's)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 against = sys.argv[sys.argv.index("--against") + 1] if "--against" in sys.argv else None

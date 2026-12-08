@@ -4,6 +4,7 @@ bottom edge to the app switcher, iOS takes the touch away from the page (touchca
 the pause screen can still be drawn into the picture iOS keeps. A touch that starts higher up and is cancelled does not pause it.
   python3 tools/check-b376-b.py   (--against: copy the old index.html and version.json over first)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("st", os.path.join(HERE, "check-savetest.py"))

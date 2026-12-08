@@ -27,6 +27,7 @@ test and every card picked (Select all) for the selected-state legs. Everything 
  (9) no page errors.
 (5), (7) and (9) guard what worked before (they pass on the previous build too); every other leg fails on it.
   python3 tools/check-b384-unitcards.py [--against OLD/index.html]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

@@ -21,6 +21,7 @@ classes, on the made-up rich accounts of check-b384-unlocks.py (an in-memory Fir
       inside a card more than a screen away from the view (motion only near the screen).
   python3 tools/check-b384-unlocks2.py [--against REV|path/index.html] [--only U1,U5] [--cls academy|ifc]
 --against b27f363 must FAIL (none of this exists there)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

@@ -43,6 +43,7 @@ asserted is main-thread CPU (1x-equivalent, as tabbutter reads it) and shapes):
 
 Run:  python3 tools/check-b384-tabaudit.py [--quick] [--part 1|2] [--only 1,2,...] [--against REV|path/to/index.html]
       --against origin/main FAILS (1) aria-current, and (S2).  The rest hold on both: they guard what is right today."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, time, json, statistics, collections, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 argv = sys.argv[1:]

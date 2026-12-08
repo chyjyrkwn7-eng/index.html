@@ -8,6 +8,7 @@ For each id it writes OUTDIR/<tag>-<id>.png: the character as a big round coin (
 can be seen), and an unlock-card coin (7.6rem) at device pixel ratio 3, side by side; and OUTDIR/<tag>-sheet.png
 with every id at 4x. It builds each character with the app's own buildAvatarCharSVG.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

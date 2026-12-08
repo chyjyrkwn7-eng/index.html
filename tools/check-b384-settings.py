@@ -27,6 +27,7 @@ iPhone 17 Pro Max (440x956), dark, Settings:
     27-29px tile (this one cannot fail on the build before - it passes there too; it is run against a build with every tile stripped);
 (4) no page errors.
 Run:  python3 tools/check-b384-settings.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, colorsys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

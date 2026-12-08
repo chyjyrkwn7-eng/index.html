@@ -18,6 +18,7 @@ The book never goes into the repo (the repo is public): its path is given when t
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149 package> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b383-ifcbook.py
       (--against OLD/index.html: on 382, before the flash cards' own-tap guard, the taps turn the card)
 SHOTS=<folder> saves a picture of each card with its code open."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

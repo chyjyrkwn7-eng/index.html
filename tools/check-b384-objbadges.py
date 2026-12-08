@@ -64,6 +64,7 @@ part-6-academy.js): every one authored, the same spec, thinness, wall, bevel, re
 then the Fire Code side's job. In either class only that class's own units are read (CHAPTER_OBJ holds both classes' entries).
 Run:  python3 tools/check-b384-objbadges.py   (--against OLD/index.html must FAIL for the prototype chapters; --index SCRATCH/index.html gates a
 merged scratch page; --base FILE is the build compared in (8))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 against = sys.argv[sys.argv.index("--against") + 1] if "--against" in sys.argv else (sys.argv[sys.argv.index("--index") + 1] if "--index" in sys.argv else None)

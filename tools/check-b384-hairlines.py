@@ -13,6 +13,7 @@ lines run across its card now, on purpose - (1)-(3) skip it, check-b384-lbclean 
 (4) every screen named has at least one line to measure, and no page errors;
 (5) (384) every line is drawn in a colour you can see (its alpha above 0) - the Leaderboard's were transparent from 383 to 384.
 Run:  python3 tools/check-b384-hairlines.py   (--against: copy the old index.html over first, as check-b382-board)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 _s = open(HERE + "/check-b382-board.py").read()

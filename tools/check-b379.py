@@ -12,6 +12,7 @@ keeps its red "being verified" note, naming the answer that question counts;
 with no click at all (what iOS does when it takes the press as a drag of the switch: the tick, and nothing), and is not picked by a touch
 that slides off it.
 Run:  python3 tools/check-b379.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, io, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

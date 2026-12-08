@@ -4,6 +4,7 @@ Asserts shape, read off the page: the round 44px back button and the centred tit
 units screen uses, at the same height; no corner title; the question under it in the body's face;
 the cards' titles in the body's face (not the serif); Back goes Home; the tour's targets are there.
 Run:  python3 tools/check-b383-modeselect.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

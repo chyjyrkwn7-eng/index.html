@@ -9,6 +9,7 @@ them. On the academy account with an empty board:
  (4) a code nobody has still says so (and asks the cloud only once), in words that name the classes;
  (5) no page errors.
 Run:  python3 tools/check-b384-friendcode.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

@@ -2,6 +2,7 @@
 loops where they were seen last, and the loop clock agrees with them; the Leaderboard rows below the first screenful
 are all filled within a second of the list being built (on a slow device), the screenful at once; the speed test
 reports the returns.   Run:  python3 tools/check-b356.py"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

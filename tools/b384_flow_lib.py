@@ -4,6 +4,7 @@ an in-memory Firestore stub), and a WALKER that signs a new account up the way a
 
 Counting is read off the page, never typed: a tap is a button the walker pressed, plus one per box Nova showed (the page's own
 __nova.count lines, each taken once), a screen is a distinct data-screen / panel the stage held."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, threading, time
 from playwright.sync_api import sync_playwright
 

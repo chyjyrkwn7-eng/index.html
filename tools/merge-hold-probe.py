@@ -19,6 +19,7 @@ READS ONLY. Needs the admin key (it reads `progress`). Prints accounts as acct1,
 public ids; never a sync code. OUT.json is keyed by the target's public id and holds character
 and banner ids only.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import copy
 import functools
 import http.server

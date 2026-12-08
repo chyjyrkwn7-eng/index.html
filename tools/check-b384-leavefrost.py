@@ -24,6 +24,7 @@ smears the stripes (ratio near 0); one whose backdrop root cuts it off from the 
   (5) no page errors.
   python3 tools/check-b384-leavefrost.py [--against OLD/index.html]   (must FAIL on the build before)
   python3 tools/check-b384-leavefrost.py --shots DIR                  (before/after frames: DIR/<key>-<size>.png)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, statistics, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_pop_lib as L

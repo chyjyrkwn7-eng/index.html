@@ -47,6 +47,7 @@ E. THE XP BOX'S FOOT (the level, the character, the bar under them): its parts i
 
 Every section fails on 185cc5c (A only with --sabotage-loop: the loop it guards against was fixed in build 331).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, math, os, re, socket, sys, threading, time, glob
 from playwright.sync_api import sync_playwright
 

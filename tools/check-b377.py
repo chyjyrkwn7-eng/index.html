@@ -6,6 +6,7 @@ the background keeps its art; (6) a board switch brings the screenful back as lo
 flares as loops only; (7) the bar is see-through glass (a blur of at most 10px over a body at most 30% dark); (8) what a new screen puts off until it has settled
 waits until the glass has handed over to the platter (the settle window is still open at the hand-over).
 Run:  python3 tools/check-b377.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

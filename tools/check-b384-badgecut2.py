@@ -23,6 +23,7 @@ own page with its row lit; where the scene would have played over Home, one top 
 (J) every unit of both classes: the scene builds, in motion and still, none throwing (the sweep that found no other silent case; passes on main too)
 
 Run:  python3 tools/check-b384-badgecut2.py   (--against OLD/index.html must FAIL (A, B, C, E); ONLY=A,C runs those)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, json, os, re, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("tb", ROOT + "/tools/trace-badge-run.py"); tb = importlib.util.module_from_spec(spec); spec.loader.exec_module(tb)

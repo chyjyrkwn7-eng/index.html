@@ -3,6 +3,7 @@ check-b384-unlocks.py: Customize, All unlocks, the ladders, the Characters / Ban
 Chromium's own recorder (Playwright video), converted to mp4 with ffmpeg. Touch scrolling is driven by script, so the motion is even.
 
   python3 tools/record-b384-unlocks2.py OUT.mp4 [--src index.html] [--cls academy|ifc]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, subprocess, sys, tempfile, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

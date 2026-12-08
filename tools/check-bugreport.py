@@ -12,6 +12,7 @@ never the code that opens their account.
 
   python3 tools/check-bugreport.py
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import sys
 import functools, http.server, io, os, re, socket, threading, json
 from playwright.sync_api import sync_playwright

@@ -9,6 +9,7 @@ The room document is driven directly rather than through Firestore - the
 SDK is blocked in the sandbox - so what is exercised is the app's own
 snapshot handler, the same path a real message arrives on.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

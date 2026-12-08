@@ -1,6 +1,7 @@
 """Build 369: the Drag test runs on the Leaderboard (animated rows under the bar) and a release during it does not leave the screen; the page carries html.tab-held
 while the tab bar is held (the looks that pause animations use it).
 Run:  python3 tools/check-b369.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

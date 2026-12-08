@@ -22,6 +22,7 @@ helpers): today from 00:00, this week from Monday 00:00, this month from the 1st
 (9) a tap on a row opens that test's page, which names its units in full; Back returns to the list;
 (10) no page errors.
 Run:  python3 tools/check-b384-testhistory.py   (--against REV|OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, subprocess, tempfile, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -22,6 +22,7 @@ genuinely reached zero measures under 2.
 Device-independent, so it runs once.
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import functools
 import http.server

@@ -30,6 +30,7 @@ Installed, an iPhone's user agent, 440x956 at 3x, real touches (CDP), the CPU sl
     within 1.5px, and not past a third of the icon in). The colour per theme is tools/check-b384-newdot.py's.
 (6) no page errors.
 Run:  python3 tools/check-b384-board2.py [--against REV] [--only 1,2,...]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

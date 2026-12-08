@@ -42,6 +42,7 @@ moved there and runs on). iPhone 17 Pro Max (440x956), installed, both classes. 
      part of it) is above the hat in elementsFromPoint; and no part of any hat (its pixels, at 3x) reaches the inner ring (r108).
  (10) no page errors.
 Run:  python3 tools/check-b384-festive.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import datetime, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

@@ -118,6 +118,7 @@ Real touches on an iPhone 17 Pro Max (440x956 @3), installed:
      other, under the planet; the daily question card at the bottom right;
      Nova's character and badge rows glide on a laptop.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import itertools
 import os

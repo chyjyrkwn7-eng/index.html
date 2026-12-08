@@ -41,6 +41,7 @@ F. THE SECRET FLARE SCENES ARE SCORED. They were the one set of cutscenes
 
 Every section fails on 7ec06e0 and passes on this build.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

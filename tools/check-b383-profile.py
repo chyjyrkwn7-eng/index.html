@@ -28,6 +28,7 @@ Checks (measured on the page, phone 440x956):
   4. (383, from a Calendar screenshot: "I notice the test one is glowing. Ensure they are all the same cohesive look")
      the calendar's key and grid dots carry no glow, phone and iPad.
 Run:  python3 tools/check-b383-profile.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

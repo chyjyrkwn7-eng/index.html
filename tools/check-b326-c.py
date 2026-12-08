@@ -43,6 +43,7 @@ Madison's words, each held by checks that FAIL on build 325
 
 Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import json
 import os

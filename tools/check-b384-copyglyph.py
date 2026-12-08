@@ -7,6 +7,7 @@ On an iPhone 17 Pro Max, in each place the control lives (the save-your-code car
 the Sync well, the friend code's row); (5) opening the save-code card does not focus it (a focused button drew a white ring
 round it on a phone); (6) no page errors.
 Run:  python3 tools/check-b384-copyglyph.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cbx", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec)

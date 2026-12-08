@@ -22,6 +22,7 @@ Round 4 (383, "Hundo effects, they all need to be better"): all four Fire Code e
 in Emergency Lights' place); and every animation they start moves only transform and opacity, no sprite of
 theirs carries an svg filter, and no screen play puts up more than 170 elements.
 Run:  python3 tools/check-b382-ifcart.py   (add --against old.html: copy it over index.html first, as the other checks do)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = ROOT + "/tools"
 # (384) record-landing.py no longer wraps the cutscene harness (Get Started round 2 made it self-contained), so the
@@ -174,7 +175,7 @@ off = [n for n in ["Hotshot", "Sparky", "Truckie", "Air Attack", "Rescue Diver",
 chk("no round-1 character he turned down is left in Fire Code (%s)" % off, not off, off)
 # (384) "I don't like the plane examiner ... a fire extinguisher character", "Let's not do the investigator, can you make that a
 # hazmat monster", "I don't like public educator, try something else": those three are the Extinguisher, Toxic Spill and Hydrant now
-need = ["Undercover", "Toxic Spill", "Exit", "Strobe", "Sprinkler Head"]   # (384 round 16) the Exit replaces the Fire Marshal; (384 round 12) the Fire Marshal replaced The Irons; (384 r9) Undercover and The Irons replace the Lookout and the Smoke Alarm (r8: they replaced Undercover and Pump Operator) (r7: Pyrotech and Salamander) (r5: the Extinguisher and Hydrant)
+need = ["Undercover", "Toxic Spill", "Signal", "Strobe", "Sprinkler Head"]   # (384.161) Signal replaces the Exit; (384 round 16) the Exit replaces the Fire Marshal; (384 round 12) the Fire Marshal replaced The Irons; (384 r9) Undercover and The Irons replace the Lookout and the Smoke Alarm (r8: they replaced Undercover and Pump Operator) (r7: Pyrotech and Salamander) (r5: the Extinguisher and Hydrant)
 chk("the extinguisher, toxic spill, hydrant, strobe and sprinkler-head characters are there (%s)" % [n for n in need if n not in F["cnames"].values()], all(n in F["cnames"].values() for n in need))
 gone = [n for n in ["Plans Examiner", "Public Educator", "Investigator"] if n in F["cnames"].values()]
 chk("...and the plans examiner, public educator and investigator he turned down in 384 are gone (%s)" % gone, not gone, gone)

@@ -22,6 +22,7 @@ pixels, looked at for all 44); this gate holds the part of it that is decided fr
   PDFJS_DIR=<pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b384-tablerows.py [--against FILE|REV]
   --against takes an ifc-viewer.js file or a commit (its ifc/ifc-viewer.js). Against 4dfd194 (before this): (1), (2), (3) and (4) FAIL.
 The book never goes into the repo; it is read where it lies."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/")

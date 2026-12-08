@@ -35,6 +35,7 @@ are under MOVE_MIN in some window (Certified, Plan Review, Inspection Team, Squa
 Sweep, Nebula, Comet), (3) the still tiles do not run or move.
 --table prints every banner's running count and its three window numbers, and how many frames each scroll stop took to settle.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

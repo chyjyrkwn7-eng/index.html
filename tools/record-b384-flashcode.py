@@ -8,6 +8,7 @@ The phone clip is at 4x CPU; the iPad's at 1x.
 
   PDFJS_DIR=... python3 tools/record-b384-flashcode.py OUTDIR [--against FILE] [--tag before|after] [--device phone|ipad|both]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, json, os, re, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from playwright.sync_api import sync_playwright

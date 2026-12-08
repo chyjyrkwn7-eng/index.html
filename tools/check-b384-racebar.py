@@ -5,6 +5,7 @@ Madison: "Why is the chat icon on top of the race?" On the results screen (other
 chat button covered the finish flag. This shows the line on a screen with no question counter row and measures it against the chat
 button on a phone, a small phone and a tablet; and checks a question's own arrangement is untouched (no extra gap above the line).
   python3 tools/check-b384-racebar.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

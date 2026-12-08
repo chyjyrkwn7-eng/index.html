@@ -27,6 +27,7 @@ Read off the page, an existing account (signed up, has answered questions, the H
 (11) the key is class26e.a2hs.bar, in localStorage only (nothing of it on the account's store); no page errors.
 Run:  python3 tools/check-b384-a2hsbar.py   (--against OLD/index.html must FAIL)
       ONLY=where,stay python3 tools/check-b384-a2hsbar.py      A2B_SHOTS=/some/folder  (a picture of each)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py")).read(); _src = _src[:_src.index("\nwith sync_playwright() as pw:")]
@@ -50,7 +51,9 @@ def acct(answered=300):
             "seenAppearanceTour": True, "lifetime": {"points": 1200 if answered else 0, "answered": answered, "correct": int(answered * .8)}}
 def init(a2hs="yesterday", answered=300):
     """an existing account. a2hs: the one-time walkthrough's key ('yesterday' = shown a day ago, 'owed', '' = never shown)"""
-    extra = {"yesterday": "localStorage.setItem('class26e.a2hs', String(Date.now() - 864e5));",
+    # (384.157) a 'yesterday' account has already had this round's one-time warning (class26e.a2hs.remind), so the bar's own flows
+    # are what is measured here; the warning itself is check-b384-b157's (7)
+    extra = {"yesterday": "localStorage.setItem('class26e.a2hs', String(Date.now() - 864e5)); localStorage.setItem('class26e.a2hs.remind', '157s');",
              "owed": "localStorage.setItem('class26e.a2hs', 'owed');", "": ""}[a2hs]
     return SEEN + "localStorage.setItem('class26e.drill.v1', %s);" % json.dumps(json.dumps(acct(answered))) + \
         "localStorage.setItem('class26e.synccode','%s');" % CODE + extra

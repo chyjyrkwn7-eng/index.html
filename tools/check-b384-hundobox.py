@@ -15,6 +15,7 @@ is read off the page next to the XP card:
       three of the four effects;
  (B4) Confetti's box (untinted) is that card as well (no glow layer: the plain card with its gold number, as it was).
 Run:  python3 tools/check-b384-hundobox.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-extspr.py")).read().split("\nsrv, port = serve()")[0]

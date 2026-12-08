@@ -20,6 +20,7 @@ Firestore stand-in over HTTP. Accounts and codes are made up. Every number is re
      saved, and the Drill drops it; planted DURING the Drill it still does not stop the save (the save path never reads it);
  (N) no page errors.
 Run:  python3 tools/check-b384-roomleft.py     (--against OLD/index.html must FAIL)    ONLY=L,S to run some sections"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-vroom-review.py"), encoding="utf-8").read().split("\nwith sync_playwright() as pw:")[0]

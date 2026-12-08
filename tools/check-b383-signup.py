@@ -35,6 +35,7 @@ text fields 16px+, no two pieces of a sign-up screen on top of each other, no ow
   ONLY=fresh,signin python3 tools/check-b383-signup.py
   SU_SHOTS=/some/folder python3 tools/check-b383-signup.py                 (a picture of every step)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, io, json, os, re, socket, sys, threading, time
 from playwright.sync_api import sync_playwright
 

@@ -7,6 +7,7 @@ coin's circle and a 1-unit grid ticked on top, so a part that floats, a gap at a
 Writes OUTDIR/<id>.png (px x px = 34 viewBox units, i.e. px/34 per unit; 680 = 20px a unit = 4x a 170px figure at 5 css px/unit)
 and, with --sheet, OUTDIR/audit-sheet.png (all of them side by side, labelled).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

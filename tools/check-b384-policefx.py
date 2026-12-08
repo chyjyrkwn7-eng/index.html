@@ -37,6 +37,7 @@ off the effect's own show, never off typed numbers:
 
   python3 tools/check-b384-policefx.py [--against OLD/index.html]   (must FAIL on 3b6f4ad)
   B384P_ONLY=A,C   runs those sections only."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, io, os, re, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py"))

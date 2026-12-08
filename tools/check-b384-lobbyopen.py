@@ -7,6 +7,7 @@ tap (switch on) it changes - the two lines differ and the on one names the class
 14px+ above the first player (it was 7 / 11); (4) the game's name and icon are the game's colour (not the plain ink), for a race, a tug and a battle,
 and the three differ; (5) no page errors.
   python3 tools/check-b384-lobbyopen.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

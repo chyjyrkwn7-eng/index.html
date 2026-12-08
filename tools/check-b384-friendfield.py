@@ -7,6 +7,7 @@ iPad Pro 11":
  (5, r9) the hint centred top to bottom by its ink, within 1px;
  (4) with no friends, the card's one line ("Nobody yet...") is centred in it - his next screenshot, the card circled: "This isn't centered".
 Run:  python3 tools/check-b384-friendfield.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

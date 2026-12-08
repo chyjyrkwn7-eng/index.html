@@ -29,6 +29,7 @@ Pro Max (440x956 @3) and an iPad Pro 11" (834x1194 @2):
      the same drag scrolls the list and the sheet stays; a drag down on the
      composer row (not the field) pulls it too. The page behind never moves.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

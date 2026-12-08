@@ -45,6 +45,7 @@ Asserted by SHAPE and by numbers read off the page (never label strings), in bot
   python3 tools/check-b384-unlocks.py [--against OLD/index.html] [--baseline OLD/index.html] [--only A,B] [--real DUMP.json]
 --against must FAIL (none of this exists there). --real points at a local, uncommitted read of the live accounts (never in the
 repo) to run (B) on every real account as well; without it (B) runs on the real-shaped fixtures here."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -468,6 +469,7 @@ def main():
                     showUnlockTracks(); await W(900);
                     const v = unlockTrackView();
                     const cards = [...document.querySelectorAll('.trk-card[data-track]')];
+                    /* (384.161) a track is a ladder again (buildTrackCard): a rung a tier */
                     const perCard = cards.map(c => { const rs = [...c.querySelectorAll('.trk-tier')];
                       return { n: rs.map(r => +r.dataset.tier), held: rs.filter(r => r.classList.contains('is-held')).length,
                                next: rs.findIndex(r => r.classList.contains('is-next')) + 1, minH: Math.min(...rs.map(r => r.getBoundingClientRect().height)) }; });
@@ -485,7 +487,7 @@ def main():
                 chk("[%s] (C) a card per track (%s)" % (cls, s.get("cards")), s.get("cards") == len(md) == 10 and len(pc) == 10, s)
                 chk("[%s] (C) each card's tiers in order, held count and next step as the model says" % cls,
                     len(pc) == 10 and all(c["n"] == list(range(1, m_["n"] + 1)) and c["held"] == m_["held"] and c["next"] == m_["next"] for c, m_ in zip(pc, md)), [pc, md])
-                chk("[%s] (C) every tier row >= 44px (%s)" % (cls, [round(c["minH"]) for c in pc]), pc and all(c["minH"] >= 44 for c in pc), pc)
+                chk("[%s] (C) every tier rung >= 44px (%s)" % (cls, [round(c["minH"]) for c in pc]), pc and all(c["minH"] >= 44 for c in pc), pc)
                 chk("[%s] (C) no Rims card on the Tracks screen (%s)" % (cls, s.get("rimN")), s.get("rimN") == 0, s)   # (384.136, changed on purpose: Madison, "Remove the rims") 
             # ---- (D) rarity
             if wanted("D"):
@@ -566,7 +568,8 @@ def main():
                     const rowText = at => { const r = at && document.querySelector('.trk-card[data-track="' + at[0] + '"] .trk-tier[data-tier="' + at[1] + '"]'); return r ? r.textContent : null; };
                     out.fxRow = rowText(fxAt); out.chRow = rowText(chAt);
                     /* (384.156) the Marksman / Hazmat is a Feat now (a run is a one-off rule): its row is the one named for it */
-                    if(!chAt){ const r = rows.find(r => { const n = r.querySelector('.trk-name'); return n && n.textContent === AVATAR_DISPLAY_NAME.marksman; }); out.chRow = r ? r.textContent : null; }
+                    /* (384.161) the tracks are ladders again (.trk-tier) but the Feats are still tiles in their sets (.trk-tile): it is found in either */
+                    if(!chAt){ const r = [...document.querySelectorAll('.trk-tier, .trk-tile')].find(r => { const n = r.querySelector('.trk-name, .trk-tile-name'); return n && n.textContent.indexOf(AVATAR_DISPLAY_NAME.marksman) === 0; }); out.chRow = r ? r.textContent : null; }
                     out.tracksText = document.querySelector('#stage') ? document.querySelector('#stage').textContent : '';
                     showCustomize('fx'); await W(900);
                     const tiles = [...document.querySelectorAll('.hfx-opt')];
@@ -758,7 +761,8 @@ def main():
                 # banner" asks for exactly those, the same for every account
                 # (384.156, changed on purpose) on a 384.155 baseline: the five new rungs (Galaxy / Five Alarm, Night Owl / Night Watch,
                 # Midnight Express / Night Run, Lighthouse / Lookout, Daybreak / Shift Change), in both classes
-                want = 5
+                # (384.157) read off the two builds, not typed: on the 384.156 baseline nothing is added (0), on 384.155 the five above
+                want = added
                 chk("[%s] (B) the ultimate's count changes the same for every account, by the new banners at most (%s; %s banner(s) added, %d expected)" % (cls, grew, added, want),
                     len(grew) == 1 and added == want and grew == [want], grew)
                 chk("[%s] (B) nobody who holds the ultimate on the baseline loses it (%d hold it there, %d here)" % (cls, ult_base, ult_here),

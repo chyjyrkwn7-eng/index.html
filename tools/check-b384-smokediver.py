@@ -20,6 +20,7 @@ document and its __floor are written from the clamped copy) took the count off t
  (D) THE INHERITED COUNT IS STILL CAUGHT: 640 retakes and twelve Hardcore units on 5 misses are put at what its own record supports,
      the character is locked and not worn (r23's check B).
 Run:  python3 tools/check-b384-smokediver.py [--against OLD/index.html]     (--against 384.19 must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-fcchallenges.py"), encoding="utf-8").read().split("\nwith sync_playwright() as pw:")[0]

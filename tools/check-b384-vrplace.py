@@ -25,6 +25,7 @@ Drives the real result functions with room documents (the fake Firestore check-b
   12 the room's chat is reachable from the final screen (the Room button opens it)
   13 no page errors, and every game ends on the results screen
   python3 tools/check-b384-vrplace.py [--against OLD/index.html]   (every check must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

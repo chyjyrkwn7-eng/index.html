@@ -8,6 +8,7 @@ on this one for the before / after numbers.
   python3 tools/record-b384-seg.py --against /tmp/prev-index.html --json before.json
   python3 tools/record-b384-seg.py --devs phone-installed --only profile --cpu 1
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b384_seg_lib as L

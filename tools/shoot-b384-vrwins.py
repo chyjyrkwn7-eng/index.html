@@ -6,6 +6,7 @@ The option is swapped into the page at run time (BANNER_ART.vrtop10, its name an
 The harness is check-b384-unlocks.py's (an in-memory Firestore; made-up classmates; Rosa wears the banner).
 
   python3 tools/shoot-b384-vrwins.py OUTDIR [--src index.html] [--cls academy|ifc] [--dev pm|ipad] [--opts abcd]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

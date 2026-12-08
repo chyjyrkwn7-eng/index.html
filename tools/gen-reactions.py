@@ -35,6 +35,7 @@ get it there. The generator fills in the ends, so nothing can jump:
     with motion off every grade still lands on its final picture.
 Only transform and opacity move. No SVG filter anywhere.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

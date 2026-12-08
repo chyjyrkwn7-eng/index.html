@@ -15,6 +15,7 @@
   8. Fire Code never says "unit": Home, the chapters screen, the hold card, Profile, Stats, the badge case, the road
      map, a test, its pause and its results. The book's own words stay. The academy still says "unit".
 Run:  python3 tools/check-b382-ifc.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = ROOT + "/tools"
 ok = True

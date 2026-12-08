@@ -4,6 +4,7 @@
 Madison, twice: "It's not centered". A mono face with line-height 1 puts its digits high in the line box, so equal padding left them
 about a pixel and a half nearer the top. This renders each clock at 3x and 2x and measures the space above and below the ink.
   python3 tools/check-b384-clocks.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

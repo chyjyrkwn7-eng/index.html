@@ -25,6 +25,7 @@ read here: the book is not in the repo, and its pointers use the kit's other rea
   --against REV takes a commit (its index.html AND ifc/ifc-viewer.js are served); a FILE is an index.html (its viewer: --viewer, else
   origin/main's). Against 384.38 (origin/main before this) it FAILS: on the D103.6 sentence and on many more.
 OUT_JSON=<file> writes every citation's measurements."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, mimetypes, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

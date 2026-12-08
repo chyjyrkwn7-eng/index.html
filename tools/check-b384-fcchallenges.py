@@ -27,6 +27,7 @@ wins and hosted matches, a 300-run, a passed 450-question test, 5,400 answers):
 
 Shapes are asserted, not labels: the tables are read off the page.
 Run:  python3 tools/check-b384-fcchallenges.py [--against OLD/index.html]     (--against must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-friends.py")).read().split("\nwith sync_playwright() as pw:")[0]

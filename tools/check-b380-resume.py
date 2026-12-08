@@ -4,6 +4,7 @@ it stutters and the pause menu lags to open". Profiled: launch warm-ups (the bad
 pictures) running in 130-640ms slices at 4x CPU behind the Pause menu. Safari has no
 requestIdleCallback, so it is taken away here too.
 Run:  python3 tools/check-b380-resume.py   (--against: copy the old index.html over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

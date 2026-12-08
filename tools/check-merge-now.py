@@ -21,6 +21,7 @@ stand-in server (dry run writes nothing, --yes writes once, a second run changes
 nothing, floors only rise, refusals, a concurrent write aborts, no sync code is ever
 printed); 3 parity with the app's own functions; 4 the mutants.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import contextlib
 import copy
 import functools

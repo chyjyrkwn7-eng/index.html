@@ -42,6 +42,7 @@ On both reference devices where a device matters (iPhone 17 Pro Max
      part") - and the lid's outside carries a row of stitching, in the
      cutscene's case and the Badges tab's alike.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import io
 import os

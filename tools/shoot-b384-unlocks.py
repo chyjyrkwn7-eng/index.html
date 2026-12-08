@@ -3,6 +3,7 @@ the Leaderboard with banners along the edge and rims on the plates. iPhone 17 Pr
 classes. Made-up classmates; the harness is check-b384-unlocks.py's (an in-memory Firestore).
 
   python3 tools/shoot-b384-unlocks.py OUTDIR [--src index.html] [--only academy|ifc] [--dev pm|ipad]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

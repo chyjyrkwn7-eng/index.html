@@ -27,6 +27,7 @@ right..?" / "Let's automatically put the sound on as default now."
 
   python3 tools/check-b327-a.py [--against old-index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

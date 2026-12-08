@@ -12,8 +12,11 @@ In a Fire Code drill of county questions (their code is the county booklet in th
 (3) a tap on "Hide the code" shrinks it over several frames back to the pill, and it ends shut;
 (4) the next answer then comes with it shut;
 (5) a Review list does not open its boxes because the choice was "open" (it would draw every one on the page);
+(7) (384.161) shut by hand, the next question missed on the first try still comes shut (a miss used to open it whatever was chosen);
+(8) (384.161) test to test: a new drill's first answer comes as the last was left (shut; then open, a missed answer included);
 (6) no page errors.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149 package> python3 tools/check-b384-codeslide.py [--against OLD/index.html]   (must FAIL there)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-test.py")).read().split("\nwith sync_playwright() as pw:")[0]
@@ -42,6 +45,12 @@ TRACE = """(ms)=>{ window.__h=[]; const t0=performance.now();
   const f=()=>{ setTimeout(s, 0); if(performance.now()-t0<ms) requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
 def answer(pg, cdp):
     G["answer_right"](pg, cdp)
+def answer_wrong_then_right(pg, cdp):
+    c = pg.evaluate("""()=>{ const r=correctSlot(order[pos]); const el=[...document.querySelectorAll('.qpanel .choice')].find(e=>e.dataset.index!==String(r));
+      el.scrollIntoView({block:'center',behavior:'instant'}); const b=el.getBoundingClientRect(); return [b.left+b.width/2, b.top+b.height/2]; }""")
+    G["tap"](cdp, *c); pg.wait_for_timeout(1500)
+    G["answer_right"](pg, cdp)
+CODE_OPEN = "()=>{ const d=document.querySelector('.qpanel details.ifc-code'); return d ? d.open : null; }"
 def next_q(pg):
     pg.evaluate("()=>{ const b=document.getElementById('nextbtn'); if(b) b.click(); }")
     for _ in range(60):
@@ -93,6 +102,18 @@ with sync_playwright() as pw:
     next_q(pg); answer(pg, cdp)
     open4 = pg.evaluate("()=>{ const d=document.querySelector('.qpanel details.ifc-code'); return d ? d.open : null; }")
     chk("(4) after closing it, the next answer comes shut (%s)" % open4, open4 is False)
+    # (7) 384.161: shut by hand, a WRONG first try still comes shut ("the next question and so on would keep the drop down closed")
+    next_q(pg); answer_wrong_then_right(pg, cdp)
+    open7 = pg.evaluate(CODE_OPEN)
+    chk("(7) shut by hand, a question missed on the first try still comes shut (%s)" % open7, open7 is False)
+    # (8) ... and test to test: a new drill's first answer comes as it was left (shut), then open it and a new drill comes open
+    G["start"](pg, "short", 4); answer(pg, cdp)
+    open8a = pg.evaluate(CODE_OPEN)
+    G["tap"](cdp, *pg.evaluate(G["CENTRE"], ".qpanel .ifc-code-sum")); pg.wait_for_timeout(1600)
+    G["start"](pg, "short", 4); answer_wrong_then_right(pg, cdp)
+    open8b = pg.evaluate(CODE_OPEN)
+    chk("(8) TEST TO TEST: a new drill comes as it was left - shut (%s), then opened by hand, the next drill open, a missed answer too (%s)" % (open8a, open8b),
+        open8a is False and open8b is True)
     # (5) a list of them does not open everything
     pg.evaluate("()=>{ try{ localStorage.setItem('class26e.codeopen','1'); }catch(e){} const q = QUESTIONS.find(q=>q.ifc && q.ifc.citation && q.ifc.citation.source==='amendment'); showAnswerReview([q.topic.trim()], 'all'); }")
     pg.wait_for_timeout(2500)

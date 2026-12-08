@@ -24,6 +24,7 @@ county booklet): a county question with its code box shut, with it open, and wit
      the budget on every size, and nothing of the old screen left over.
 Run:  python3 tools/check-b384-bigslide.py [--against REV|path/to/index.html] [--quick] [--full] [--report] [--only fc|academy|units]
       (--against main's index.html must FAIL (1)(3) on the big windows; PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> adds the Fire Code legs)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, json, statistics, mimetypes, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 def _opt(name, default=None):

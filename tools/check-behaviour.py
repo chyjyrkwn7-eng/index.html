@@ -18,6 +18,7 @@ makes a green run mean anything:
 Chromium has no Firestore here (the CDN is blocked in the sandbox), so fbDb
 is stubbed where a check needs it. Exits non-zero on any failure.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools
 import json
 import math

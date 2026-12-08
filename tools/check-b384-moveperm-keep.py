@@ -26,6 +26,7 @@ it stands, and that same state is booted on this build. Everything is read off t
     move gives (Chapter 1 158), and the old 88-question run of Chapter 1 is a partial run (no hundo for it);
 and the move is in effect on this page (Chapter 1 is 158) - which is what fails on main.
   python3 tools/check-b384-moveperm-keep.py [--against OLD/index.html]    (BASE = merge-base with origin/main; OLD_BANK=<its ifc/bank.js> with --against)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, ast
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 def _base():   # the commit this branch was cut from (the keys to hold are the ones THIS bank started from)

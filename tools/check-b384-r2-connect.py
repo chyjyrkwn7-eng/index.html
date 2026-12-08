@@ -24,6 +24,7 @@ What this holds, read off each drawing's own geometry (getBBox / getPointAtLengt
 
     python3 tools/check-b384-r2-connect.py [--against old-index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json
 import socket
 import sys

@@ -7,6 +7,7 @@ Writes, in OUTDIR, per switch: <device>-<to>[-cpuN][-reduce].moments.png (a fram
 from the tap, to just after the cover is gone: the sequence at a glance), .sheet.png (every frame), .light.json (each frame's average
 light and the page's own log), and, with --frames, the frames themselves as JPEGs (for ffmpeg). CDP screencast: the compositor's own frames and timing
 (a screenshot loop misses the fast parts). The Firestore CDN is blocked here, so the class stores load from localStorage."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

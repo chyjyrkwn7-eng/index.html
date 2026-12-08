@@ -203,7 +203,7 @@ MEASURE = """()=>{
       barW: bar ? bar.getBoundingClientRect().width / bar.parentNode.getBoundingClientRect().width : null, frac: nx ? nx.frac : null,
       barH: bar ? bar.parentNode.getBoundingClientRect().height : null,
       icon: icon ? { ring: !!icon.querySelector('.pfr-swatch-ring'), thumb: !!icon.querySelector('.trk-thumb'), w: ir.width, h: ir.height, r: getComputedStyle(icon).borderTopLeftRadius } : null,
-      host: (() => { const c = b.closest('.profile-hero'), cs = c ? getComputedStyle(c) : null; return cs ? { bg: cs.backgroundColor, r: cs.borderTopLeftRadius } : null; })(),
+      host: (() => { const c = b.closest('.pf-czcard, .profile-hero'),   /* (384.161) Customize is a card of its own (.pf-czcard) */ cs = c ? getComputedStyle(c) : null; return cs ? { bg: cs.backgroundColor, r: cs.borderTopLeftRadius } : null; })(),
       box: R(b) };
   })();
   const goal = document.querySelector('#stage .pf-goal'); const gs = goal ? getComputedStyle(goal) : null;

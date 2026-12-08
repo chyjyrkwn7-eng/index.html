@@ -8,6 +8,7 @@ for that sheet alone this device's own tier code is stood in with one that holds
 plate reads); every other shot is the fixture as it is.
 
   python3 tools/shoot-b384-unlocks3.py OUTDIR [--src index.html] [--only academy|ifc] [--dev pm|ipad]"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

@@ -5,6 +5,7 @@ Mounting an onboarding screen against a seeded account is what put a bottom
 tab bar into earlier screenshots of screens that never have one. This clicks
 through from a genuinely fresh install, exactly as a person would.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, functools, http.server, io, os, re, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

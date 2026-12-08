@@ -26,6 +26,7 @@ this gate holds is what is OURS and what puts content inside it:
  (7) no page errors.
 Run:  python3 tools/check-b384-topfade.py [--shots DIR]    (--against OLD/index.html must FAIL: main 384.62 fails 1, 4, 5, 6 - 30 of 96 checks; 5's failures there are
 only --sat not existing, so 1, 4 and 6 are the ones that measure the build)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, io, re, statistics, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

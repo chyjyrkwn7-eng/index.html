@@ -13,6 +13,7 @@ Written against the build before (it fails there):
   python3 tools/check-b328-fixes.py
   python3 tools/check-b328-fixes.py --against /path/to/old-index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("st", os.path.join(HERE, "check-savetest.py"))

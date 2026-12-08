@@ -29,6 +29,7 @@ Hazmat (the ufo rung)
  (Z6) the small box (a tile's stage) has the spill and washes it off;
 Both: only transform and opacity animate on these pieces and no page errors.
 Run:  python3 tools/check-b384-fxcool.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-extspr.py")).read().split("\nsrv, port = serve()")[0]

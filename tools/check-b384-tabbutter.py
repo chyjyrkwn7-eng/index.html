@@ -33,6 +33,7 @@ and 4x for the phone and the 1366x768 laptop (a weak machine); budgets are in 1x
     before the timer that puts the glass away was set).
 Run:  python3 tools/check-b384-tabbutter.py [--quick] [--only phone,1366x768x1] [--checks 1,6] [--against REV|path/to/index.html]
       (--against origin/main's file must FAIL (1) and (2) on every device they run on; (1) on the finger's, (2) everywhere.)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, time, json, statistics, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 _args = sys.argv[:]

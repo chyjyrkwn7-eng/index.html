@@ -13,6 +13,7 @@ iPhone 17 Pro Max (440x956), dark, read off the page:
     and ends exactly at the lit pill (transform none, opacity 1); its background under the fill is still the unlit grey;
 (4) no page errors.
 Run:  python3 tools/check-b384-smooth.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b382-savecode.py")).read().split("\nwith sync_playwright() as pw:")[0]

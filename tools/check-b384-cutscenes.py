@@ -35,6 +35,7 @@ each - and read off the page (the words every scene and card puts up, sampled wh
      no talk from Nova after it (384.123) - each class's own words throughout, and nothing left on the page at the end;
 (10) no page errors in either class.
 Run:  python3 tools/check-b384-cutscenes.py   (--against OLD/index.html must FAIL; ONLY=1,3,5 runs those sections)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, functools, http.server, socket, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"

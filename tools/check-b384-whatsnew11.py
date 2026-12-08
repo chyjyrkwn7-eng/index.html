@@ -13,6 +13,7 @@ Read off the page:
 (6) Fire Code: the same account opening in Fire Code gets the card there too (Version 10's was held for the academy), with the
     calculator row, 4 to 8 rows, inside the screen.
 Run:  python3 tools/check-b384-whatsnew11.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b384-a2hs.py")).read(); _src = _src[:_src.index("\nwith sync_playwright() as pw:")]

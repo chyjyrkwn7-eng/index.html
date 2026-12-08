@@ -3,6 +3,7 @@
 
 Madison: "The letters VS isn't centered. Powers should probably unlock from the beginning and not till 10 questions."
   python3 tools/check-b384-battleui.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import importlib.util

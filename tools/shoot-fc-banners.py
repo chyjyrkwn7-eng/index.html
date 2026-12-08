@@ -10,6 +10,7 @@ two columns, labelled with its name. --scene also writes OUTDIR/<id>-scene.png, 
 --frames t1,t2,t3 (build 384 r24) writes OUTDIR/<id>-frames.png instead: the banner at each of those seconds into its life, one under the other. The
 animations are PAUSED and set to that time (not waited for), so a frame is the same on any machine however slow its paint is.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

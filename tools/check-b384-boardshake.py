@@ -32,6 +32,7 @@ Must FAIL on 384.95 (origin/main 562b1ed) at 0.85 and pass on this build.
 
 Run:  TMPDIR=/dev/shm python3 tools/check-b384-boardshake.py [--zooms 1,0.85,1.15] [--frames 90] [--against OLD/index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, time, re, importlib.util, io, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

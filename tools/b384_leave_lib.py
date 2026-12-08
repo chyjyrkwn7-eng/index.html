@@ -13,6 +13,7 @@ in-page witness that survives the reloads, kept in sessionStorage like the switc
 Works against any index.html (`--against` in the gate): a build with one confirm is driven through its one, a build with two through
 both - the driver clicks the red button and, if another sheet comes up, its red button too.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -11,6 +11,7 @@ every frame of its slide); that cost is a big computer's. Read off the page with
  (3) the dim behind it is the pop-ups' (translucent, not the old .5) on the glass sheet; the Virtual Room's Match settings sheet is untouched (no .is-setup: still its own);
  (4) no page errors.
 Run:  python3 tools/check-b384-sheetglass.py   (--against OLD/index.html must FAIL (1))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

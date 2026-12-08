@@ -14,6 +14,7 @@ Real 100% runs (a drill through summarize(), the recorder's own clock so a still
  (G4) the other places an effect shows (Customize's tiles, the unlock pop-up's box, the effect's detail card and its miniature): the number is the
       same ramp, and the miniature's bar is that ramp too, with no border or shadow on any of them.
 Run:  python3 tools/check-b384-gradecard.py [--quick]   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 QUICK = "--quick" in sys.argv

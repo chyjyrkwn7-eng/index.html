@@ -11,6 +11,7 @@ the planet (a real click on the sphere) lands at a fixed moment of the clip.
 Out: <scene>-<class>.mp4 (H.264, yuv420p, faststart, 1320x2868), <scene>-<class>.jpg (iPhone, ~2100px wide, quality 87),
 <scene>-ipad.jpg (iPad Pro 11", academy). --closeups (alone): hat-thanksgiving|christmas|newyear.jpg (each hat at 3x, unposed: a moment an orb is
 near it), hat-<season>-glass.jpg (posed: an orb moved in front, loops held) and sleigh-closeup.jpg (Santa's sleigh mid-flight at 3x). Each clip also leaves one frame a second in OUTDIR/frames/ for checking by eye."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, io, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

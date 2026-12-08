@@ -9,6 +9,7 @@ with the card up and settled (a second after it opened), in both classes' pages:
  (3) no ancestor has opacity below 1, a filter, a mask or a backdrop-filter of its own (a backdrop root by value) - the page is what the card blurs;
  (4) the page under it shows through the glass (Chromium's picture: the board's rows hidden and shown change pixels inside the card: it is frosted, not flat).
 Run:  python3 tools/check-b384-personglass.py   (--against OLD/index.html must FAIL (2))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

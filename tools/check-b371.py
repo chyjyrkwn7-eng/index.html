@@ -2,6 +2,7 @@
 but the bar's off, D the chat dock gone, E both, F both and the page hidden. The banner goes off 2s into each look, and each look's frame
 intervals are kept (window.__dragLines) and sent. Reads the live page in each look (computed styles, which screen is up), not the labels.
 Run:  python3 tools/check-b371.py   (--against: copy the old index.html and version.json over first)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(HERE + "/check-b330.py").read().split("want = sys.argv")[0]

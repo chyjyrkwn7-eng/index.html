@@ -35,6 +35,7 @@ YOUR ROW - academy (three boards; fixture: twenty classmates, you 3rd on This We
 (11) no page errors.
   python3 tools/check-b384-searchbar.py [--against OLD/index.html]     (origin/main 384.95 must FAIL (1), (2), (7), (8))
   SB_DEVS=promax,se1 / SB_CLASSES=academy run a part."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, re, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

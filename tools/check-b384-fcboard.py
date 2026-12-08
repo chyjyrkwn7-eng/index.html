@@ -29,6 +29,7 @@ listeners, every write logged) holding the academy's rows in `leaderboard` AND a
 Labels are read off the page; shapes are asserted, not strings (the two exceptions are Madison's own words: the empty state names Fire Code).
 
   python3 tools/check-b384-fcboard.py [--against OLD/index.html] [--shots DIR]     (--against must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 ARGV = list(sys.argv)

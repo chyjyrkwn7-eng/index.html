@@ -18,6 +18,7 @@ of its switches were localStorage flags the head script read before the first pa
   N5 no page errors.
 Run:  python3 tools/check-b384-nodiag.py [--against REV|DIR] [--only N1,N2,N3]   (--against a build that still has the display test, e.g. 384.99 ac2f923, must FAIL N1, N2, N3)
 The reference is the build under test with retired/display-test.patch applied in reverse (the display test put back); see REF below."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("glitches", os.path.join(HERE, "check-b384-glitches.py"))

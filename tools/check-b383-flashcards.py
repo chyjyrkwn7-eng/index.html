@@ -10,6 +10,7 @@ In Fire Code, as an iPhone-sized touch screen, a flash card from the book (IFC) 
 (5) Enter on a focused "Show the code" opens it rather than flipping the card;
 (6) a tap on the rest of the answer side (a choice) still turns the card back.
 Run:  python3 tools/check-b383-flashcards.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

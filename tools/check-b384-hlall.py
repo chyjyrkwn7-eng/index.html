@@ -21,6 +21,7 @@ they are SKIPPED (and say so).
   PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> [IFC_BOOK=<the owner's 2021 IFC PDF>] python3 tools/check-b384-hlall.py [--against FILE|REV] [--quick] [--structure]
   --against takes an ifc-viewer.js file or a commit (its ifc/ifc-viewer.js). Against 54a6848 (before this) it FAILS with many offenders.
   --quick samples the paint leg (every 6th citation); --structure runs the node leg only."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, subprocess, sys, tempfile, threading, http.server, socketserver, shutil, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/")

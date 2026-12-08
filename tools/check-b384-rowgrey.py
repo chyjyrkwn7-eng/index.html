@@ -3,6 +3,7 @@ like the others?" - it was a darker grey than the menu's grey tiles (Share & Ins
 On an iPhone 17 Pro Max: the Test history tile (Stats) and Customize's (Profile) have the same fill and rim as Settings' Share & Install
 tile; no page errors.
 Run:  python3 tools/check-b384-rowgrey.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

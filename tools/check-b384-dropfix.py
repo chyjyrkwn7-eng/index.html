@@ -35,6 +35,7 @@ The bounds come from the lagaudio build's own numbers for the Hint and the code 
 (see the 384.129 notes). --report prints every number without judging.
   PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> python3 tools/check-b384-dropfix.py [--against FILE|--ref REF] [--only hint,code,review,classes] [--report]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, re, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

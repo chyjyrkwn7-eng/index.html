@@ -44,6 +44,7 @@ and counting it buries the ones that are.
 
 Exits non-zero if anything fails.
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse
 import functools
 import http.server

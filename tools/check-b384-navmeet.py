@@ -11,6 +11,7 @@ come to rest:
 (3) on Home and a tab screen (the Leaderboard) the chat button is where it always was: its top is the inset plus .75rem;
 (4) no page errors.
 Run:  python3 tools/check-b384-navmeet.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "shoot-flow.py")).read().rsplit("\nmain()", 1)[0]

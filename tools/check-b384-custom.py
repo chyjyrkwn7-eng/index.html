@@ -52,6 +52,7 @@ Everything is read off the page (rects, computed styles), never a label or a typ
   growth or ring.
 Run:  python3 tools/check-b384-custom.py [--quick] [--only DEVICE] [--class academy|ifc] [--against OLD/index.html]   (the old build must FAIL)
       python3 tools/check-b384-custom.py --dump-tiles --against OLD/index.html   (re-pins (P11)'s tile sizes from OLD)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_custom_lib as L

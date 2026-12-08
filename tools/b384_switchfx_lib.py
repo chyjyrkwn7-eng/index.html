@@ -11,6 +11,7 @@ The owner's situation is seeded (an account in both classes), the page is served
 profile on disk so a reload revalidates the 10MB page rather than fetching it again, and Firebase is stood in by an in-memory
 Firestore (the CDN is blocked in the sandbox).
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import base64, functools, http.server, io, json, os, re, shutil, socket, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

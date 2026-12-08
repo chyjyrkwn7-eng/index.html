@@ -14,6 +14,7 @@ Code Review list, as an iPhone-sized touch screen, at 4x CPU:
 The book never goes into the repo; its path is given when the gate is run.
 Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF> python3 tools/check-b384-codeopen.py
       (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 
 import os, sys, json, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -15,6 +15,7 @@ Asserted by shape and by numbers read off the page:
 
   python3 tools/check-b384-unlocks4.py [--against OLD/index.html] [--only 1,2,3,4,5]
 --against must FAIL (none of this is there before)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HERE, "check-b384-unlocks.py")

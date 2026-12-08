@@ -23,6 +23,7 @@ Checked in the Fire Code class (the academy draws these ids as its own character
      the academy only), the three new kinds among them
 Every check here fails on 185cc5c (the build before):  python3 tools/check-b384-ifcchars.py --against OLD/index.html
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import colorsys, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "record-cutscenes.py")).read().split("\nSCENES = [")[0]

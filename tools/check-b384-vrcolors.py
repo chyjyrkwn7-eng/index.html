@@ -8,6 +8,7 @@ Against the page's own vroomColorFor(key, participants) - the mapping both the r
     colour of anybody who joined before them; (4) the race line asks with the room's members (the same answer as its chat);
 (5) no page errors.
   python3 tools/check-b384-vrcolors.py [--against OLD/index.html]   (must FAIL on the build before)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

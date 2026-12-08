@@ -42,6 +42,7 @@ sense."
 
   python3 tools/check-sound.py [--against old-index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import functools, http.server, json, math, os, socket, sys, threading
 from playwright.sync_api import sync_playwright
 

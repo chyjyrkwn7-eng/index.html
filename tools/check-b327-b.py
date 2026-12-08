@@ -33,6 +33,7 @@ Madison's words (Oct 20):
      than .85 strength, the school at no more than .45.
 
 Every section fails on build 326 (--against /tmp/claude-0/b327/index-326.html)."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util
 import os
 import re

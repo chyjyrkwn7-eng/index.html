@@ -29,6 +29,7 @@ safe areas and its real viewport timing. The model is the invariants, which hold
 
   python3 tools/check-b384-launchframe.py [--quick] [--against OLD/index.html]   (must FAIL on the build before)
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import argparse, io, json, os, re, shutil, socket, sys, tempfile, threading, functools, http.server, base64
 from PIL import Image
 from playwright.sync_api import sync_playwright

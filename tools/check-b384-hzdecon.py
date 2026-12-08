@@ -26,6 +26,7 @@ paused and seeked, read off the page:
       beacon in the alert, and a second, smaller ring behind the first in the spill;
  (D6) the beats the sound is scored on still hold: the sound renders, its loudest moment on the surge (2.3) or the all clear (4.75).
 Run:  python3 tools/check-b384-hzdecon.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b384-hazmat.py")).read().split("\nres = {}")[0]

@@ -18,6 +18,7 @@ Read off the page, in Fire Code, against the 5.4.1 bank and app (git: BASE below
     the county booklet (Chapter 1 / Exhibit B), with a highlight in it; no page errors.
 Run:  [PDFJS_DIR=... IFC_BOOK=...] python3 tools/check-b384-ifc542.py   (--against OLD/index.html: run with the old bank too
       by setting OLD_BANK=<old ifc/bank.js> - the 5.4.1 app FAILS (1), (3)-(5))"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess, mimetypes
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 import ast

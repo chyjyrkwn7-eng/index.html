@@ -29,6 +29,7 @@ Asserted by shape, read off the pages (no strings typed as expectations beyond t
  (7) no sync code in any cloud document (the board, presence, the inboxes).
 
   python3 tools/check-b384-addfriend.py [--against OLD/index.html]      (must FAIL on 384.34)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_flow_lib as L

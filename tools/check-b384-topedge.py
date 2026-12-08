@@ -13,6 +13,7 @@ syncStatusBarColor / applyTheme writing both tags on every theme, Home and class
      the default's, the same node through a theme change, no old strip, color-scheme not written, and the flags are gone; the display test's flag opens no panel;
      no page errors. (Until 384.95 (5) held the old behaviour behind those flags and the panel's switches and readout for it.)
 Run:  python3 tools/check-b384-topedge.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, re, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("cb", os.path.join(HERE, "check-behaviour.py")); cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)

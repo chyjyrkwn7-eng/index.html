@@ -32,6 +32,7 @@ WHAT IT HOLDS (read off the page: the app's own KEYS, QUESTIONS and tables, for 
  (6) THE REST OF THE APP: Fire Code boots with no page errors; the academy's questions, keys and wording are identical to main's; the only lines
      of index.html that differ from main's are inside the Fire Code identity block and the build line; version.json and APP_BUILD agree.
 Every check fails on main:  python3 tools/check-b384-qfix.py --against <main's index.html>  with OLD_BANK=<main's ifc/bank.js>."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, re, subprocess, difflib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

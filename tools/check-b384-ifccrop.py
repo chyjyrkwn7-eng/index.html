@@ -39,6 +39,7 @@ Run:  PDFJS_DIR=<unpacked pdfjs-dist 5.4.149> IFC_BOOK=<the owner's 2021 IFC PDF
       (--against 39d5b0c, the start of this work: (1a)-(1d), (2), (3), (4) and (5) FAIL; (0), (1), (1e) and (7) are guards that
       pass on both; (6) has nothing to time there)
 OUT_JSON=<file> writes every reference's measurements (margins, ink) - kept out of the repo like the book."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, io, re, subprocess, mimetypes, statistics, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PDFJS = os.environ.get("PDFJS_DIR", "").rstrip("/") + "/"

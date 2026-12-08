@@ -9,6 +9,7 @@ No sound. Playwright's own recorder (webm, real time) joined with title cards by
 
   python3 tools/record-b384-flow.py OUT.mp4 [--against OLD/index.html]
 """
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import b384_flow_lib as L

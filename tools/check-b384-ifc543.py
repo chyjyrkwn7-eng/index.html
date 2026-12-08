@@ -19,6 +19,7 @@ Read off the page, in Fire Code, for the app and bank on origin/main (BASE) and 
 (5) no page errors.
 (1) and (3) FAIL on main: run it there with  --against <main's index.html>  and  OLD_BANK=<main's ifc/bank.js>.
   python3 tools/check-b384-ifc543.py [--against OLD/index.html]   (BASE = the merge-base with origin/main by default)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 # (384.47) main holds the 5.4.3 change now, so the commit to compare with is the last one BEFORE it (efe84b3, main 384.45). What 384.47 did to the bank

@@ -20,6 +20,7 @@ iPhone 17 Pro Max (440x956), dark:
     needs to match it as well") the chat button and the round back buttons on Settings, Account, Mode select, Customize and Profile
     are Home's chat button - the same body, gradient, rim, frost and shadow.
 Run:  python3 tools/check-b384-home.py   (--against OLD/index.html must FAIL)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import os, sys, io, re, math, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]

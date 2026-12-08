@@ -22,6 +22,7 @@ Read off the pages, never typed (the OLD ladder is read from `git show origin/ma
 Run:  python3 tools/check-b384-ladder58.py
       python3 tools/check-b384-ladder58.py --against OLD/index.html      (must FAIL: the ladder is the previous one)
       --base REF   the git ref the old ladder is read from (default origin/main)"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import copy, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)

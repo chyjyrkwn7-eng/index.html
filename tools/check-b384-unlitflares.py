@@ -16,6 +16,7 @@ Asserted by SHAPE (parts, computed paint, running animations, rendered pixels), 
   (7) no page errors.
 Run:  python3 tools/check-b384-unlitflares.py   (--against /tmp/prev-index.html must FAIL)
       SHOTS=dir python3 tools/check-b384-unlitflares.py   to keep screenshots"""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import io, json, os, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))

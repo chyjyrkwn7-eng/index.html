@@ -2,6 +2,7 @@
 Boots the app the way check-b384-modes does (a used account, installed, both classes, the in-memory Firestore) but at ANY
 viewport / screen / inset, so the page-zoomed case (518 CSS px on a 440pt screen) and the laptop sizes can be read too.
 `--against FILE` (anywhere in argv) serves that file instead of the worktree's index.html."""
+import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import json, os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "check-b383-ifcsync.py")).read().split("\nwith sync_playwright() as pw:")[0]
