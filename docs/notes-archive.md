@@ -45207,3 +45207,13 @@ and a retake in order; it fails on e9baa38 (384.165, shuffled).
   inChosenVersion, which drops `versionOnly` questions; they now use `inReviewSet(i, versions, units)`: a `standalone` question is in
   only when its own topic is asked for by name (so never in an ordinary all-units review), everything else as before. The deck for
   this test alone keeps class order (flashcardDeck returns it unshuffled when every unit asked for is "Radio Communication"). Gate (7).
+- Same build, the review's second day (Madison's recording, 8:54, with his own answer list): 25 more questions, read in the test's own
+  order, now test questions 1-25 (src 26-50, `testNo` 1-25); the first day's 25 are 26-50 (`testNo` added; keys unchanged). The card,
+  the run, retakes, the review list and the deck all follow `testNo` (byTestNo). Transcribed in short segments where the speech
+  model looped ("False" x25, "All of the above" x4), which had hidden question 3 ("Nlets is ... D, all of the above") and the gun
+  "except" question. Two read-outs are joined into one question each, as the class's numbering has them: "terminals secured" +
+  "employees trained" (true/false), and the CBP license plate readers as the stem of "which agency stores it" (NICB). Reconstructed
+  wording: 11's choice D and 12's D ("None of the above"), 23's B and C (hull serial number, owner-applied number - heard as
+  "postcard"/"phone call number"); 17 has only the two choices she read. Across all 50: 27 true/false, 4 of them False (2, 15, and
+  the first day's 10 and 24); the 10 questions that are neither true/false nor "all of the above" / "A or B" are 1, 6, 11, 12, 16,
+  17, 19, 21, 24, 25. Madison's list agreed with every answer that was audible.
