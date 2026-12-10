@@ -45184,3 +45184,7 @@ be its own separate thing. It should be 25 questions."
 - Checked against a classmate's write-up of the same recording (a .docx Madison sent): all answers agree; it confirmed 19, 20, 21
   and 23 as heard. Question 2 now uses its reading of the choices (A that agency's ORI, B agency and requester in the Requester
   field, C "A or B" - the "C" said in class), replacing the reconstructed ones.
+- A careful re-transcription (medium.en, beam 10, no VAD, per segment) recovered question 2's choices as the instructor read them
+  ("the operator should A change the ORI to the requesting agency's ORI, B enter the name of the agency along with the person's name
+  in the requester field, C A or B, D none of the above"), now word for word; and her spoken answers to 21 ("True"), 22 ("that's
+  true"), 23 ("Is that true? True. Yes. True.") and 25 ("All of the above").

@@ -14905,13 +14905,13 @@ const QUESTIONS = [
     topic: "Radio Communication",
     src: 2,
     standalone: true, versionOnly: true,
-    q: "When running a criminal history for a law enforcement officer from another agency, you may:",
+    q: "When running a criminal history for a law enforcement officer from another agency, the operator should:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
-      "Use that agency's ORI",
-      "Put the other agency and the requester in the Requester field",
+      "Change the ORI to the requesting agency's ORI",
+      "Enter the name of the agency along with the person's name in the Requester field",
       "A or B",
-      "Neither; the other agency must run it",
+      "None of the above",
     ],
     answer: 2
   },
