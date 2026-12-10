@@ -14886,6 +14886,327 @@ const QUESTIONS = [
     ],
     answer: 3
   },
+  /* ---------- Radio Communication test (384.165) - the TCIC/TLETS review read in class, its own 25-question test, never a unit:
+     `standalone` keeps it out of topicsIn (the unit list, badges, hundos), `versionOnly` out of every unit count and the
+     daily question. Opened from its card on the units screen (buildRadioTestCard). ---------- */
+  {
+    topic: "Radio Communication",
+    src: 1,
+    standalone: true, versionOnly: true,
+    q: "An off-line search is a special technique used to get information from NCIC that cannot be obtained with an on-line inquiry.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 2,
+    standalone: true, versionOnly: true,
+    q: "When running a criminal history for a law enforcement officer from another agency, what goes in the Attention field?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Your own name",
+      "Nothing; leave it blank",
+      "The other officer's name and agency",
+      "A criminal history cannot be run for another agency",
+    ],
+    answer: 2
+  },
+  {
+    topic: "Radio Communication",
+    src: 3,
+    standalone: true, versionOnly: true,
+    q: "The Reason for Inquiry (RFI) field is a mandatory field for Texas users, allowing 75 free-text characters to describe the purpose of the query.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 4,
+    standalone: true, versionOnly: true,
+    q: "The Privacy Act of 1974 requires the FBI to maintain an audit trail of the purpose of each disclosure of criminal history record information and the recipient.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 5,
+    standalone: true, versionOnly: true,
+    q: "The local agency must be able to look at the transaction and readily identify the person named in the Requester field.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 6,
+    standalone: true, versionOnly: true,
+    q: "Secondary dissemination means the sharing of any criminal history record information with another criminal justice agency.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 7,
+    standalone: true, versionOnly: true,
+    q: "Information in the Requester and Attention fields of a criminal history query (QH or QR) must be a unique identifier.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 8,
+    standalone: true, versionOnly: true,
+    q: "Criminal history record information must be kept secure and confidential.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 9,
+    standalone: true, versionOnly: true,
+    q: "Criminal history record information includes:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Personal identifiers",
+      "SID and FBI numbers",
+      "Conviction status",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 10,
+    standalone: true, versionOnly: true,
+    q: "A criminal history return can be provided to the public, or to a suspicious neighbor or friend.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 11,
+    standalone: true, versionOnly: true,
+    q: "When a wanted person query includes both name and date of birth, primary hits are determined using a phonetic match of the last name and the date of birth.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 12,
+    standalone: true, versionOnly: true,
+    q: "The Missing Person File may include which of the following?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Juvenile",
+      "Endangered",
+      "Disability",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 13,
+    standalone: true, versionOnly: true,
+    q: "The wanted person query cross-searches the Immigration Violator File and which of the following?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Protective Interest",
+      "Handgun License",
+      "Protection Order",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 14,
+    standalone: true, versionOnly: true,
+    q: "You can query NCIC for images associated with Person and Property File records.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 15,
+    standalone: true, versionOnly: true,
+    q: "The foster home address query:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Searches the Texas foster home database",
+      "Returns foster home information",
+      "Must be run on every family violence or disturbance call",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 16,
+    standalone: true, versionOnly: true,
+    q: "The NICS Denied Transaction File is cross-searched during the NCIC wanted person query and returns records of individuals denied the receipt or possession of a firearm, or the issuance of a firearm permit, within the last 180 days.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 17,
+    standalone: true, versionOnly: true,
+    q: "A Temporary Felony Want is used when:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "The individual may flee across jurisdictional boundaries",
+      "A judge is unavailable to sign a warrant",
+      "A law enforcement agency needs to take prompt action to apprehend a person",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 18,
+    standalone: true, versionOnly: true,
+    q: "The Protection Order File contains court orders issued to prevent acts of domestic violence against a person, or to prevent a person from stalking, intimidating or harassing others.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 19,
+    standalone: true, versionOnly: true,
+    q: "Personal information obtained from driver license records is protected by:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "The Motor Vehicle Records Disclosure Act",
+      "The Federal Driver's Privacy Protection Act of 1994",
+      "The Security Clearance Information Act",
+      "A and B",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 20,
+    standalone: true, versionOnly: true,
+    q: "An out-of-state driver license query (DQ) may be made by entering:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "The driver license number",
+      "Name, date of birth and sex",
+      "All of the above",
+      "None of the above",
+    ],
+    answer: 2
+  },
+  {
+    topic: "Radio Communication",
+    src: 21,
+    standalone: true, versionOnly: true,
+    q: "Any driver license search using a name matches the exact spelling of the last name and first name on the driver license record.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 22,
+    standalone: true, versionOnly: true,
+    q: "An out-of-state driver license query can be sent to up to five state or region codes when using name, date of birth and sex.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 23,
+    standalone: true, versionOnly: true,
+    q: "Texas driver license suspensions and other disqualification actions may be entered with pending beginning dates.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 24,
+    standalone: true, versionOnly: true,
+    q: "A driver license query (DQ) made using an operator license number automatically cross-searches the NCIC Wanted Person File.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 25,
+    standalone: true, versionOnly: true,
+    q: "A status of ELIGIBLE on a Texas driver license return indicates the subject:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Is eligible to renew",
+      "Has no active enforcement action",
+      "May have an expired driver license but is shown eligible",
+      "All of the above",
+    ],
+    answer: 3
+  },
 ];
 
 /* ---- THE FIRE CODE CLASS'S QUESTIONS (NOVA_CLASS "ifc") ----
@@ -62445,6 +62766,7 @@ function topicsIn(list){
   if(list === QUESTIONS && topicsInBankCache && topicsInBankCache.n === QUESTIONS.length) return topicsInBankCache.names.slice();
   const names = [];
   list.forEach(item => {
+    if(item && item.standalone) return;   /* (384.165) a test of its own (the Radio Communication test), never a unit */
     const t = (item.topic || "").trim();
     if(t && names.indexOf(t) === -1) names.push(t);
   });
@@ -83665,54 +83987,41 @@ function showSetup(){
   try{ return showSetupBuild.apply(this, arguments); }
   finally{ if(outer){ const q = unitsBadgeQueue; unitsBadgeQueue = null; if(q && q.length) unitsFillBadges(q); } }
 }
-/* ---- SGT INTERVIEW SET (384.164) - see showSetupBuild. Hand-picked from the Fire Code bank, question by question ("We need
-   our best. If you had a Sgt test on this tomorrow at 9am and you studied for it in a single test, I want that"): what a
-   chief writing 25 questions for Harris County is most likely to ask, cut to about 240 ("That's a lot of questions ... We need
-   our best. I want to pass this test"), then back up to about 300 ("241 is too few. Maybe 300?"),
-   then rebuilt for the job itself ("this position is for the Operational permit Sgt"): EVERY 105.5 operational permit question,
-   the permit rules around them, and the permitted operations - tents, hot work, fireworks stands and displays, LP-gas,
-   high-piled storage, fuel dispensing, mobile food - while keeping the whole code in it ("Permits won't be the only thing,
-   it's gonna be everything") - Chapter 1's authority, permits and violations, with the operational permit thresholds
-   (105.5) a Sgt actually meets (the rarest hazmat-class ones left out); no fines and no Chapter 2 definitions ("Don't do the
-   fines", "Dont do definitions either"); the best Harris County amendment questions from each chapter; Chapters 3-10 by their everyday rules (fire
-   lanes, key boxes, hydrants, FDCs, sprinkler and alarm thresholds, extinguishers, stairs, doors, exit signs, lighting);
-   every control area / MAQ question (50, 57); the basics of 57; stairs and egress in existing buildings (11); construction fire watch and
-   standpipes (33); hot work (35); tents (31); access roads and fire lane signs (Appendix D); and the Finder's chapter-level
-   questions for the chapters that matter. Left out: occupant-load maths, the long permit-quantity lists, material-specific
-   hazmat chapters, and rare systems. Each entry is the last part of a question's key (the hash), unique in the bank. */
-const SGT_OWNER_ID = "xph5b57jbp5a";
-const SGT_SET_HASHES = "101beei 1043d85 10485d0 10945ip 109kd65 10ek2ai 10eukk4 10gu2xv 10heg5x 10mf3q1 10oepdh 10r49z4 10ux580 10x8ya5 11au2lp 11npzz6 11ok9t1 11sy4x8 126jx8z 127gpd8 12de6r2 12g61we 12y3avo 133x42q 1351qwy 13gey0z 13xpna 13xxmqa 13yl1t4 14d52fl 14lszvs 15bru9k 15odugc 1678rsg 16bsccd 16czka1 16czqcj 16iejq4 16rl3mn 170mrzf 175bslc 17a5a5d 17h6d8p 17okrlc 17qqit3 18282wd 183r7an 184kphp 184xdct 18c0ole 18g2byq 18tt2xn 18v237s 18xzrkb 197wmr8 19mglx8 19qq38u 19wlnha 19wzhon 1a632ie 1a74dss 1aovpfv 1ass2mr 1axfsuq 1b94q4v 1bdeut4 1be5yzf 1bitkck 1buwduu 1ci61bf 1cmz63 1cq1je8 1cu256y 1cv9abw 1da6k8i 1dcryob 1dk2v8n 1dolk2d 1dpggwf 1e071rq 1e6t0no 1ede2xd 1ep457k 1es3xwy 1esbpc2 1evqsfv 1evvmv9 1fdqt4n 1ffauwq 1fghxpg 1fj4ze1 1flmha6 1fn28dt 1fo2iud 1fu6vzu 1g0snqx 1g8egp6 1gd094c 1ghi0bh 1gjpdt 1gm3pi2 1h0muqi 1hg4iok 1hh5rb8 1i1dcmi 1i26zqc 1i851uj 1ido1ew 1il8qhx 1illzc5 1ilvmxu 1iq3pi0 1j0tzmj 1j6nzup 1j7hzie 1jjdiei 1kafuuz 1kah8pg 1kf2fcb 1khqjho 1kk8v1m 1knskcx 1knwutd 1krm1c4 1l8gmf8 1lacmp8 1lbi8c2 1lcaxzx 1m0cl2f 1m2y3iy 1m2zqvp 1mel9ht 1misybq 1mlgyu1 1mnprfy 1mr4eng 1mr6xa 1nhuqvf 1njwrqt 1nlumcs 1nv2dil 1nzunei 1o34y8b 1ofsd56 1omhboq 1oueuns 1ovu6yq 1ozkkh7 1p6zioe 1pakt0b 1peuzuv 1pjbqxn 1pnw7ft 1pun5yz 1pv1zsy 1q3p6p6 1q80vel 1qb5h8b 1qhfi4o 1qm2tjn 1qtm6wt 1r12asc 1r30g7 1r51h80 1r566cu 1r770y0 1r949np 1rb9juo 1rkm3fg 1rl7s50 1rnorj0 1rqg2sa 1rr1xv0 1rvh9x2 1rwv9q7 1s67pho 1sbmx4j 1sex0ae 1su3cbz 1sutiwp 1suwet5 1sw59ux 1sxit0e 1t1s0qq 1t2e0ml 1tbhcjl 1tdcss5 1tdurj4 1tfo5ax 1u155uq 1ub94js 1udnpqx 1ujdz92 1us7q2t 1uskatl 1uwiprb 1v231xp 1v5ju6v 1vkphm8 1vp9ucg 1vpov5u 1vpza1y 1vudxqi 1w20475 1w84mm3 1w8ocla 1wf6cax 1wq4zlb 1wx6xw4 1x1kvs3 1x31sbf 1x5ovz8 1x6wdki 1xbo05v 1xdgt02 1xgguwi 1xh7cic 1xhqzfw 1xi8ggf 1xm9egx 1xnav33 1xyl85u 1y3y9cl 1y593xi 1y8l6pu 1ybj23p 1ypfcdj 1yswsdj 1yxpzmg 2190qf 229tvf 29k2zu 2azev4 2jzojf 2r07jh 2rkn17 2v0l5u 2vn7sa 35yyfu 38i9sz 38nt88 39k9ez 3anh5b 3c2whn 3fgzs6 3gurqg 3hvfl3 3kxtyy 3zst3n 45fo4e 476ujf 4hvi90 4i644f 4jgk4r 4w4rv0 4x201x 53jcy1 53l88a 579i4r 5gvnvw 5iu6aa 5qm11s 5x7nuy 5xl3rn 69e997 6c885j 6hpidg 6mkywy 6zah6h 714s66 71mv11 78pu17 7rp5y 7xrff0 7zg044 8cqf32 8t9ey8 8tvuzk 97ic1l a7i2hp aodsii argc5u ax2vxz azk0c9 azlvlq b3guua c3az6i c3kauf c5qkv3 cec21 cikxos cjdza3 cqo0vv csbqp6 dc7728 dsi8kg dsjgv9 dxx6l1 e1qfi2 eektsu epj4h erwsnl f1hoqe f7jbjz fbnkwa fcjpmi fcsle9 fewslb fpqxv6 fy32b g24if3 gd5sbi gkz7j4 gvzqum hqaqxm hvmpln iec3id ijbr58 inhtm8 j1oecr jku5fz juu023 jyfvut k7pumy kaksx1 kbt7iq kg7yb8 kj47gn kn8t2h le0r8n litx3z lmlmcc lroc17 lwe0y7 mgp8d7 mhbtit n7z9hk nrvpog nvbpua nvxtw0 o2r8ym o5w53m oko4gy ovt624 oy9rem ozqo9h p0zz9m p1cz0n p772kf pcvhal pgr88w pke0x9 pvm75n pxbofz ql89ac qrrl5f qumq9k r22wow r63anb rde42h rgg72a rkr1um rqew1a rvrd1p rvuis0 ryg1bq s7wkwk scbs01 sf5zqy snn815 souzda sq5x17 stminm su12dk sve0v0 t1xqus t2lhid taz1kq tcsjwm tl0yui ttofqs u9cdhy ucaltm uiqz2l v9xsi1 vi81sd vn9lxa vvogjt w27nmn w4s291 wa0sv wekplj wfd2fy wg2r4h wl72ls x4buh2 xfxnu xk0fvf xrjfb1 xzq6x7 y038o3 yra1cy z98h3b zhafxa zqsqqw zwrgnf zy3m8d zz2rm8";
-function sgtInterviewIndexes(){
-  if(BANK_CLASS !== "ifc" || ownClass() !== "ifc") return [];
-  const want = new Set(SGT_SET_HASHES.split(" "));
+/* ---- RADIO COMMUNICATION TEST (384.165). "We have a random test on Thursday over radio communications. No guide, just in
+   person", "we are making a test named radio communication", "This needs to be its own separate thing. It should be 25
+   questions." The 25 TCIC/TLETS review questions the instructor read in class (from his recording), in the academy bank as
+   `standalone` questions: not a unit, so no badge, no hundo and no change to "Earn all N badges"; a card at the top of the
+   units screen for everyone in the academy class, in Drill, Exam and Game. A labelled run, so no XP either; the save slot
+   and the retake of misses work as in any test. */
+function radioTestIndexes(){
+  if(BANK_CLASS !== "academy" || ownClass() !== "academy") return [];
   const out = [];
-  for(let i = 0; i < KEYS.length; i++){ const k = KEYS[i] || ""; if(want.has(k.slice(k.lastIndexOf("|") + 1))) out.push(i); }
+  for(let i = 0; i < QUESTIONS.length; i++){ const q = QUESTIONS[i]; if(q && q.standalone && (q.topic || "") === "Radio Communication") out.push(i); }
   return out;
 }
-function buildSgtInterviewCard(){
-  if(!store || store.publicId !== SGT_OWNER_ID || cfg.mode === "review") return null;
-  const ids = sgtInterviewIndexes();
+function buildRadioTestCard(){
+  if(!store || cfg.mode === "review") return null;
+  const ids = radioTestIndexes();
   if(!ids.length) return null;
   const box = document.createElement("div");
-  box.className = "sgt-card";
-  const h = document.createElement("p"); h.className = "sgt-title"; h.textContent = "Sgt interview";
-  const n = document.createElement("p"); n.className = "sgt-count";
-  n.textContent = ids.length + " questions from the Fire Code chapters most likely to be asked";
-  const disc = document.createElement("p"); disc.className = "sgt-disc";
-  disc.textContent = "Disclaimer: a personal study set picked from this app's questions. It is not the interview test, the real questions may differ, and it may not cover everything on it. Visible only on your account. No XP, badges or hundos.";
+  box.className = "radio-card";
+  const h = document.createElement("p"); h.className = "radio-title"; h.textContent = "Radio Communication";
+  const n = document.createElement("p"); n.className = "radio-count";
+  n.textContent = ids.length + " questions from the TCIC/TLETS review given in class";
+  const disc = document.createElement("p"); disc.className = "radio-disc";
+  disc.textContent = "A study test of the review questions as read in class. The real test may differ. No XP, badges or hundos.";
   const go = document.createElement("button");
-  go.type = "button"; go.className = "next playbtn sgt-go";
+  go.type = "button"; go.className = "next playbtn radio-go";
   go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
   go.addEventListener("click", () => {
-    const pool = freshOrder(sgtInterviewIndexes());
+    const pool = freshOrder(radioTestIndexes());
     if(!pool.length) return;
     try{ cfg.units = []; cfg.source = "all"; }catch(e){}
-    beginRun(pool, "Sgt interview");
+    beginRun(pool, "Radio Communication");
   });
   box.append(h, n, disc, go);
   return box;
 }
-
 function showSetupBuild(){
   /* Arriving with no units picked (from the mode menu, which clears them)
      is a new test: defaults. Arriving WITH units picked (a screen that sets
@@ -83796,11 +84105,8 @@ function showSetupBuild(){
   modeNote.style.cssText = "margin:.6rem 0 1rem;";
   panel.appendChild(modeNote);
 
-  /* SGT INTERVIEW (384.164): a study set for the owner's account only - "ONLY for me THE USER MADDOG", "combine all the
-     chapters stuff into this one unit", "No badge or anything or hundo stuff", "Put a disclaimer on there", "put it at the
-     top". Fire Code only, drawn by publicId (public; no code involved), never shown to anyone else. A labelled run, so
-     runTrackable is false: no XP, hundo, badge or unit progress; the save slot and the retake of misses still work. */
-  try{ const sg = buildSgtInterviewCard(); if(sg) panel.appendChild(sg); }catch(e){}
+  /* (384.165) the Radio Communication test, at the very top of the academy units screen */
+  try{ const rc = buildRadioTestCard(); if(rc) panel.appendChild(rc); }catch(e){}
 
 
   /* --- units --- */

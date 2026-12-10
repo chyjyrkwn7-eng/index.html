@@ -13,6 +13,7 @@ app; GitHub Pages serves it, but nothing links to it.
 | The display test (`?diag`, Settings > Advanced > Troubleshooting) and its switches; a diagnostic, not a feature | build 384.105 | `b6c0b68` | [display-test.md](display-test.md) |
 | The police academy's unit badges as raised pins, first set (never shipped; 384.136 drew a new set, this folder keeps the reverted drawings only) | build 384.121 follow-up (claude/b384-badges2) | the commit "384.121 follow-up: the police academy's badges back to main's" | [academy-pins/academy-pins.md](academy-pins/academy-pins.md) |
 | Fire Code's prestige (three prestiges: characters, banners, emblems beside names, the Prestige screen and ceremony, Virtual Room emblems; never shipped) | build 384.135 (claude/b384-prog) | `1070cec` "Remove Fire Code prestige completely" | [prestige/prestige.md](prestige/prestige.md) |
+| The Sgt interview study set (one account's Fire Code card, 408 hand-picked questions) | build 384.165 | the 384.165 commit; last present in `101437b` (gate `tools/check-b384-sgt.py` there) | removed on the owner's request, nothing to restore beyond that commit |
 
 Both were taken out on 2026-10-02 because almost nobody used them.
 Counted from the live data on the day: Drill had 282 runs from 35
