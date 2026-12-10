@@ -83999,6 +83999,12 @@ function radioTestIndexes(){
   for(let i = 0; i < QUESTIONS.length; i++){ const q = QUESTIONS[i]; if(q && q.standalone && (q.topic || "") === "Radio Communication") out.push(i); }
   return out;
 }
+/* (384.166) A retake keeps the test's own order where the test has one: the Radio Communication test runs in the order the
+   questions were read in class (bank order), its misses and a full retake too. Any other test is shuffled as before. */
+function testOrderOf(list){
+  if(originalTestLabel === "Radio Communication") return list.slice().sort((a, b) => a - b);
+  return freshOrder(list);
+}
 function buildRadioTestCard(){
   if(!store || cfg.mode === "review") return null;
   const ids = radioTestIndexes();
@@ -84014,7 +84020,7 @@ function buildRadioTestCard(){
   go.type = "button"; go.className = "next playbtn radio-go";
   go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
   go.addEventListener("click", () => {
-    const pool = freshOrder(radioTestIndexes());
+    const pool = radioTestIndexes();   /* (384.166) in the order the instructor read them: "Don't shuffle the order of the questions" */
     if(!pool.length) return;
     try{ cfg.units = []; cfg.source = "all"; }catch(e){}
     beginRun(pool, "Radio Communication");
@@ -105194,7 +105200,7 @@ function summarize(){
       const canRetake = missed.length > 0 && runMode === "drill";
       if(canRetake){
         actions.appendChild(mk("Retake missed questions (" + rsNum(missed.length) + ")", "next rs-wide", () => {
-          beginRun(freshOrder(missed), "Missed questions", null, true);
+          beginRun(testOrderOf(missed), "Missed questions", null, true);
         }, "nextbtn"));
       }
       actions.appendChild(mk("Back to results", canRetake ? "next ghost rs-wide rs-back" : "next rs-wide rs-back",
@@ -105227,7 +105233,7 @@ function summarize(){
         cfg.mode = "exam";
         beginRun(freshOrder(QUESTIONS.map((q, i) => i)).slice(0, PRACTICE_TEST_SIZE), null, PRACTICE_TEST_MINUTES);
       } else {
-        beginRun(freshOrder(originalTestPool), originalTestLabel, null);
+        beginRun(testOrderOf(originalTestPool), originalTestLabel, null);
       }
     }, ledBy ? null : "nextbtn");
     const home = mk("Main menu", "next ghost", showHome);

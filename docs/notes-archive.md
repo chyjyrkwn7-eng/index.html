@@ -45193,3 +45193,12 @@ be its own separate thing. It should be 25 questions."
   22. Question 11 now uses her words ("a phonetic encoding of the last name and an exact match of the date of birth"). Her 16 sounded
   like "28 days" on his copy at low confidence; the first recording says "180" clearly, which is also the NICS file's retention, so
   180 stays.
+
+## 384.166 - the Radio Communication test runs in the order read in class
+
+Madison: "Don't shuffle the order of the questions on the test (this radio communication one)". The card's Start passes
+`radioTestIndexes()` (bank order = src 1-25 = the order the instructor read them) instead of `freshOrder(...)`, and a retake keeps
+that order: the results screen's "Missed questions" and full retake go through `testOrderOf(list)`, which sorts into bank order when
+`originalTestLabel === "Radio Communication"` and is `freshOrder` for every other test, as before. Answer choices still follow the
+Shuffle answers setting (only the question order was asked about). Gate (3) of check-b384-radio.py now asserts src 1..25 in order
+and a retake in order; it fails on e9baa38 (384.165, shuffled).

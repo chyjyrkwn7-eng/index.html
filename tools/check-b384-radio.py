@@ -6,11 +6,12 @@ questions." On the academy page (iPhone 17 Pro Max), for an ordinary account:
  (1) the Drill and Exam units screens show the card above the level tabs and the units, with its count read off the page (25);
  (2) it is not a unit: no unit card of that name, the class's unit list (classTopics) does not hold it, and no unit's
      question count includes its questions;
- (3) Start begins an untracked, labelled run of all 25, shuffled;
+ (3) Start begins an untracked, labelled run of all 25 IN THE ORDER READ IN CLASS (384.166: "Don't shuffle the order of the
+     questions"), and a retake of its misses keeps that order;
  (4) the Fire Code page never shows it;  (5) no page errors;
  (6) the Sgt interview set (384.164) is gone - "remove the Sgt test completely from my account": no card for the owner's
      account on the Fire Code page, and none of its code is left.
-Run:  TMPDIR=/tmp python3 tools/check-b384-radio.py [--against REV]     (--against 101437b FAILS (1): no card)
+Run:  TMPDIR=/tmp python3 tools/check-b384-radio.py [--against REV]     (--against 101437b FAILS (1): no card; --against e9baa38 FAILS (3): shuffled)
 """
 import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, re, sys
@@ -46,8 +47,10 @@ with sync_playwright() as pw:
     pg.evaluate(OPEN, "drill")
     if seen[0]:
         pg.evaluate("()=>document.querySelector('.radio-card button').click()"); pg.wait_for_timeout(900)
-    run = pg.evaluate("()=>({ label: runLabel, n: (order||[]).length, track: runTrackable, sorted: (order||[]).slice().sort((a,b)=>a-b).join(',') === (order||[]).join(','), all: (order||[]).every(i => QUESTIONS[i] && QUESTIONS[i].standalone) })")
-    chk("(3) Start begins an untracked, labelled run of all 25, shuffled", run["label"] and run["n"] == 25 and run["all"] and run["track"] is False and not run["sorted"], run)
+    run = pg.evaluate("()=>({ label: runLabel, n: (order||[]).length, track: runTrackable, srcs: (order||[]).map(i => QUESTIONS[i].src), all: (order||[]).every(i => QUESTIONS[i] && QUESTIONS[i].standalone), retake: (typeof testOrderOf === 'function') ? testOrderOf((order||[]).slice(0, 8).reverse()).map(i => QUESTIONS[i].src) : null })")
+    inorder = run["srcs"] == list(range(1, 26))
+    chk("(3) Start begins an untracked, labelled run of all 25 in the order read in class; a retake keeps it (srcs %s, retake %s)" % (run["srcs"][:6], run["retake"]),
+        run["label"] and run["n"] == 25 and run["all"] and run["track"] is False and inorder and run["retake"] == list(range(1, 9)), run)
     pf = G.open_dev(br, "promax", inits=[G.seed_init("ifc")]); G.clear_popups(pf)
     pf.evaluate(OPEN, "drill")
     chk("(4) the Fire Code page has no Radio Communication card", not pf.evaluate("()=>!!document.querySelector('.radio-card')"))
