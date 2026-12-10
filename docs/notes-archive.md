@@ -45154,3 +45154,42 @@ be everything" and "Go ahead and push when done". 408: every Chapter 1 operation
 final inspection, impairment notice, records), the permitted operations - fireworks stands and displays (56, 15), tents (31, 12),
 LP-gas (61, 10), hot work (35, 9), fuel dispensing (23, 9), high-piled storage (32, 8), mobile food - and the rest of the code kept
 (9 and 10 at 37 each, 5 at 26, 3 at 27, 4 at 16, 50 at 15). Merged to main with 384.163 on his go.
+
+## 384.165 - Radio Communication test (its own 25 questions, not a unit)
+
+Madison, Dec 9, with a recording of the class's TCIC/TLETS review: "We have a random test on Thursday over radio communications. No
+guide, just in person. We need these questions and answers", then "we are making a test named radio communication", "This needs to
+be its own separate thing. It should be 25 questions."
+
+- The recording (8.5 min, transcribed in the session with faster-whisper medium.en) is the instructor reading 25 review questions
+  ("we're only going to do 25 today"). The 25 are at the end of the academy bank, topic "Radio Communication", src 1-25,
+  `standalone: true, versionOnly: true`.
+- NOT A UNIT, on purpose: a new topic would be a unit card, a badge with no art, and "Earn all N badges" would rise by one -
+  a derived unlock some classmates hold would be taken away (hard rule). `topicsIn()` skips `standalone` questions; `versionOnly`
+  keeps them out of every unit count (inWholeUnit) and the daily question.
+- `buildRadioTestCard()` (above showSetupBuild): a card at the top of the academy units screen for everyone (Drill, Exam, Game; not
+  Review), 25 questions, a one-line disclaimer, Start -> beginRun(freshOrder(set), "Radio Communication") - labelled, so no XP /
+  hundo / badge; the save slot and the retake of misses work. Styled with the Sgt card's rules (`.radio-card`, its own class so the
+  Sgt gate's owner-only check still means something).
+- Answers: stated in class for 2 (C), 6 (yes), 10 (false), 24 (false), 25 (all of the above). The rest from the TCIC/NCIC rules
+  themselves; 2's four choices were not read aloud (only "C"), so they are reconstructed from the TCIC practice (Attention field
+  carries the other agency's officer), and 15, 17, 19 (option D heard as "D, A and B"), 21 and 23 were not answered aloud - all
+  reported to Madison to check against his notes.
+- Gate: `tools/check-b384-radio.py` (fails on 101437b: no card). `check-b384-sgt.py` still passes.
+- Same build, on request: "remove the Sgt test completely from my account" - the 384.164 Sgt interview set is gone (code, CSS,
+  `tools/check-b384-sgt.py`; listed in retired/README.md, last present in 101437b), and "put this test that's tomorrow at the very top
+  similar to how you did the Sgt one. Hundos don't count as hundos here. No badge for it" - the Radio Communication card holds that
+  place, for the whole academy class, with its own `.radio-*` classes. The layout sweep's primary-button probe skips `.radio-go` (the
+  card's Start scrolls with the units; the screen's primary is the tab bar's Start). Gate (6): no Sgt card or code left.
+- Checked against a classmate's write-up of the same recording (a .docx Madison sent): all answers agree; it confirmed 19, 20, 21
+  and 23 as heard. Question 2 now uses its reading of the choices (A that agency's ORI, B agency and requester in the Requester
+  field, C "A or B" - the "C" said in class), replacing the reconstructed ones.
+- A careful re-transcription (medium.en, beam 10, no VAD, per segment) recovered question 2's choices as the instructor read them
+  ("the operator should A change the ORI to the requesting agency's ORI, B enter the name of the agency along with the person's name
+  in the requester field, C A or B, D none of the above"), now word for word; and her spoken answers to 21 ("True"), 22 ("that's
+  true"), 23 ("Is that true? True. Yes. True.") and 25 ("All of the above").
+- Cross-checked with Madison's own recording of the same review (6:53, started late, from #3 on): the instructor says "All of the
+  above" aloud for 12 and 13 (13 had been the least certain), "Yes. True" for 23, "D, A and B" for 19, and "True" again for 21 and
+  22. Question 11 now uses her words ("a phonetic encoding of the last name and an exact match of the date of birth"). Her 16 sounded
+  like "28 days" on his copy at low confidence; the first recording says "180" clearly, which is also the NICS file's retention, so
+  180 stays.

@@ -353,7 +353,7 @@ AUDIT = """(inset) => {
     problems.push(`${name(el)} painted outside the viewport (${Math.round(r.left)}..${Math.round(r.right)} of ${vw})`);
   });
 
-  const btn = document.querySelector('#nextbtn,.next.playbtn');
+  const btn = document.querySelector('#nextbtn,.next.playbtn:not(.radio-go)');   /* (384.165) a study-set card's Start scrolls with the units; it is not the screen's primary */
   const tabs = document.querySelector('.bottomtabs');
   if (btn && tabs && !buried(tabs)) {
     const a = btn.getBoundingClientRect(), b = tabs.getBoundingClientRect();
