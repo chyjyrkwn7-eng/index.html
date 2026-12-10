@@ -45188,3 +45188,8 @@ be its own separate thing. It should be 25 questions."
   ("the operator should A change the ORI to the requesting agency's ORI, B enter the name of the agency along with the person's name
   in the requester field, C A or B, D none of the above"), now word for word; and her spoken answers to 21 ("True"), 22 ("that's
   true"), 23 ("Is that true? True. Yes. True.") and 25 ("All of the above").
+- Cross-checked with Madison's own recording of the same review (6:53, started late, from #3 on): the instructor says "All of the
+  above" aloud for 12 and 13 (13 had been the least certain), "Yes. True" for 23, "D, A and B" for 19, and "True" again for 21 and
+  22. Question 11 now uses her words ("a phonetic encoding of the last name and an exact match of the date of birth"). Her 16 sounded
+  like "28 days" on his copy at low confidence; the first recording says "180" clearly, which is also the NICS file's retention, so
+  180 stays.

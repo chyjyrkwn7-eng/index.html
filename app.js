@@ -15017,7 +15017,7 @@ const QUESTIONS = [
     topic: "Radio Communication",
     src: 11,
     standalone: true, versionOnly: true,
-    q: "When a wanted person query includes both name and date of birth, primary hits are determined using a phonetic match of the last name and the date of birth.",
+    q: "When a wanted person inquiry includes both name and date of birth, primary hits are determined by using a phonetic encoding of the last name and an exact match of the date of birth.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
       "True",
