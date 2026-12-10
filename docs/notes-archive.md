@@ -45202,3 +45202,8 @@ that order: the results screen's "Missed questions" and full retake go through `
 `originalTestLabel === "Radio Communication"` and is `freshOrder` for every other test, as before. Answer choices still follow the
 Shuffle answers setting (only the question order was asked about). Gate (3) of check-b384-radio.py now asserts src 1..25 in order
 and a retake in order; it fails on e9baa38 (384.165, shuffled).
+- Same build: "Make it available in the review section as well". The card now shows in Review too, with "Review answers"
+  (showAnswerReview(["Radio Communication"], "all", {})) and "Flashcards" (showFlashcards, same units). Both used
+  inChosenVersion, which drops `versionOnly` questions; they now use `inReviewSet(i, versions, units)`: a `standalone` question is in
+  only when its own topic is asked for by name (so never in an ordinary all-units review), everything else as before. The deck for
+  this test alone keeps class order (flashcardDeck returns it unshuffled when every unit asked for is "Radio Communication"). Gate (7).

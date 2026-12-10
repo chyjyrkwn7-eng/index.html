@@ -8,10 +8,12 @@ questions." On the academy page (iPhone 17 Pro Max), for an ordinary account:
      question count includes its questions;
  (3) Start begins an untracked, labelled run of all 25 IN THE ORDER READ IN CLASS (384.166: "Don't shuffle the order of the
      questions"), and a retake of its misses keeps that order;
+ (7) 384.166, "Make it available in the review section as well": in Review the card offers its answers and its flashcards,
+     the answers list holds all 25 in class order, the deck is all 25 in class order, and no ordinary review takes them in;
  (4) the Fire Code page never shows it;  (5) no page errors;
  (6) the Sgt interview set (384.164) is gone - "remove the Sgt test completely from my account": no card for the owner's
      account on the Fire Code page, and none of its code is left.
-Run:  TMPDIR=/tmp python3 tools/check-b384-radio.py [--against REV]     (--against 101437b FAILS (1): no card; --against e9baa38 FAILS (3): shuffled)
+Run:  TMPDIR=/tmp python3 tools/check-b384-radio.py [--against REV]     (--against 101437b FAILS (1): no card; --against e9baa38 FAILS (3): shuffled, and (7): no card in Review)
 """
 import appsrc  # (384.158) index.html read whole, the app's code inline from app.js - tools/appsrc.py
 import importlib.util, os, re, sys
@@ -51,6 +53,17 @@ with sync_playwright() as pw:
     inorder = run["srcs"] == list(range(1, 26))
     chk("(3) Start begins an untracked, labelled run of all 25 in the order read in class; a retake keeps it (srcs %s, retake %s)" % (run["srcs"][:6], run["retake"]),
         run["label"] and run["n"] == 25 and run["all"] and run["track"] is False and inorder and run["retake"] == list(range(1, 9)), run)
+    pg.evaluate(OPEN, "review")
+    rv = pg.evaluate("()=>({ btns: [...document.querySelectorAll('.radio-card button')].map(b => Math.round(b.getBoundingClientRect().height)) })")
+    if rv["btns"]:
+        pg.evaluate("()=>document.querySelector('.radio-card button').click()"); pg.wait_for_timeout(3000)
+    lst = pg.evaluate("""()=>{ const t = (document.querySelector('.screen-answerreview .cal-list') || {}).innerText || '';
+        const qs = QUESTIONS.filter(q => q.standalone).map(q => q.q.slice(0, 40));
+        const pos = qs.map(q => t.indexOf(q)); return { found: pos.filter(p => p >= 0).length, ordered: pos.every((p, i) => i === 0 || p > pos[i-1]) }; }""")
+    deck = pg.evaluate("()=>(typeof flashcardDeck === 'function') ? flashcardDeck(['Radio Communication'], 'all', {}).map(i => QUESTIONS[i].src) : []")
+    leak = pg.evaluate("()=>{ const u = classTopics(); let n = 0; QUESTIONS.forEach((q, i) => { if(q.standalone && (typeof inReviewSet === 'function' ? inReviewSet(i, {}, u) : inChosenVersion(i, {}))) n++; }); return n; }")
+    chk("(7) Review: the card has its two buttons (%s), the answers list has all 25 in class order (%s), the deck too, and no leak (%d)" % (rv["btns"], lst, leak),
+        len(rv["btns"]) == 2 and min(rv["btns"]) >= 44 and lst["found"] == 25 and lst["ordered"] and deck == list(range(1, 26)) and leak == 0, (rv, lst, deck[:6]))
     pf = G.open_dev(br, "promax", inits=[G.seed_init("ifc")]); G.clear_popups(pf)
     pf.evaluate(OPEN, "drill")
     chk("(4) the Fire Code page has no Radio Communication card", not pf.evaluate("()=>!!document.querySelector('.radio-card')"))

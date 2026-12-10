@@ -34733,6 +34733,13 @@ function inChosenVersion(i, versions){
   const tv = UNIT_TEST_VERSIONS[t];
   return !tv ? inWholeUnit(QUESTIONS[i]) : tv.srcs.has(Number(QUESTIONS[i].src));
 }
+/* (384.166) Review and Flashcards: a `standalone` question (the Radio Communication test) is in only when its own topic was
+   asked for by name - from its card - and never as part of any unit; everything else is inChosenVersion as before. */
+function inReviewSet(i, versions, units){
+  const q = QUESTIONS[i];
+  if(q && q.standalone) return Array.isArray(units) && units.indexOf((q.topic || "").trim()) >= 0;
+  return inChosenVersion(i, versions);
+}
 /* THE CARD SAYS IT HAS A SECOND VERSION. One line under the unit's
    name, in the pop-up's own blue, on every picker that asks (the test
    setup and the Virtual Room host's). A sibling of .pname rather than
@@ -84006,7 +84013,7 @@ function testOrderOf(list){
   return freshOrder(list);
 }
 function buildRadioTestCard(){
-  if(!store || cfg.mode === "review") return null;
+  if(!store) return null;
   const ids = radioTestIndexes();
   if(!ids.length) return null;
   const box = document.createElement("div");
@@ -84016,6 +84023,21 @@ function buildRadioTestCard(){
   n.textContent = ids.length + " questions from the TCIC/TLETS review given in class";
   const disc = document.createElement("p"); disc.className = "radio-disc";
   disc.textContent = "A study test of the review questions as read in class. The real test may differ. No XP, badges or hundos.";
+  /* (384.166) "Make it available in the review section as well": in Review the card opens its answers, or its flashcards */
+  if(cfg.mode === "review"){
+    const units = ["Radio Communication"];
+    const row = document.createElement("div"); row.className = "radio-review-row";
+    const rv = document.createElement("button");
+    rv.type = "button"; rv.className = "next playbtn radio-go"; rv.textContent = "Review answers";
+    rv.addEventListener("click", () => showStudyLoading("LOADING REVIEW", () => showAnswerReview(units, "all", {})));
+    const fc = document.createElement("button");
+    fc.type = "button"; fc.className = "next playbtn radio-go radio-go-alt"; fc.textContent = "Flashcards";
+    fc.addEventListener("click", () => showStudyLoading("LOADING FLASHCARDS", () => showFlashcards(units, "all", {})));
+    row.append(rv, fc);
+    disc.textContent = "The review questions as read in class, with their answers. The real test may differ.";
+    box.append(h, n, disc, row);
+    return box;
+  }
   const go = document.createElement("button");
   go.type = "button"; go.className = "next playbtn radio-go";
   go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
@@ -124770,7 +124792,7 @@ function showAnswerReview(units, source, versions, opts){
   unitKeys.forEach(u => { unitQuestions[u] = []; });
   QUESTIONS.forEach((item, i) => {
     if(only && !only.has(i)) return;
-    if(!inChosenVersion(i, versions)) return;
+    if(!inReviewSet(i, versions, unitKeys)) return;
     if(unitQuestions[item.topic]) unitQuestions[item.topic].push(item);
   });
 
@@ -125100,10 +125122,12 @@ function flashcardDeck(units, source, versions){
     QUESTIONS.forEach((item, i) => {
       if(item.topic !== u) return;
       if(only && !only.has(i)) return;
-      if(!inChosenVersion(i, versions)) return;
+      if(!inReviewSet(i, versions, units)) return;
       deck.push(i);
     });
   });
+  /* (384.166) the Radio Communication test's deck keeps the order read in class, like its test */
+  if(units.length && units.every(u => u === "Radio Communication")) return deck;
   /* SHUFFLED (build 312): the deck was the study guide's order, every
      time - "neither are the order of questions". Spread like a test's. */
   return spreadOrder(shuffle(deck));
