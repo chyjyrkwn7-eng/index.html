@@ -45181,3 +45181,6 @@ be its own separate thing. It should be 25 questions."
   similar to how you did the Sgt one. Hundos don't count as hundos here. No badge for it" - the Radio Communication card holds that
   place, for the whole academy class, with its own `.radio-*` classes. The layout sweep's primary-button probe skips `.radio-go` (the
   card's Start scrolls with the units; the screen's primary is the tab bar's Start). Gate (6): no Sgt card or code left.
+- Checked against a classmate's write-up of the same recording (a .docx Madison sent): all answers agree; it confirmed 19, 20, 21
+  and 23 as heard. Question 2 now uses its reading of the choices (A that agency's ORI, B agency and requester in the Requester
+  field, C "A or B" - the "C" said in class), replacing the reconstructed ones.

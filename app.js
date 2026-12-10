@@ -14905,13 +14905,13 @@ const QUESTIONS = [
     topic: "Radio Communication",
     src: 2,
     standalone: true, versionOnly: true,
-    q: "When running a criminal history for a law enforcement officer from another agency, what goes in the Attention field?",
+    q: "When running a criminal history for a law enforcement officer from another agency, you may:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
-      "Your own name",
-      "Nothing; leave it blank",
-      "The other officer's name and agency",
-      "A criminal history cannot be run for another agency",
+      "Use that agency's ORI",
+      "Put the other agency and the requester in the Requester field",
+      "A or B",
+      "Neither; the other agency must run it",
     ],
     answer: 2
   },
