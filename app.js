@@ -14892,7 +14892,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 1,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 26,
     q: "An off-line search is a special technique used to get information from NCIC that cannot be obtained with an on-line inquiry.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14904,7 +14904,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 2,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 27,
     q: "When running a criminal history for a law enforcement officer from another agency, the operator should:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14918,7 +14918,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 3,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 28,
     q: "The Reason for Inquiry (RFI) field is a mandatory field for Texas users, allowing 75 free-text characters to describe the purpose of the query.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14930,7 +14930,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 4,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 29,
     q: "The Privacy Act of 1974 requires the FBI to maintain an audit trail of the purpose of each disclosure of criminal history record information and the recipient.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14942,7 +14942,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 5,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 30,
     q: "The local agency must be able to look at the transaction and readily identify the person named in the Requester field.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14954,7 +14954,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 6,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 31,
     q: "Secondary dissemination means the sharing of any criminal history record information with another criminal justice agency.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14966,7 +14966,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 7,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 32,
     q: "Information in the Requester and Attention fields of a criminal history query (QH or QR) must be a unique identifier.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14978,7 +14978,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 8,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 33,
     q: "Criminal history record information must be kept secure and confidential.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -14990,7 +14990,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 9,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 34,
     q: "Criminal history record information includes:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15004,7 +15004,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 10,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 35,
     q: "A criminal history return can be provided to the public, or to a suspicious neighbor or friend.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15016,7 +15016,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 11,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 36,
     q: "When a wanted person inquiry includes both name and date of birth, primary hits are determined by using a phonetic encoding of the last name and an exact match of the date of birth.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15028,7 +15028,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 12,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 37,
     q: "The Missing Person File may include which of the following?",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15042,7 +15042,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 13,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 38,
     q: "The wanted person query cross-searches the Immigration Violator File and which of the following?",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15056,7 +15056,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 14,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 39,
     q: "You can query NCIC for images associated with Person and Property File records.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15068,7 +15068,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 15,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 40,
     q: "The foster home address query:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15082,7 +15082,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 16,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 41,
     q: "The NICS Denied Transaction File is cross-searched during the NCIC wanted person query and returns records of individuals denied the receipt or possession of a firearm, or the issuance of a firearm permit, within the last 180 days.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15094,7 +15094,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 17,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 42,
     q: "A Temporary Felony Want is used when:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15108,7 +15108,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 18,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 43,
     q: "The Protection Order File contains court orders issued to prevent acts of domestic violence against a person, or to prevent a person from stalking, intimidating or harassing others.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15120,7 +15120,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 19,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 44,
     q: "Personal information obtained from driver license records is protected by:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15134,7 +15134,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 20,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 45,
     q: "An out-of-state driver license query (DQ) may be made by entering:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15148,7 +15148,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 21,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 46,
     q: "Any driver license search using a name matches the exact spelling of the last name and first name on the driver license record.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15160,7 +15160,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 22,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 47,
     q: "An out-of-state driver license query can be sent to up to five state or region codes when using name, date of birth and sex.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15172,7 +15172,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 23,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 48,
     q: "Texas driver license suspensions and other disqualification actions may be entered with pending beginning dates.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15184,7 +15184,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 24,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 49,
     q: "A driver license query (DQ) made using an operator license number automatically cross-searches the NCIC Wanted Person File.",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15196,7 +15196,7 @@ const QUESTIONS = [
   {
     topic: "Radio Communication",
     src: 25,
-    standalone: true, versionOnly: true,
+    standalone: true, versionOnly: true, testNo: 50,
     q: "A status of ELIGIBLE on a Texas driver license return indicates the subject:",
     ref: "(TCIC/TLETS review in class)",
     choices: [
@@ -15204,6 +15204,334 @@ const QUESTIONS = [
       "Has no active enforcement action",
       "May have an expired driver license but is shown eligible",
       "All of the above",
+    ],
+    answer: 3
+  },
+  /* ---------- (384.166) the second day of the review, read in class in the test's own order: test questions 1-25 (the
+     first day's 25 above are 26-50). src 26-50 keep every key new; `testNo` orders the test, its review and its deck. ---------- */
+  {
+    topic: "Radio Communication",
+    src: 26,
+    standalone: true, versionOnly: true, testNo: 1,
+    q: "Nlets is separated into how many regions?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "6",
+      "4",
+      "8",
+      "16",
+    ],
+    answer: 2
+  },
+  {
+    topic: "Radio Communication",
+    src: 27,
+    standalone: true, versionOnly: true, testNo: 2,
+    q: "Individuals, businesses, organizations and governmental entities and criminal defense functions not defined as criminal justice agencies, to include code enforcement, parking, animal control, tax, and county or municipal offices, are authorized to access the Texas Law Enforcement Telecommunications System (TLETS).",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 28,
+    standalone: true, versionOnly: true, testNo: 3,
+    q: "Nlets is:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "The International Justice and Public Safety Network",
+      "A non-profit organization whose purpose is to provide interstate communication to law enforcement",
+      "Solely funded by membership fees",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 29,
+    standalone: true, versionOnly: true, testNo: 4,
+    q: "Vehicle registration information obtained from the TLETS and Nlets systems is to be used for criminal justice and law enforcement purposes only and is not to be disseminated to the public.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 30,
+    standalone: true, versionOnly: true, testNo: 5,
+    q: "Terminals must be in a location that is secured from unauthorized access, and all employees authorized to access TLETS must receive instruction on the proper use and dissemination of information.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 31,
+    standalone: true, versionOnly: true, testNo: 6,
+    q: "The data stored in the NCIC system and the III file is documented criminal justice information and must be protected to ensure:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Correct, legal and efficient dissemination and use",
+      "Incorrect, legal and efficient dissemination and use",
+      "Correct, timely and accurate use",
+      "None of the above",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 32,
+    standalone: true, versionOnly: true, testNo: 7,
+    q: "The Texas gang return is meant to give the officer situational awareness and is not by itself an actionable item. It is not probable cause to arrest, search or detain.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 33,
+    standalone: true, versionOnly: true, testNo: 8,
+    q: "The goal of NCIC is to help the criminal justice community perform its duties by maintaining a computerized filing system of accurate, timely and documented criminal justice information.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 34,
+    standalone: true, versionOnly: true, testNo: 9,
+    q: "Unauthorized request or receipt of NCIC material will result in administrative or criminal proceedings brought against the agency and/or the individuals involved.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 35,
+    standalone: true, versionOnly: true, testNo: 10,
+    q: "Who is responsible for NCIC system security?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "The user",
+      "The TAC",
+      "Agency heads",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 36,
+    standalone: true, versionOnly: true, testNo: 11,
+    q: "A red disabled person identification placard indicates:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Expired",
+      "Temporary",
+      "Permanent",
+      "None of the above",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 37,
+    standalone: true, versionOnly: true, testNo: 12,
+    q: "An out-of-state vehicle registration query can be made using which of the following data sets?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Owner-applied number only",
+      "License plate number only",
+      "License plate number, license year and license plate type",
+      "None of the above",
+    ],
+    answer: 2
+  },
+  {
+    topic: "Radio Communication",
+    src: 38,
+    standalone: true, versionOnly: true, testNo: 13,
+    q: "Boat registration information is available from Texas Parks and Wildlife for boats registered in Texas.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 39,
+    standalone: true, versionOnly: true, testNo: 14,
+    q: "If the Financial Responsibility Verification Program returns a response of \"Unconfirmed, verify manually\", it does not mean the person and/or vehicle is uninsured. The officer should verify insurance before taking action.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 40,
+    standalone: true, versionOnly: true, testNo: 15,
+    q: "Texas vehicle registration information can be obtained through TLETS using only a name and date of birth.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 41,
+    standalone: true, versionOnly: true, testNo: 16,
+    q: "U.S. Customs and Border Protection has license plate reader cameras at the Mexican and Canadian borders to collect vehicle crossing information as vehicles depart and enter the United States. What agency collects and stores the information collected from these license plate readers?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "National Vehicle Service",
+      "National Insurance Crime Bureau (NICB)",
+      "National Border Protection Services",
+      "Nationwide Insurance Company",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 42,
+    standalone: true, versionOnly: true, testNo: 17,
+    q: "When receiving a verified stolen TCIC/NCIC hit by VIN in a vehicle registration return, TLETS users should:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Arrest the subject for driving a stolen vehicle",
+      "Inquire into TCIC and NCIC using transaction code QV to verify the stolen status with the originating agency before initiating action",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 43,
+    standalone: true, versionOnly: true, testNo: 18,
+    q: "An NCIC gun file query can be made using which of the following identifiers?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Serial number, make and caliber",
+      "Serial number and make",
+      "Serial number only",
+      "All of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 44,
+    standalone: true, versionOnly: true, testNo: 19,
+    q: "A stolen vehicle query will result in a response from:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "NCIC only",
+      "TCIC and NCIC",
+      "TCIC only",
+      "NICB",
+    ],
+    answer: 1
+  },
+  {
+    topic: "Radio Communication",
+    src: 45,
+    standalone: true, versionOnly: true, testNo: 20,
+    q: "For NCIC purposes, a vehicle is defined as any motor-driven conveyance, except a boat, designed to carry its operator.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 46,
+    standalone: true, versionOnly: true, testNo: 21,
+    q: "Stolen money orders should be entered or queried in which NCIC property file?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Article",
+      "Part",
+      "Securities",
+      "They cannot be entered or queried",
+    ],
+    answer: 2
+  },
+  {
+    topic: "Radio Communication",
+    src: 47,
+    standalone: true, versionOnly: true, testNo: 22,
+    q: "A stolen vehicle query may result in a response from a wanted person or missing person record entered in NCIC.",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "True",
+      "False",
+    ],
+    answer: 0
+  },
+  {
+    topic: "Radio Communication",
+    src: 48,
+    standalone: true, versionOnly: true, testNo: 23,
+    q: "A boat file query may be made using which of the following identifiers?",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Registration number",
+      "Hull serial number",
+      "Owner-applied number",
+      "Any of the above",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 49,
+    standalone: true, versionOnly: true, testNo: 24,
+    q: "The NCIC Article File can best be described as:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "A vessel transported by water",
+      "A motor-driven conveyance designed to carry its operator",
+      "Any weapon designed to expel a projectile",
+      "Any item which does not meet any other file's criteria",
+    ],
+    answer: 3
+  },
+  {
+    topic: "Radio Communication",
+    src: 50,
+    standalone: true, versionOnly: true, testNo: 25,
+    q: "All of the following are possible returns when querying a gun, except:",
+    ref: "(TCIC/TLETS review in class)",
+    choices: [
+      "Found gun",
+      "Stolen gun",
+      "Lost gun",
+      "Gun registration",
     ],
     answer: 3
   },
@@ -34732,6 +35060,13 @@ function inChosenVersion(i, versions){
   if(!versions || versions[t] !== "test") return inWholeUnit(QUESTIONS[i]);
   const tv = UNIT_TEST_VERSIONS[t];
   return !tv ? inWholeUnit(QUESTIONS[i]) : tv.srcs.has(Number(QUESTIONS[i].src));
+}
+/* (384.166) Review and Flashcards: a `standalone` question (the Radio Communication test) is in only when its own topic was
+   asked for by name - from its card - and never as part of any unit; everything else is inChosenVersion as before. */
+function inReviewSet(i, versions, units){
+  const q = QUESTIONS[i];
+  if(q && q.standalone) return Array.isArray(units) && units.indexOf((q.topic || "").trim()) >= 0;
+  return inChosenVersion(i, versions);
 }
 /* THE CARD SAYS IT HAS A SECOND VERSION. One line under the unit's
    name, in the pop-up's own blue, on every picker that asks (the test
@@ -83997,10 +84332,21 @@ function radioTestIndexes(){
   if(BANK_CLASS !== "academy" || ownClass() !== "academy") return [];
   const out = [];
   for(let i = 0; i < QUESTIONS.length; i++){ const q = QUESTIONS[i]; if(q && q.standalone && (q.topic || "") === "Radio Communication") out.push(i); }
-  return out;
+  return byTestNo(out);
+}
+/* (384.166) A retake keeps the test's own order where the test has one: the Radio Communication test runs in the order the
+   questions were read in class (bank order), its misses and a full retake too. Any other test is shuffled as before. */
+function testOrderOf(list){
+  if(originalTestLabel === "Radio Communication") return byTestNo(list);
+  return freshOrder(list);
+}
+/* (384.166) in the test's own numbering (`testNo`, 1-50), then bank order */
+function byTestNo(list){
+  const n = i => (QUESTIONS[i] && QUESTIONS[i].testNo) || 1e6;
+  return list.slice().sort((a, b) => (n(a) - n(b)) || (a - b));
 }
 function buildRadioTestCard(){
-  if(!store || cfg.mode === "review") return null;
+  if(!store) return null;
   const ids = radioTestIndexes();
   if(!ids.length) return null;
   const box = document.createElement("div");
@@ -84010,11 +84356,26 @@ function buildRadioTestCard(){
   n.textContent = ids.length + " questions from the TCIC/TLETS review given in class";
   const disc = document.createElement("p"); disc.className = "radio-disc";
   disc.textContent = "A study test of the review questions as read in class. The real test may differ. No XP, badges or hundos.";
+  /* (384.166) "Make it available in the review section as well": in Review the card opens its answers, or its flashcards */
+  if(cfg.mode === "review"){
+    const units = ["Radio Communication"];
+    const row = document.createElement("div"); row.className = "radio-review-row";
+    const rv = document.createElement("button");
+    rv.type = "button"; rv.className = "next playbtn radio-go"; rv.textContent = "Review answers";
+    rv.addEventListener("click", () => showStudyLoading("LOADING REVIEW", () => showAnswerReview(units, "all", {})));
+    const fc = document.createElement("button");
+    fc.type = "button"; fc.className = "next playbtn radio-go radio-go-alt"; fc.textContent = "Flashcards";
+    fc.addEventListener("click", () => showStudyLoading("LOADING FLASHCARDS", () => showFlashcards(units, "all", {})));
+    row.append(rv, fc);
+    disc.textContent = "The review questions as read in class, with their answers. The real test may differ.";
+    box.append(h, n, disc, row);
+    return box;
+  }
   const go = document.createElement("button");
   go.type = "button"; go.className = "next playbtn radio-go";
   go.textContent = cfg.mode === "exam" ? "Start the test" : "Start studying";
   go.addEventListener("click", () => {
-    const pool = freshOrder(radioTestIndexes());
+    const pool = radioTestIndexes();   /* (384.166) in the order the instructor read them: "Don't shuffle the order of the questions" */
     if(!pool.length) return;
     try{ cfg.units = []; cfg.source = "all"; }catch(e){}
     beginRun(pool, "Radio Communication");
@@ -105194,7 +105555,7 @@ function summarize(){
       const canRetake = missed.length > 0 && runMode === "drill";
       if(canRetake){
         actions.appendChild(mk("Retake missed questions (" + rsNum(missed.length) + ")", "next rs-wide", () => {
-          beginRun(freshOrder(missed), "Missed questions", null, true);
+          beginRun(testOrderOf(missed), "Missed questions", null, true);
         }, "nextbtn"));
       }
       actions.appendChild(mk("Back to results", canRetake ? "next ghost rs-wide rs-back" : "next rs-wide rs-back",
@@ -105227,7 +105588,7 @@ function summarize(){
         cfg.mode = "exam";
         beginRun(freshOrder(QUESTIONS.map((q, i) => i)).slice(0, PRACTICE_TEST_SIZE), null, PRACTICE_TEST_MINUTES);
       } else {
-        beginRun(freshOrder(originalTestPool), originalTestLabel, null);
+        beginRun(testOrderOf(originalTestPool), originalTestLabel, null);
       }
     }, ledBy ? null : "nextbtn");
     const home = mk("Main menu", "next ghost", showHome);
@@ -124764,9 +125125,11 @@ function showAnswerReview(units, source, versions, opts){
   unitKeys.forEach(u => { unitQuestions[u] = []; });
   QUESTIONS.forEach((item, i) => {
     if(only && !only.has(i)) return;
-    if(!inChosenVersion(i, versions)) return;
+    if(!inReviewSet(i, versions, unitKeys)) return;
     if(unitQuestions[item.topic]) unitQuestions[item.topic].push(item);
   });
+  /* (384.166) the Radio Communication test reads in its own numbering */
+  if(unitQuestions["Radio Communication"]) unitQuestions["Radio Communication"].sort((a, b) => (a.testNo || 1e6) - (b.testNo || 1e6));
 
   /* A single selected unit always shows fully expanded, with no
      collapse control at all \u2014 per explicit request \u2014 since there's
@@ -125094,10 +125457,12 @@ function flashcardDeck(units, source, versions){
     QUESTIONS.forEach((item, i) => {
       if(item.topic !== u) return;
       if(only && !only.has(i)) return;
-      if(!inChosenVersion(i, versions)) return;
+      if(!inReviewSet(i, versions, units)) return;
       deck.push(i);
     });
   });
+  /* (384.166) the Radio Communication test's deck keeps the order read in class, like its test */
+  if(units.length && units.every(u => u === "Radio Communication")) return byTestNo(deck);
   /* SHUFFLED (build 312): the deck was the study guide's order, every
      time - "neither are the order of questions". Spread like a test's. */
   return spreadOrder(shuffle(deck));
